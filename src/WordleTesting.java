@@ -18,7 +18,7 @@ public class WordleTesting {
 
     }
 
-    public testUniqueEntries(String word) {
+    public void testUniqueEntries(String word) {
         
     }
     

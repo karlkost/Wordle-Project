@@ -5,7 +5,7 @@
  * Name: kosterkiewiczk
  * Created 2/13/2025
  */
-package src;
+package wordle;
 
 /**
  * Course SWE2410-121

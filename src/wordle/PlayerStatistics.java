@@ -1,4 +1,4 @@
-package src;
+package wordle;
 
 import java.io.File;
 

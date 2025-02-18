@@ -1,7 +1,7 @@
 /**
  *
  */
-package src;
+package wordle.gui;
 
 public class Controller {
     public void enterAdminMode(){

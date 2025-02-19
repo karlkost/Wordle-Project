@@ -1,0 +1,9 @@
+wordle\FileReaderUtils.class
+wordle\WordValidator.class
+wordle\GameStatistics.class
+wordle\WordStatistics.class
+wordle\gui\Controller.class
+wordle\PlayerStatistics.class
+wordle\testing\WordleTesting.class
+module-info.class
+wordle\gui\Launcher.class

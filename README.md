@@ -6,9 +6,9 @@
 This project is a mockup of the popular word-guessing game Wordle. The objective of the game is to guess a hidden five-letter word in six tries or fewer, with feedback provided after each guess to help narrow down the possibilities. This Wordle version has additional features like hints and a ranked system. 
 
 ## Installation
-Make sure Java 23 is installed from https://www.oracle.com/java/technologies/downloads/#jdk23-windows and run the wordle.jar file using 
+Make sure Java 23 is installed from https://www.oracle.com/java/technologies/downloads/#jdk23-windows and run the main.wordle.jar file using 
 ```
-java -jar wordle.jar
+java -jar main.wordle.jar
 ```
 
 ## How to use the application

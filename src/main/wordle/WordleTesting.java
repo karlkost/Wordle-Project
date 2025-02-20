@@ -1,4 +1,4 @@
-package wordle;
+package main.wordle;
 
 public class WordleTesting {
 

@@ -55,7 +55,7 @@
                 <configuration>
                     <archive>
                         <manifest>
-                            <mainClass>wordle.gui.Launcher</mainClass>
+                            <mainClass>main.wordle.gui.Launcher</mainClass>
                         </manifest>
                     </archive>
                 </configuration>

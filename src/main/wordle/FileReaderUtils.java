@@ -7,20 +7,27 @@ import java.util.ArrayList;
 import java.util.Scanner;
 
 public class FileReaderUtils {
-    ArrayList<String> words = new ArrayList<String>();
+    // the "database"
+    ArrayList<String> words;
+
+    /**
+     * Generates a random index to retrieve a random word from the database
+     * @return a word from the list
+     */
     public String getNewWord(){
         int index = (int)(Math.random() * words.size());
         return words.get(index);
     }
 
+    /**
+     * adds the list of words from the text file into the arraylist
+     * @param file the master file containing all of the possible words
+     */
     public void createDatabase(File file) {
-        try {
-            Scanner s = new Scanner(new File("data/wordle-full.txt"));
-            while (s.hasNext()) {
-                words.add(s.next());
-            }
-        } catch (FileNotFoundException e) {
-            throw new RuntimeException(e);
+        words = new ArrayList();
+        Scanner s = new Scanner("data/" + file);
+        while (s.hasNext()) {
+            words.add(s.next());
         }
     }
 }

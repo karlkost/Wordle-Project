@@ -15,6 +15,7 @@ public class Controller {
     private GridPane grid;
 
     private final Label[][] labels;
+    private final String[][] guesses;
     private final int wordSize = 5;
     private final int maxGuesses = 6;
     private int letterPos = 0;
@@ -22,6 +23,7 @@ public class Controller {
 
     public Controller() {
         labels = new Label[maxGuesses][wordSize];
+        guesses = new String[maxGuesses][wordSize];
     }
 
     @FXML
@@ -41,13 +43,26 @@ public class Controller {
     private void onKeyPressed(KeyEvent keyEvent) {
         KeyCode code = keyEvent.getCode();
         if (code.isLetterKey()) {
-            labels[guessPos][letterPos].setText(code.toString());
-            letterPos++;
-        }
-        if (code == KeyCode.ENTER) {
+            if (letterPos < wordSize) {
+                guesses[guessPos][letterPos] = code.toString();
+                labels[guessPos][letterPos].setText(code.toString());
+                letterPos++;
+            }
+        } else if (code == KeyCode.ENTER) {
             if (letterPos + 1 == maxGuesses) {
+                String word = String.join("", guesses[guessPos]);
+                // if word is valid, increment below otherwise don't
                 guessPos++;
                 letterPos = 0;
+
+                System.out.println(word);
+                // TODO VALIDATE WORD
+            }
+        } else if (code == KeyCode.BACK_SPACE) {
+            if (letterPos > 0) {
+                letterPos--;
+                guesses[guessPos][letterPos] = "";
+                labels[guessPos][letterPos].setText("");
             }
         }
     }

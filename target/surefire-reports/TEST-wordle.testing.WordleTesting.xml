@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report-3.0.xsd" version="3.0" name="wordle.testing.WordleTesting" time="0.241" tests="3" errors="0" skipped="0" failures="0">
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report-3.0.xsd" version="3.0" name="wordle.testing.WordleTesting" time="0.271" tests="3" errors="0" skipped="0" failures="0">
   <properties>
     <property name="java.specification.version" value="23"/>
     <property name="sun.cpu.isalist" value="amd64"/>
@@ -15,9 +15,9 @@
     <property name="user.country" value="US"/>
     <property name="sun.java.launcher" value="SUN_STANDARD"/>
     <property name="sun.boot.library.path" value="C:\Program Files\Java\jdk-23\bin"/>
-    <property name="sun.java.command" value="C:\Users\chowdhuryj\AppData\Local\Temp\surefire206981556402700795\surefirebooter-20250222203057174_3.jar C:\Users\chowdhuryj\AppData\Local\Temp\surefire206981556402700795 2025-02-22T20-30-56_417-jvmRun1 surefire-20250222203057174_1tmp surefire_0-20250222203057174_2tmp"/>
+    <property name="sun.java.command" value="C:\Users\chowdhuryj\AppData\Local\Temp\surefire15738959514829122115\surefirebooter-20250222211247089_3.jar C:\Users\chowdhuryj\AppData\Local\Temp\surefire15738959514829122115 2025-02-22T21-12-46_314-jvmRun1 surefire-20250222211247089_1tmp surefire_0-20250222211247089_2tmp"/>
     <property name="jdk.debug" value="release"/>
-    <property name="test" value="wordle.testing.WordleTesting#testLetterPosition"/>
+    <property name="test" value="wordle.testing.WordleTesting#testSpelling"/>
     <property name="surefire.test.class.path" value="C:\GitHub\s25-pez-wordle-group1\target\test-classes;C:\GitHub\s25-pez-wordle-group1\target\classes;C:\Users\chowdhuryj\.m2\repository\org\openjfx\javafx-controls\23\javafx-controls-23.jar;C:\Users\chowdhuryj\.m2\repository\org\openjfx\javafx-controls\23\javafx-controls-23-win.jar;C:\Users\chowdhuryj\.m2\repository\org\openjfx\javafx-fxml\23\javafx-fxml-23.jar;C:\Users\chowdhuryj\.m2\repository\org\openjfx\javafx-fxml\23\javafx-fxml-23-win.jar;C:\Users\chowdhuryj\.m2\repository\org\openjfx\javafx-graphics\23\javafx-graphics-23.jar;C:\Users\chowdhuryj\.m2\repository\org\openjfx\javafx-graphics\23\javafx-graphics-23-win.jar;C:\Users\chowdhuryj\.m2\repository\org\openjfx\javafx-base\23\javafx-base-23.jar;C:\Users\chowdhuryj\.m2\repository\org\openjfx\javafx-base\23\javafx-base-23-win.jar;C:\Users\chowdhuryj\.m2\repository\org\junit\jupiter\junit-jupiter-api\5.9.3\junit-jupiter-api-5.9.3.jar;C:\Users\chowdhuryj\.m2\repository\org\opentest4j\opentest4j\1.2.0\opentest4j-1.2.0.jar;C:\Users\chowdhuryj\.m2\repository\org\junit\platform\junit-platform-commons\1.9.3\junit-platform-commons-1.9.3.jar;C:\Users\chowdhuryj\.m2\repository\org\apiguardian\apiguardian-api\1.1.2\apiguardian-api-1.1.2.jar;C:\Users\chowdhuryj\.m2\repository\org\junit\jupiter\junit-jupiter-engine\5.9.3\junit-jupiter-engine-5.9.3.jar;C:\Users\chowdhuryj\.m2\repository\org\junit\platform\junit-platform-engine\1.9.3\junit-platform-engine-1.9.3.jar;C:\Users\chowdhuryj\.m2\repository\org\junit\jupiter\junit-jupiter-params\5.9.3\junit-jupiter-params-5.9.3.jar;"/>
     <property name="sun.cpu.endian" value="little"/>
     <property name="user.home" value="C:\Users\chowdhuryj"/>
@@ -31,7 +31,7 @@
     <property name="line.separator" value="&#10;"/>
     <property name="java.vm.specification.vendor" value="Oracle Corporation"/>
     <property name="java.specification.name" value="Java Platform API Specification"/>
-    <property name="surefire.real.class.path" value="C:\Users\chowdhuryj\AppData\Local\Temp\surefire206981556402700795\surefirebooter-20250222203057174_3.jar"/>
+    <property name="surefire.real.class.path" value="C:\Users\chowdhuryj\AppData\Local\Temp\surefire15738959514829122115\surefirebooter-20250222211247089_3.jar"/>
     <property name="user.script" value=""/>
     <property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/>
     <property name="java.runtime.version" value="23.0.2+7-58"/>
@@ -60,7 +60,7 @@
     <property name="sun.io.unicode.encoding" value="UnicodeLittle"/>
     <property name="java.class.version" value="67.0"/>
   </properties>
-  <testcase name="testLetterPosition(String, char, int)[1]" classname="wordle.testing.WordleTesting" time="0.096"/>
-  <testcase name="testLetterPosition(String, char, int)[2]" classname="wordle.testing.WordleTesting" time="0.004"/>
-  <testcase name="testLetterPosition(String, char, int)[3]" classname="wordle.testing.WordleTesting" time="0.005"/>
+  <testcase name="testSpelling(String)[1]" classname="wordle.testing.WordleTesting" time="0.141"/>
+  <testcase name="testSpelling(String)[2]" classname="wordle.testing.WordleTesting" time="0.005"/>
+  <testcase name="testSpelling(String)[3]" classname="wordle.testing.WordleTesting" time="0.005"/>
 </testsuite>

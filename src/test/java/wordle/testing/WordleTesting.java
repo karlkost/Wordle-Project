@@ -1,6 +1,8 @@
 package wordle.testing;
 
 import java.io.File;
+import java.io.FileNotFoundException;
+import java.util.Scanner;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -73,6 +75,76 @@ class WordleTesting {
 
     }  
 
+
+    /**
+     * unit tests for checking the spelling of a word
+     * @param word the word entered by the user
+     */
+    @ParameterizedTest
+    @CsvSource(
+        {"foliage", "bLoSSoM", "COBWEB"
+
+    })
+    void testSpelling(String word) {
+
+        // the boolean variable for correct speeling
+        boolean correctSpelling = false;
+
+        // a try-catch statement for file reading and handling
+        try {
+            
+            // creating a file object
+            File file = new File("src/test/java/wordle/testing/SampleWords.txt");
+
+            try (Scanner scanner = new Scanner(file)) {
+                while (scanner.hasNextLine()) {
+                    String line = scanner.nextLine().toLowerCase();
+                    if(line.equals(word.toLowerCase())) {
+                        correctSpelling = true;
+                    }
+                }
+            }
+
+
+        } catch (FileNotFoundException e) {
+            System.out.println("File doesn't exist");
+
+        }
+
+
+        // checking if the spelling is correct
+        assertEquals(true, correctSpelling);
+
+    }
+
+
+    /**
+     * a unit test for checking for any unique characters
+     * @param word the word being entered by the user
+     * @param uniqueCharacter the unique character to be looked for
+     */
+    @ParameterizedTest
+    @CsvSource(
+        {"w*rd, *", 
+        "lett/r, /", 
+        "w0rd, 0",
+    })
+    public void testUniqueEntries(String word, char uniqueCharacter) {
+
+        // boolean variable for unique character
+        boolean foundUniqueCharacter = false;
+
+        // a for loop checking the details of the characters in the string
+        for(int i = 0; i < word.length(); i++) {
+            if(word.charAt(i) == uniqueCharacter) {
+                foundUniqueCharacter = true;
+            }
+        }
+
+        // checking if the unique character is found or not
+        assertEquals(true, foundUniqueCharacter);
+
+    }
 
 
 

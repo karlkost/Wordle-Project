@@ -33,6 +33,16 @@
     </dependencies>
 
     <build>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+                <includes>
+                    <include>**/*.css</include>
+                    <include>**/*.fxml</include>
+                </includes>
+            </resource>
+        </resources>
+
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
@@ -55,7 +65,7 @@
                 <configuration>
                     <archive>
                         <manifest>
-                            <mainClass>wordle.gui.Launcher</mainClass>
+                            <mainClass>wordle.wordle.gui.Launcher</mainClass>
                         </manifest>
                     </archive>
                 </configuration>

@@ -140,18 +140,18 @@ public class Controller {
             Label wordBox = labels[guessPos-1][i];
             if (wordCode.charAt(i) == '2') {
                 //correct letter at correct position
-                changeLabelColor(wordBox, "-fx-background-color: green;");
+                changeLabelColor(wordBox, "green");
             } else if (wordCode.charAt(i) == '1') {
                 //correct letter at wrong position
-                changeLabelColor(wordBox, "-fx-background-color: yellow;");
+                changeLabelColor(wordBox, "yellow");
             } else {
                 //wrong letter
-                changeLabelColor(wordBox, "-fx-background-color: grey;");
+                changeLabelColor(wordBox, "grey");
             }
         }
     }
 
     private void changeLabelColor(Label currentLabel, String color) {
-        currentLabel.setStyle(color + "-fx-border-color: black; -fx-border-width: 2px;");
+        currentLabel.setStyle("-fx-background-color: " + color + "; -fx-border-color: black; -fx-border-width: 2px;");
     }
 }

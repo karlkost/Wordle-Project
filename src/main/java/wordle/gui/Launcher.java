@@ -13,11 +13,7 @@ public class Launcher extends Application {
     @Override
     public void start(Stage stage) {
         try {
-<<<<<<< HEAD
             Parent pane = FXMLLoader.load(getClass().getResource("/layout.fxml"));
-=======
-            Parent pane = FXMLLoader.load(getClass().getResource("/wordle/gui/layout.fxml"));
->>>>>>> test
             stage.setScene(new Scene(pane));
             stage.setTitle("Wordle");
             stage.setResizable(false);

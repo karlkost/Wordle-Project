@@ -20,14 +20,24 @@ public class FileReaderUtils {
     }
 
     /**
-     * adds the list of words from the text file into the arraylist
+     * Adds the list of words from the text file into the arraylist
      * @param file the master file containing all of the possible words
+     * @return if the file successfully changed
      */
-    public void createDatabase(File file) {
+    public void createDatabase(File file){
         words = new ArrayList();
-        Scanner s = new Scanner("data/" + file);
-        while (s.hasNext()) {
-            words.add(s.next());
+        try {
+            Scanner s = new Scanner(file);
+            if (file.exists()) {
+                while (s.hasNext()) {
+                    words.add(s.next());
+                }
+                System.out.println("File was created.");
+            } else {
+                throw new FileNotFoundException();
+            }
+        } catch (FileNotFoundException e) {
+            System.err.println("File was not valid");
         }
     }
 }

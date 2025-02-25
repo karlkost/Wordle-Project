@@ -1,6 +1,6 @@
 /*
- * Course: SWE2410-121
- * Fall 2024-2025
+ * Course SWE2710-141
+ * Spring 2024-2025
  * File header contains class WordValidator
  * Name: kosterkiewiczk
  * Created 2/13/2025
@@ -29,10 +29,10 @@ public class WordValidator {
      *         0 if the letter is not in the reference word
      */
     private int checkLetterPosition(char userLetter, int letterPosition) {
-        if(referenceWord.charAt(letterPosition) == userLetter) {
+        if (referenceWord.charAt(letterPosition) == userLetter) {
             //user guessed the correct letter at the correct position
             return 2;
-        } else if(referenceWord.indexOf(userLetter) > -1) {
+        } else if (referenceWord.indexOf(userLetter) > -1) {
             //user guessed a correct letter but not in the correct position
             return 1;
         } else {
@@ -47,7 +47,7 @@ public class WordValidator {
      * @param referenceWord - new word for the validator class to store
      */
     public void setReferenceWord(String referenceWord) {
-        this.referenceWord = referenceWord;
+        this.referenceWord = referenceWord.toLowerCase();
     }
 
     /**
@@ -58,9 +58,10 @@ public class WordValidator {
      *         and display how close the guessed word was
      */
     public String validateWord(String userWord) {
+        userWord = userWord.toLowerCase();
         StringBuilder userGuess = new StringBuilder();
         //goes through each letter in word
-        for(int i = 0; i < userWord.length(); i++) {
+        for (int i = 0; i < userWord.length(); i++) {
             char c = userWord.charAt(i);
             //gets a numerical value for each letter based on reference word
             int guess = checkLetterPosition(c, i);

@@ -9,6 +9,8 @@ import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.GridPane;
 
+import wordle.WordValidator;
+
 public class Controller {
 
     @FXML
@@ -21,9 +23,13 @@ public class Controller {
     private int letterPos = 0;
     private int guessPos = 0;
 
+    private WordValidator wordValidator;
+
     public Controller() {
         labels = new Label[maxGuesses][wordSize];
         guesses = new String[maxGuesses][wordSize];
+
+        newGame();
     }
 
     @FXML
@@ -56,7 +62,7 @@ public class Controller {
                 letterPos = 0;
 
                 System.out.println(word);
-                // TODO VALIDATE WORD
+                validateUserWord(word);
             }
         } else if (code == KeyCode.BACK_SPACE) {
             if (letterPos > 0) {
@@ -74,8 +80,10 @@ public class Controller {
         // TODO
     }
 
-    public void newGame() {
-        // TODO
+    private void newGame() {
+        wordValidator = new WordValidator();
+        // TODO set to random word on new game
+        wordValidator.setReferenceWord("apple");
     }
     public void toggleChallenge() {
         // TODO
@@ -86,7 +94,31 @@ public class Controller {
     public void updateStats() {
         // TODO
     }
-    public void validateWord() {
+
+    private void validateUserWord(String guessedWord) {
         // TODO
+        //if user word is confirmed a 'real word'
+        checkUserGuess(guessedWord);
+    }
+
+    private void checkUserGuess(String guessedWord) {
+        String wordCode = wordValidator.validateWord(guessedWord);
+        for (int i = 0; i < guessedWord.length(); i++) {
+            Label wordBox = labels[guessPos-1][i];
+            if (wordCode.charAt(i) == '2') {
+                //correct letter at correct position
+                changeLabelColor(wordBox, "-fx-background-color: green;");
+            } else if (wordCode.charAt(i) == '1') {
+                //correct letter at wrong position
+                changeLabelColor(wordBox, "-fx-background-color: yellow;");
+            } else {
+                //wrong letter
+                changeLabelColor(wordBox, "-fx-background-color: grey;");
+            }
+        }
+    }
+
+    private void changeLabelColor(Label currentLabel, String color) {
+        currentLabel.setStyle(color + "-fx-border-color: black; -fx-border-width: 2px;");
     }
 }

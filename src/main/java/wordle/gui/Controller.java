@@ -7,6 +7,7 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.GridPane;
 
 public class Controller {
@@ -65,6 +66,38 @@ public class Controller {
                 labels[guessPos][letterPos].setText("");
             }
         }
+    }
+
+    @FXML
+    private void onMouseClicked(MouseEvent mouseEvent) {
+        String letter = ((Label) mouseEvent.getSource()).getText();
+        if (letter.length() == 1 && Character.isLetter(letter.charAt(0))) {
+            if (letterPos < wordSize) {
+                guesses[guessPos][letterPos] = letter;
+                labels[guessPos][letterPos].setText(letter);
+                letterPos++;
+            }
+        } else if (letter.equals("ENTER")) {
+            if (letterPos + 1 == maxGuesses) {
+                String word = String.join("", guesses[guessPos]);
+                // if word is valid, increment below otherwise don't
+                guessPos++;
+                letterPos = 0;
+
+                System.out.println(word);
+                // TODO VALIDATE WORD
+            }
+        } else if (letter.equals("BACK")) {
+            if (letterPos > 0) {
+                letterPos--;
+                guesses[guessPos][letterPos] = "";
+                labels[guessPos][letterPos].setText("");
+            }
+        }
+    }
+
+    private void addLetter(String letter) {
+
     }
 
     public void enterAdminMode(){

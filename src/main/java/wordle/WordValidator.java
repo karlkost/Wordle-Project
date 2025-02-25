@@ -1,6 +1,6 @@
 /*
- * Course: SWE2410-121
- * Fall 2024-2025
+ * Course SWE2710-141
+ * Spring 2024-2025
  * File header contains class WordValidator
  * Name: kosterkiewiczk
  * Created 2/13/2025
@@ -8,8 +8,8 @@
 package wordle;
 
 /**
- * Course SWE2410-121
- * Fall 2024-2025
+ * Course SWE2710-141
+ * Spring 2024-2025
  * Class WordValidator Purpose: Validates the user guessed word to the stored reference word
  *
  * @author kosterkiewiczk
@@ -29,11 +29,14 @@ public class WordValidator {
      *         0 if the letter is not in the reference word
      */
     private int checkLetterPosition(char userLetter, int letterPosition) {
-        if(referenceWord.charAt(letterPosition) == userLetter) {
+        if (referenceWord.charAt(letterPosition) == userLetter) {
+            //user guessed the correct letter at the correct position
             return 2;
-        } else if(referenceWord.indexOf(userLetter) > -1) {
+        } else if (referenceWord.indexOf(userLetter) > -1) {
+            //user guessed a correct letter but not in the correct position
             return 1;
         } else {
+            //user guessed letter was not found in reference word
             return 0;
         }
     }
@@ -44,24 +47,31 @@ public class WordValidator {
      * @param referenceWord - new word for the validator class to store
      */
     public void setReferenceWord(String referenceWord) {
-        this.referenceWord = referenceWord;
+        this.referenceWord = referenceWord.toLowerCase();
     }
 
     /**
-     * Checks if the user word is the
+     * Compares each letter of the user guessed word to the reference word and returns numbers
      *
-     * @param userWord -
-     * @return
+     * @param userWord - the users guess for reference word
+     * @return a String comprised of numbers from checkLetterPosition for the controller to parse
+     *         and display how close the guessed word was
      */
     public String validateWord(String userWord) {
+        userWord = userWord.toLowerCase();
         StringBuilder userGuess = new StringBuilder();
-        for(int i = 0; i < userWord.length(); i++) {
+        //goes through each letter in word
+        for (int i = 0; i < userWord.length(); i++) {
             char c = userWord.charAt(i);
+            //gets a numerical value for each letter based on reference word
             int guess = checkLetterPosition(c, i);
 
+            //adds numerical value
+            //StringBuilder is faster for appending since Strings are immutable
             userGuess.append(guess);
         }
 
+        //returns string of values which should be the same length as input word
         return userGuess.toString();
     }
 }

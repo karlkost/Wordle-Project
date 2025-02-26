@@ -19,7 +19,6 @@ class WordleTesting {
 
     /**
      * unit test for checking presence of file
-     * @param fileName name of the file
      */
     @Test
     void testFileEntry() {

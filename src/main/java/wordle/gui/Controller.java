@@ -9,7 +9,6 @@ import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.GridPane;
-
 import wordle.WordValidator;
 
 public class Controller {
@@ -153,5 +152,5 @@ public class Controller {
 
     private void changeLabelColor(Label currentLabel, String color) {
         currentLabel.setStyle("-fx-background-color: " + color + "; -fx-border-color: black; -fx-border-width: 2px;");
-    }
+    } 
 }

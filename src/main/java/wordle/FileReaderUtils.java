@@ -1,14 +1,15 @@
-package src.main.java.wordle;
+package wordle;
 
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.lang.Math;
+import java.net.URL;
 import java.util.ArrayList;
 import java.util.Scanner;
 
 public class FileReaderUtils {
     // the "database"
-    ArrayList<String> words;
+    public ArrayList<String> words;
 
     /**
      * Generates a random index to retrieve a random word from the database
@@ -19,10 +20,18 @@ public class FileReaderUtils {
         return words.get(index);
     }
 
+    public boolean checkActualWord(String guess) {
+        for (String s: words) {
+            if(s.equalsIgnoreCase(guess)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /**
      * Adds the list of words from the text file into the arraylist
-     * @param file the master file containing all of the possible words
-     * @return if the file successfully changed
+     * @param file the master file containing all the possible words
      */
     public void createDatabase(File file){
         words = new ArrayList();
@@ -38,6 +47,14 @@ public class FileReaderUtils {
             }
         } catch (FileNotFoundException e) {
             System.err.println("File was not valid");
+        }
+    }
+
+    public void createDatabase() {
+        URL resourceUrl = FileReaderUtils.class.getResource("/data/wordle-full.txt");
+        if (resourceUrl != null) {
+            File file = new File(resourceUrl.getFile());
+            createDatabase(file);
         }
     }
 }

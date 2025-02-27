@@ -12,6 +12,7 @@ import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.GridPane;
 
+import java.util.HashMap;
 import wordle.WordValidator;
 
 import java.util.Arrays;
@@ -65,10 +66,13 @@ public class Controller {
 
     private WordValidator wordValidator;
 
+    HashMap<Character, Integer> wordToInt;
+
     public Controller() {
         labels = new Label[maxGuesses][wordSize];
         guesses = new String[maxGuesses][wordSize];
         keys = new Label[26];
+        wordToInt = new HashMap<>();
 
         newGame();
     }
@@ -88,15 +92,21 @@ public class Controller {
         ObservableList<Node> row1Keys = keyboardRow1.getChildren();
         int keyCount = 0;
         for (int i = 0; i < row1Keys.size(); i++) {
-            keys[keyCount++] = (Label) row1Keys.get(i);
+            Label keyboardChar = (Label) row1Keys.get(i);
+            keys[keyCount++] = keyboardChar;
+            wordToInt.put(keyboardChar.getText().charAt(0), keyCount);
         }
         ObservableList<Node> row2Keys = keyboardRow2.getChildren();
         for (int i = 0; i < row2Keys.size(); i++) {
-            keys[keyCount++] = (Label) row2Keys.get(i);
+            Label keyboardChar = (Label) row2Keys.get(i);
+            keys[keyCount++] = keyboardChar;
+            wordToInt.put(keyboardChar.getText().charAt(0), keyCount);
         }
         ObservableList<Node> row3Keys = keyboardRow3.getChildren();
         for (int i = 0; i < row3Keys.size(); i++) {
-            keys[keyCount++] = (Label) row3Keys.get(i);
+            Label keyboardChar = (Label) row3Keys.get(i);
+            keys[keyCount++] = keyboardChar;
+            wordToInt.put(keyboardChar.getText().charAt(0), keyCount);
         }
     }
 
@@ -163,6 +173,7 @@ public class Controller {
     public void enterAdminMode(){
         // TODO
     }
+
     public void getHint() {
         // TODO
     }
@@ -175,9 +186,11 @@ public class Controller {
     public void toggleChallenge() {
         // TODO
     }
+
     public void updateFile() {
         // TODO
     }
+
     public void updateStats() {
         // TODO
     }
@@ -191,16 +204,27 @@ public class Controller {
     private void checkUserGuess(String guessedWord) {
         String wordCode = wordValidator.validateWord(guessedWord);
         for (int i = 0; i < guessedWord.length(); i++) {
+            char numCode = wordCode.charAt(i);
+            char ch = guessedWord.charAt(i);
+
             Label wordBox = labels[guessPos-1][i];
-            if (wordCode.charAt(i) == '2') {
+            Label keyboardBox = keys[wordToInt.get(ch)-1];
+
+            if (numCode == '2') {
                 //correct letter at correct position
                 changeLabelColor(wordBox, "green");
-            } else if (wordCode.charAt(i) == '1') {
+                //keyboard color change
+                changeLabelColor(keyboardBox, "green");
+            } else if (numCode == '1') {
                 //correct letter at wrong position
                 changeLabelColor(wordBox, "yellow");
+                //keyboard color change
+                changeLabelColor(keyboardBox, "yellow");
             } else {
                 //wrong letter
                 changeLabelColor(wordBox, "grey");
+                //keyboard color change
+                changeLabelColor(keyboardBox, "grey");
             }
         }
     }

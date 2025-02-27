@@ -194,7 +194,7 @@
       </HBox>
       <VBox alignment="TOP_CENTER" prefHeight="120.0" prefWidth="500.0">
          <children>
-            <GridPane maxHeight="40.0" maxWidth="400.0" prefHeight="40.0" prefWidth="400.0">
+            <GridPane fx:id="keyboardRow1" maxHeight="40.0" maxWidth="400.0" prefHeight="40.0" prefWidth="400.0">
               <columnConstraints>
                   <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
                   <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
@@ -263,7 +263,7 @@
                   </Label>
                </children>
             </GridPane>
-            <GridPane maxHeight="40.0" maxWidth="360.0" prefHeight="40.0" prefWidth="360.0">
+            <GridPane fx:id="keyboardRow2" maxHeight="40.0" maxWidth="360.0" prefHeight="40.0" prefWidth="360.0">
                <columnConstraints>
                   <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
                   <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
@@ -333,7 +333,7 @@
                         <Font size="25.0" />
                      </font>
                   </Label>
-                  <GridPane maxHeight="40.0" maxWidth="280.0" prefHeight="40.0" prefWidth="280.0">
+                  <GridPane fx:id="keyboardRow3" maxHeight="40.0" maxWidth="280.0" prefHeight="40.0" prefWidth="280.0">
                      <columnConstraints>
                         <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
                         <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />

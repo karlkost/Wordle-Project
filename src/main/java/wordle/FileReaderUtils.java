@@ -1,8 +1,7 @@
-package src.main.java.wordle;
+package wordle;
 
 import java.io.File;
 import java.io.FileNotFoundException;
-import java.lang.Math;
 import java.util.ArrayList;
 import java.util.Scanner;
 

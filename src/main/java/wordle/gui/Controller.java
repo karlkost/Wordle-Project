@@ -3,6 +3,7 @@
  */
 package wordle.gui;
 
+// all the necessary imports
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
@@ -13,62 +14,59 @@ import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.GridPane;
 import wordle.WordValidator;
 
-import java.util.Arrays;
-
-
+/**
+ * the controller class
+ */
 public class Controller {
 
+    // the FXML tags
     @FXML
     private GridPane grid;
+
     @FXML
     private GridPane keyboardRow1;
+
     @FXML
     private GridPane keyboardRow2;
+
     @FXML
     private GridPane keyboardRow3;
 
-    /**
-     * 2D array of labels to display the user's guesses
-     */
+
+    // 2D array of labels to display the user's guesses
     private final Label[][] labels;
 
-    /**
-     * Arrays of Labels to display the keyboard
-     */
+ 
+    // Arrays of Labels to display the keyboard
     private final Label[] keys;
 
-    /**
-     * 2D array of Strings to store the user's guesses
-     */
+    // 2D array of Strings to store the user's guesses
     private final String[][] guesses;
 
-    /**
-     * How many letters the word is
-     */
+    // How many letters the word is
     private final int wordSize = 5;
 
-    /**
-     * The maximum number of guesses the user can use
-     */
+    
+    // The maximum number of guesses the user can use
     private final int maxGuesses = 6;
 
-    /**
-     * The position of the letter on the screen starting at index 0 (column number)
-     */
+    // The position of the letter on the screen starting at index 0 (column number)
     private int letterPos = 0;
 
-    /**
-     * The position of the guess on the screen starting at index 0 (row number)
-     */
+    
+    // The position of the guess on the screen starting at index 0 (row number)
     private int guessPos = 0;
 
+    // the word validator object
     private WordValidator wordValidator;
 
+    /**
+     * the controller class
+     */
     public Controller() {
         labels = new Label[maxGuesses][wordSize];
         guesses = new String[maxGuesses][wordSize];
         keys = new Label[26];
-
         newGame();
     }
 

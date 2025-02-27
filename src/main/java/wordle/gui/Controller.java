@@ -4,8 +4,10 @@
 package wordle.gui;
 
 import javafx.collections.ObservableList;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
@@ -14,8 +16,6 @@ import javafx.scene.layout.GridPane;
 
 import java.util.HashMap;
 import wordle.WordValidator;
-
-import java.util.Arrays;
 
 
 public class Controller {
@@ -28,14 +28,16 @@ public class Controller {
     private GridPane keyboardRow2;
     @FXML
     private GridPane keyboardRow3;
+    @FXML
+    private Button loginButton;
 
     /**
-     * 2D array of labels to display the user's guesses
+     * 2D array of labels containing the on-screen guesses
      */
     private final Label[][] labels;
 
     /**
-     * Arrays of Labels to display the keyboard
+     * Arrays of Labels containing the alphabetic keys of the on-screen keyboard
      */
     private final Label[] keys;
 
@@ -63,6 +65,8 @@ public class Controller {
      * The position of the guess on the screen starting at index 0 (row number)
      */
     private int guessPos = 0;
+
+    private boolean loggedIn = false;
 
     private WordValidator wordValidator;
 
@@ -120,7 +124,7 @@ public class Controller {
                 letterPos++;
             }
         } else if (code == KeyCode.ENTER) {
-            if (letterPos + 1 == maxGuesses) {
+            if (letterPos == wordSize) {
                 String word = String.join("", guesses[guessPos]);
                 // if word is valid, increment below otherwise don't
                 guessPos++;
@@ -148,7 +152,7 @@ public class Controller {
                 letterPos++;
             }
         } else if (letter.equals("ENTER")) {
-            if (letterPos + 1 == maxGuesses) {
+            if (letterPos == wordSize) {
                 String word = String.join("", guesses[guessPos]);
                 // if word is valid, increment below otherwise don't
                 guessPos++;
@@ -163,6 +167,19 @@ public class Controller {
                 guesses[guessPos][letterPos] = "";
                 labels[guessPos][letterPos].setText("");
             }
+        }
+    }
+
+    @FXML
+    private void onLogin(ActionEvent event) {
+        if (loggedIn) {
+            loggedIn = false;
+            loginButton.setText("Login");
+            System.out.println("logged out");
+        } else {
+            loggedIn = true;
+            loginButton.setText("Logout");
+            System.out.println("logged in");
         }
     }
 

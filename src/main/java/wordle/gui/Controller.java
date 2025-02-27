@@ -3,7 +3,9 @@
  */
 package wordle.gui;
 
+import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.scene.Node;
 import javafx.scene.control.Label;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
@@ -11,16 +13,53 @@ import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.GridPane;
 import wordle.WordValidator;
 
+import java.util.Arrays;
+
+
 public class Controller {
 
     @FXML
     private GridPane grid;
+    @FXML
+    private GridPane keyboardRow1;
+    @FXML
+    private GridPane keyboardRow2;
+    @FXML
+    private GridPane keyboardRow3;
 
+    /**
+     * 2D array of labels to display the user's guesses
+     */
     private final Label[][] labels;
+
+    /**
+     * Arrays of Labels to display the keyboard
+     */
+    private final Label[] keys;
+
+    /**
+     * 2D array of Strings to store the user's guesses
+     */
     private final String[][] guesses;
+
+    /**
+     * How many letters the word is
+     */
     private final int wordSize = 5;
+
+    /**
+     * The maximum number of guesses the user can use
+     */
     private final int maxGuesses = 6;
+
+    /**
+     * The position of the letter on the screen starting at index 0 (column number)
+     */
     private int letterPos = 0;
+
+    /**
+     * The position of the guess on the screen starting at index 0 (row number)
+     */
     private int guessPos = 0;
 
     private WordValidator wordValidator;
@@ -28,6 +67,7 @@ public class Controller {
     public Controller() {
         labels = new Label[maxGuesses][wordSize];
         guesses = new String[maxGuesses][wordSize];
+        keys = new Label[26];
 
         newGame();
     }
@@ -43,13 +83,27 @@ public class Controller {
                 labelIndex++;
             }
         }
+
+        ObservableList<Node> row1Keys = keyboardRow1.getChildren();
+        int keyCount = 0;
+        for (int i = 0; i < row1Keys.size(); i++) {
+            keys[keyCount++] = (Label) row1Keys.get(i);
+        }
+        ObservableList<Node> row2Keys = keyboardRow2.getChildren();
+        for (int i = 0; i < row2Keys.size(); i++) {
+            keys[keyCount++] = (Label) row2Keys.get(i);
+        }
+        ObservableList<Node> row3Keys = keyboardRow3.getChildren();
+        for (int i = 0; i < row3Keys.size(); i++) {
+            keys[keyCount++] = (Label) row3Keys.get(i);
+        }
     }
 
     @FXML
     private void onKeyPressed(KeyEvent keyEvent) {
         KeyCode code = keyEvent.getCode();
         if (code.isLetterKey()) {
-            if (letterPos < wordSize) {
+            if (letterPos < wordSize && guessPos < maxGuesses) {
                 guesses[guessPos][letterPos] = code.toString();
                 labels[guessPos][letterPos].setText(code.toString());
                 letterPos++;
@@ -77,7 +131,7 @@ public class Controller {
     private void onMouseClicked(MouseEvent mouseEvent) {
         String letter = ((Label) mouseEvent.getSource()).getText();
         if (letter.length() == 1 && Character.isLetter(letter.charAt(0))) {
-            if (letterPos < wordSize) {
+            if (letterPos < wordSize && guessPos < maxGuesses) {
                 guesses[guessPos][letterPos] = letter;
                 labels[guessPos][letterPos].setText(letter);
                 letterPos++;
@@ -90,7 +144,7 @@ public class Controller {
                 letterPos = 0;
 
                 System.out.println(word);
-                // TODO VALIDATE WORD
+                validateUserWord(word);
             }
         } else if (letter.equals("BACK")) {
             if (letterPos > 0) {

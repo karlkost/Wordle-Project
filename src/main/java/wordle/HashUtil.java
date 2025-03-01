@@ -13,34 +13,38 @@ public class HashUtil {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
             byte[] hashBytes = digest.digest(username.getBytes(StandardCharsets.UTF_8));
 
-            // Convert bytes to a hex string
             StringBuilder hexString = new StringBuilder();
             for (byte b : hashBytes) {
                 hexString.append(String.format("%02x", b));
             }
-
-            return hexString.toString(); // Return the hashed username
+            return hexString.toString();
         } catch (NoSuchAlgorithmException e) {
-            throw new RuntimeException("❌ SHA-256 Algorithm not found!", e);
+            throw new RuntimeException("SHA-256 Algorithm not found", e);
         }
     }
 
-    public static String hashPassword(String password) {
+    public static byte[] hashPassword(String password) {
         Jargon2.Hasher hasher = Jargon2.jargon2Hasher()
-                .type(Jargon2.Type.ARGON2id) // Use Argon2id (best for passwords)
-                .memoryCost(65536)  // Memory usage (64MB)
-                .timeCost(3)        // Number of iterations (3 is a good balance)
-                .parallelism(4)     // Parallel threads (match CPU cores)
-                .saltLength(16)     // 16-byte salt for security
-                .hashLength(32);    // 32-byte output hash
+                .type(Jargon2.Type.ARGON2id)
+                .memoryCost(65536) // 64MB memory
+                .timeCost(3)        // 3 iterations
+                .parallelism(4)     // 4 threads
+                .saltLength(16)     // 16-byte salt
+                .hashLength(32);    // 32-byte hash
 
-        return hasher.password(password.getBytes()).encodedHash();
+        String encodedHash = hasher.password(password.getBytes(StandardCharsets.UTF_8)).encodedHash();
+        return encodedHash.getBytes(StandardCharsets.UTF_8); // Convert hash string to bytes
     }
 
-    public static boolean verifyPassword(String password, String hashedPassword) {
-        return Jargon2.jargon2Verifier()
-                .password(password.getBytes())
-                .hash(hashedPassword)
-                .verifyEncoded();
+    public static boolean verifyPassword(String password, byte[] storedHashBytes) {
+        boolean valid = false;
+        if (storedHashBytes != null) {
+            String storedHash = new String(storedHashBytes, StandardCharsets.UTF_8);
+            valid = Jargon2.jargon2Verifier()
+                    .password(password.getBytes(StandardCharsets.UTF_8))
+                    .hash(storedHash)
+                    .verifyEncoded();
+        }
+        return valid;
     }
 }

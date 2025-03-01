@@ -177,30 +177,35 @@ public class WordleController {
         }
     }
 
-    @FXML
-    private void onLogin(ActionEvent event) {
-        loginButton.setDisable(true);
-        loginStage = new Stage();
-        try {
-            Parent pane = FXMLLoader.load(getClass().getResource("/login.fxml"));
-            loginStage.setScene(new Scene(pane));
-            loginStage.setTitle("Login");
-            loginStage.setResizable(false);
-            loginStage.show();
-            loginStage.setOnCloseRequest(_ -> loginButton.setDisable(false));
-        } catch (IOException e) {
-            System.out.println("There was an error reading the FXML file, please try again");
-            loginButton.setDisable(false);
-        }
+    public void login() {
+        loggedIn = true;
+        loginButton.setText("Logout");
+        loginButton.setDisable(false);
+    } // TODO, hit enter on username field brings you to password field, error message for incorrect passwords
 
-        if (loggedIn) {
+    @FXML
+    private void onLogin() {
+        if (!loggedIn) {
+            loginButton.setDisable(true);
+            loginStage = new Stage();
+            try {
+                FXMLLoader loader = new FXMLLoader(getClass().getResource("/login.fxml"));
+                Parent pane = loader.load();
+                LoginController controller = loader.getController();
+                controller.setWordleController(this);
+                controller.setLoginStage(loginStage);
+                loginStage.setScene(new Scene(pane));
+                loginStage.setTitle("Login");
+                loginStage.setResizable(false);
+                loginStage.show();
+                loginStage.setOnCloseRequest(_ -> loginButton.setDisable(false));
+            } catch (IOException e) {
+                System.out.println("There was an error reading the FXML file, please try again");
+                loginButton.setDisable(false);
+            }
+        } else {
             loggedIn = false;
             loginButton.setText("Login");
-            System.out.println("logged out");
-        } else {
-            loggedIn = true;
-            loginButton.setText("Logout");
-            System.out.println("logged in");
         }
     }
 

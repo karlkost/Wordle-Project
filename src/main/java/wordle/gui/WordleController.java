@@ -6,7 +6,10 @@ package wordle.gui;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.input.KeyCode;
@@ -14,11 +17,14 @@ import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.GridPane;
 
+import java.io.IOException;
 import java.util.HashMap;
+
+import javafx.stage.Stage;
 import wordle.WordValidator;
 
 
-public class Controller {
+public class WordleController {
 
     @FXML
     private GridPane grid;
@@ -66,13 +72,14 @@ public class Controller {
      */
     private int guessPos = 0;
 
+    private Stage loginStage;
     private boolean loggedIn = false;
 
     private WordValidator wordValidator;
 
     HashMap<Character, Integer> wordToInt;
 
-    public Controller() {
+    public WordleController() {
         labels = new Label[maxGuesses][wordSize];
         guesses = new String[maxGuesses][wordSize];
         keys = new Label[26];
@@ -172,6 +179,20 @@ public class Controller {
 
     @FXML
     private void onLogin(ActionEvent event) {
+        loginButton.setDisable(true);
+        loginStage = new Stage();
+        try {
+            Parent pane = FXMLLoader.load(getClass().getResource("/login.fxml"));
+            loginStage.setScene(new Scene(pane));
+            loginStage.setTitle("Login");
+            loginStage.setResizable(false);
+            loginStage.show();
+            loginStage.setOnCloseRequest(_ -> loginButton.setDisable(false));
+        } catch (IOException e) {
+            System.out.println("There was an error reading the FXML file, please try again");
+            loginButton.setDisable(false);
+        }
+
         if (loggedIn) {
             loggedIn = false;
             loginButton.setText("Login");

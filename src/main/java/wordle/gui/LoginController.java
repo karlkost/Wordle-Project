@@ -8,6 +8,7 @@ import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseEvent;
 import javafx.stage.Stage;
+import org.w3c.dom.Text;
 import wordle.FileStorage;
 import wordle.HashUtil;
 
@@ -36,7 +37,6 @@ public class LoginController {
     @FXML
     private void switchMode(MouseEvent mouseEvent) {
         String mode = ((Label) mouseEvent.getSource()).getText();
-        System.out.println(mode);
         if (!mode.equals(this.mode)) {
             this.mode = mode;
             loginButton.setText(mode);
@@ -44,9 +44,13 @@ public class LoginController {
     }
 
     @FXML
-    private void onPasswordEnter(KeyEvent keyEvent) {
+    private void onEnter(KeyEvent keyEvent) {
         if (keyEvent.getCode() == KeyCode.ENTER) {
-            validateLogin();
+            if (keyEvent.getSource() == usernameField) {
+                passwordField.requestFocus();
+            } else if (keyEvent.getSource() == passwordField) {
+                validateLogin();
+            }
         }
     }
 
@@ -62,10 +66,13 @@ public class LoginController {
         if (mode.equals("Login")) {
             if(HashUtil.verifyPassword(password, FileStorage.loadPassword(username))) {
                 loginStage.close();
-                wordleController.login();
+                wordleController.login(username);
             }
         } else {
-            FileStorage.savePassword(username, password);
+            if (FileStorage.savePassword(username, password)) {
+                loginStage.close();
+                wordleController.login(username);
+            }
         }
     }
 

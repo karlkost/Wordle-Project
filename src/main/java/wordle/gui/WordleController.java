@@ -4,7 +4,6 @@
 package wordle.gui;
 
 import javafx.collections.ObservableList;
-import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
@@ -36,6 +35,10 @@ public class WordleController {
     private GridPane keyboardRow3;
     @FXML
     private Button loginButton;
+    @FXML
+    private Button statsButton;
+    @FXML
+    private Button settingsButton;
 
     /**
      * 2D array of labels containing the on-screen guesses
@@ -72,12 +75,12 @@ public class WordleController {
      */
     private int guessPos = 0;
 
-    private Stage loginStage;
     private boolean loggedIn = false;
+    private String username;
 
     private WordValidator wordValidator;
 
-    HashMap<Character, Integer> wordToInt;
+    private final HashMap<Character, Integer> wordToInt;
 
     public WordleController() {
         labels = new Label[maxGuesses][wordSize];
@@ -177,17 +180,19 @@ public class WordleController {
         }
     }
 
-    public void login() {
+    public void login(String username) {
+        this.username = username;
         loggedIn = true;
-        loginButton.setText("Logout");
+        loginButton.setText(username);
         loginButton.setDisable(false);
+        statsButton.setDisable(false);
     } // TODO, hit enter on username field brings you to password field, error message for incorrect passwords
 
     @FXML
-    private void onLogin() {
+    private void openLoginMenu() {
         if (!loggedIn) {
             loginButton.setDisable(true);
-            loginStage = new Stage();
+            Stage loginStage = new Stage();
             try {
                 FXMLLoader loader = new FXMLLoader(getClass().getResource("/login.fxml"));
                 Parent pane = loader.load();
@@ -197,6 +202,7 @@ public class WordleController {
                 loginStage.setScene(new Scene(pane));
                 loginStage.setTitle("Login");
                 loginStage.setResizable(false);
+                loginStage.setAlwaysOnTop(true);
                 loginStage.show();
                 loginStage.setOnCloseRequest(_ -> loginButton.setDisable(false));
             } catch (IOException e) {
@@ -206,11 +212,32 @@ public class WordleController {
         } else {
             loggedIn = false;
             loginButton.setText("Login");
+            statsButton.setDisable(true);
         }
     }
 
-    private void addLetter(String letter) {
+    @FXML
+    private void onLoginHoverEnter() {
+        if (loggedIn) {
+            loginButton.setText("Logout");
+        }
+    }
 
+    @FXML
+    private void onLoginHoverExit() {
+        if (loggedIn) {
+            loginButton.setText(this.username);
+        }
+    }
+
+    @FXML
+    private void openStatsMenu() {
+        // TODO
+    }
+
+    @FXML
+    private void openSettingsMenu() {
+        // TODO
     }
 
     public void enterAdminMode(){
@@ -249,6 +276,9 @@ public class WordleController {
         for (int i = 0; i < guessedWord.length(); i++) {
             char numCode = wordCode.charAt(i);
             char ch = guessedWord.charAt(i);
+            // TODO, if you get a green on a letter then next guess a yellow for that same letter,
+            // TODO, the keyboard switches to yellow when it should stay green since you got a,
+            // TODO, green on that letter in the previous guess
 
             Label wordBox = labels[guessPos-1][i];
             Label keyboardBox = keys[wordToInt.get(ch)-1];

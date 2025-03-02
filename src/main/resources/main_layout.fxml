@@ -5,31 +5,32 @@
 <?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.Pane?>
 <?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
 <VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="500.0" prefWidth="500.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="wordle.gui.WordleController">
    <children>
-      <HBox prefHeight="45.0" prefWidth="500.0">
+      <VBox>
          <children>
-            <VBox prefHeight="200.0" prefWidth="100.0">
+            <HBox prefHeight="25.0" prefWidth="500.0">
                <children>
-                  <Button fx:id="loginButton" focusTraversable="false" mnemonicParsing="false" onAction="#onLogin" text="Login" />
+                  <Button fx:id="loginButton" focusTraversable="false" mnemonicParsing="false" onMouseClicked="#openLoginMenu" onMouseEntered="#onLoginHoverEnter" onMouseExited="#onLoginHoverExit" text="Login" />
+                  <Button fx:id="statsButton" disable="true" focusTraversable="false" mnemonicParsing="false" onAction="#openStatsMenu" text="Stats" />
+                  <Button fx:id="settingsButton" focusTraversable="false" mnemonicParsing="false" onAction="#openSettingsMenu" text="Settings" />
                </children>
-            </VBox>
-            <Pane prefHeight="200.0" prefWidth="400.0">
+            </HBox>
+            <HBox alignment="CENTER" prefHeight="45.0" prefWidth="500.0">
                <children>
-                  <Label alignment="CENTER" layoutX="119.0" layoutY="5.0" text="Wordle">
+                  <Label alignment="CENTER" text="Wordle">
                      <font>
                         <Font size="25.0" />
                      </font>
                   </Label>
                </children>
-            </Pane>
+            </HBox>
          </children>
-      </HBox>
+      </VBox>
       <HBox alignment="CENTER" prefHeight="240.0" prefWidth="500.0">
          <children>
             <GridPane fx:id="grid" onKeyPressed="#onKeyPressed" prefHeight="240.0" prefWidth="200.0">

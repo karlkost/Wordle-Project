@@ -20,6 +20,7 @@ import java.io.IOException;
 import java.util.HashMap;
 
 import javafx.stage.Stage;
+import wordle.WordDatabase;
 import wordle.WordValidator;
 
 
@@ -86,6 +87,7 @@ public class WordleController {
     private String username;
 
     private WordValidator wordValidator;
+    private WordDatabase wordDatabase;
 
     private final HashMap<Character, Integer> wordToInt;
 
@@ -135,27 +137,11 @@ public class WordleController {
     private void onKeyPressed(KeyEvent keyEvent) {
         KeyCode code = keyEvent.getCode();
         if (code.isLetterKey()) {
-            if (letterPos < wordSize && guessPos < maxGuesses) {
-                guesses[guessPos][letterPos] = code.toString();
-                labels[guessPos][letterPos].setText(code.toString());
-                letterPos++;
-            }
+            onLetterClicked(code.toString());
         } else if (code == KeyCode.ENTER) {
-            if (letterPos == wordSize) {
-                String word = String.join("", guesses[guessPos]);
-                // if word is valid, increment below otherwise don't
-                guessPos++;
-                letterPos = 0;
-
-                System.out.println(word);
-                validateUserWord(word);
-            }
+            onEnterClicked();
         } else if (code == KeyCode.BACK_SPACE) {
-            if (letterPos > 0) {
-                letterPos--;
-                guesses[guessPos][letterPos] = "";
-                labels[guessPos][letterPos].setText("");
-            }
+            onBackspaceClicked();
         }
     }
 
@@ -163,27 +149,41 @@ public class WordleController {
     private void onMouseClicked(MouseEvent mouseEvent) {
         String letter = ((Label) mouseEvent.getSource()).getText();
         if (letter.length() == 1 && Character.isLetter(letter.charAt(0))) {
-            if (letterPos < wordSize && guessPos < maxGuesses) {
-                guesses[guessPos][letterPos] = letter;
-                labels[guessPos][letterPos].setText(letter);
-                letterPos++;
-            }
+            onLetterClicked(letter);
         } else if (letter.equals("ENTER")) {
-            if (letterPos == wordSize) {
-                String word = String.join("", guesses[guessPos]);
-                // if word is valid, increment below otherwise don't
+            onEnterClicked();
+        } else if (letter.equals("BACK")) {
+            onBackspaceClicked();
+        }
+    }
+
+    private void onLetterClicked(String letter) {
+        if (letterPos < wordSize && guessPos < maxGuesses) {
+            guesses[guessPos][letterPos] = letter;
+            labels[guessPos][letterPos].setText(letter);
+            letterPos++;
+        }
+    }
+
+    private void onEnterClicked() {
+        if (letterPos == wordSize) {
+            String word = String.join("", guesses[guessPos]);
+            if (wordDatabase.isValid(word)) {
                 guessPos++;
                 letterPos = 0;
-
-                System.out.println(word);
                 validateUserWord(word);
             }
-        } else if (letter.equals("BACK")) {
-            if (letterPos > 0) {
-                letterPos--;
-                guesses[guessPos][letterPos] = "";
-                labels[guessPos][letterPos].setText("");
-            }
+        }
+        if (guessPos == maxGuesses) {
+            // TODO new game button?
+        }
+    }
+
+    private void onBackspaceClicked() {
+        if (letterPos > 0) {
+            letterPos--;
+            guesses[guessPos][letterPos] = "";
+            labels[guessPos][letterPos].setText("");
         }
     }
 
@@ -262,9 +262,10 @@ public class WordleController {
 
     private void newGame() {
         wordValidator = new WordValidator();
-        // TODO set to random word on new game
-        wordValidator.setReferenceWord("apple");
+        wordDatabase = new WordDatabase();
+        wordValidator.setReferenceWord(wordDatabase.getNewWord());
     }
+
     public void toggleChallenge() {
         // TODO
     }

@@ -41,6 +41,7 @@ public class LoginController {
         if (!mode.equals(this.mode)) {
             this.mode = mode;
             loginButton.setText(mode);
+            loginStage.setTitle(mode);
         }
     }
 

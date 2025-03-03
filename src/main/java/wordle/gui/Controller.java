@@ -3,8 +3,14 @@
  */
 package wordle.gui;
 
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
 import java.io.File;
+import java.io.FileWriter;
 import java.io.IOException;
+import java.io.InputStreamReader;
+import java.lang.classfile.instruction.BranchInstruction;
+import java.nio.file.Files;
 
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -98,6 +104,29 @@ public class Controller {
         }
     }
 
+    /**
+     * method for writing to a file with the user's guess
+     * @param guess guess made by the user
+     */
+    private void writeFile(String guess) {
+
+        // setting up the file path
+        String directoryPath = "C:\\GitHub\\s25-pez-wordle-group1\\data";
+        String fileName = "guesses.txt";
+        String filePath = directoryPath + File.separator + fileName;
+
+        // mechanism for writing to the file
+        try(BufferedWriter writer = new BufferedWriter(new FileWriter(filePath, true))) {
+            writer.write(guess);
+            writer.newLine();
+            System.out.println(guess + " is written to " + filePath);
+        } catch (IOException error) {
+            System.err.println("An error ocurred: " + error.getMessage());
+        }
+
+    }
+    
+
     @FXML
     private void initialize() {
 
@@ -147,6 +176,10 @@ public class Controller {
                 letterPos = 0;
 
                 System.out.println(word);
+
+                // calling the writeFile() method with guess passed in
+                writeFile(word);
+
                 validateUserWord(word);
             }
         } else if (code == KeyCode.BACK_SPACE) {
@@ -175,6 +208,9 @@ public class Controller {
                 letterPos = 0;
 
                 System.out.println(word);
+
+                // calling thr writeFile() method wtih guess passed on
+                writeFile(word);
                 validateUserWord(word);
             }
         } else if (letter.equals("BACK")) {

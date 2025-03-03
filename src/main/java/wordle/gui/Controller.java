@@ -3,7 +3,9 @@
  */
 package wordle.gui;
 
-// all the necessary imports
+import java.io.File;
+import java.io.IOException;
+
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
@@ -45,14 +47,12 @@ public class Controller {
 
     // How many letters the word is
     private final int wordSize = 5;
-
     
     // The maximum number of guesses the user can use
     private final int maxGuesses = 6;
 
     // The position of the letter on the screen starting at index 0 (column number)
     private int letterPos = 0;
-
     
     // The position of the guess on the screen starting at index 0 (row number)
     private int guessPos = 0;
@@ -67,11 +67,44 @@ public class Controller {
         labels = new Label[maxGuesses][wordSize];
         guesses = new String[maxGuesses][wordSize];
         keys = new Label[26];
+
+        // calling the method that creates a file
+        createFile();
+
         newGame();
+    }
+
+    /**
+     * method to create a new file that stores the user's guesses
+     */
+    private void createFile() {
+
+        // a try-catch statement for creating a new text file
+        try {
+
+            // creating a file object with a specified file location
+            File file = new File("C:\\GitHub\\s25-pez-wordle-group1\\data\\guesses.txt");
+
+            // checking for existence of the file
+            if(file.createNewFile()) {
+                System.out.println("File created: " + file.getName());
+            } else {
+                System.out.println("File Exists!");
+            }
+
+          // catching any possible exceptions for debugging
+        } catch (IOException exception) {
+            System.out.println("An Error Occurred!");
+        }
     }
 
     @FXML
     private void initialize() {
+
+        // printing out the 2D array of guesses
+        System.out.println(guesses);
+
+
         grid.setFocusTraversable(true);
 
         int labelIndex = 0;

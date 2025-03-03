@@ -11,6 +11,7 @@ import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.GridPane;
 
 import wordle.WordValidator;
+import wordle.FileReaderUtils;
 
 public class Controller {
 
@@ -23,8 +24,10 @@ public class Controller {
     private final int maxGuesses = 6;
     private int letterPos = 0;
     private int guessPos = 0;
+    private String word;
 
     private WordValidator wordValidator;
+    private FileReaderUtils wordDatabase;
 
     public Controller() {
         labels = new Label[maxGuesses][wordSize];
@@ -115,7 +118,9 @@ public class Controller {
 
     private void newGame() {
         wordValidator = new WordValidator();
-        // TODO set to random word on new game
+        wordDatabase = new FileReaderUtils();
+        wordDatabase.createDatabase();
+        word = wordDatabase.getNewWord();
         wordValidator.setReferenceWord("apple");
     }
     public void toggleChallenge() {
@@ -129,8 +134,7 @@ public class Controller {
     }
 
     private void validateUserWord(String guessedWord) {
-        // TODO
-        //if user word is confirmed a 'real word'
+        wordDatabase.checkActualWord(guessedWord);
         checkUserGuess(guessedWord);
     }
 

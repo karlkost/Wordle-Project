@@ -75,7 +75,14 @@ public class WordleController {
      */
     private int guessPos = 0;
 
+    /**
+     * Boolean value representing whether the user is logged in or not
+     */
     private boolean loggedIn = false;
+
+    /**
+     * The username of the user who is logged in, or null if no one is logged in
+     */
     private String username;
 
     private WordValidator wordValidator;
@@ -180,13 +187,17 @@ public class WordleController {
         }
     }
 
+    /**
+     * Logs the user in with the given username
+     * @param username the username of who is logged in
+     */
     public void login(String username) {
         this.username = username;
         loggedIn = true;
         loginButton.setText(username);
         loginButton.setDisable(false);
         statsButton.setDisable(false);
-    } // TODO, hit enter on username field brings you to password field, error message for incorrect passwords
+    }
 
     @FXML
     private void openLoginMenu() {
@@ -211,6 +222,7 @@ public class WordleController {
             }
         } else {
             loggedIn = false;
+            username = null;
             loginButton.setText("Login");
             statsButton.setDisable(true);
         }

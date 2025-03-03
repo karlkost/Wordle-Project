@@ -8,7 +8,6 @@ import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseEvent;
 import javafx.stage.Stage;
-import org.w3c.dom.Text;
 import wordle.FileStorage;
 import wordle.HashUtil;
 
@@ -18,6 +17,8 @@ public class LoginController {
     private TextField usernameField;
     @FXML
     private TextField passwordField;
+    @FXML
+    private Label errorField;
     @FXML
     private Button loginButton;
 
@@ -67,11 +68,15 @@ public class LoginController {
             if(HashUtil.verifyPassword(password, FileStorage.loadPassword(username))) {
                 loginStage.close();
                 wordleController.login(username);
+            } else {
+                errorField.setText("Invalid username or password");
             }
-        } else {
+        } else if (mode.equals("Sign Up")) {
             if (FileStorage.savePassword(username, password)) {
                 loginStage.close();
                 wordleController.login(username);
+            } else {
+                errorField.setText("Account with that username already exists");
             }
         }
     }

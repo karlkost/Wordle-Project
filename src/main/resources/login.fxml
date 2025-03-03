@@ -9,16 +9,16 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="180.0" prefWidth="300.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="wordle.gui.LoginController">
+<VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="200.0" prefWidth="300.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="wordle.gui.LoginController">
    <children>
       <HBox alignment="CENTER" prefHeight="30.0" prefWidth="200.0" spacing="10.0">
          <children>
-            <Label onMouseClicked="#switchMode" text="Login">
+            <Label onMouseClicked="#switchMode" style="-fx-border-color: black; -fx-border-width: 2px;" text="Login">
                <font>
                   <Font size="20.0" />
                </font>
             </Label>
-            <Label onMouseClicked="#switchMode" text="Sign Up">
+            <Label onMouseClicked="#switchMode" style="-fx-border-color: black; -fx-border-width: 2px;" text="Sign Up">
                <font>
                   <Font size="20.0" />
                </font>
@@ -48,14 +48,19 @@
          </children>
       </Pane>
       <TextField fx:id="passwordField" onKeyPressed="#onEnter" prefWidth="0.0" />
-      <HBox alignment="CENTER" prefHeight="47.0" prefWidth="300.0">
+      <VBox alignment="CENTER" prefHeight="47.0" prefWidth="300.0" spacing="5.0">
          <children>
+            <Label fx:id="errorField" alignment="CENTER" prefHeight="17.0" prefWidth="300.0" textFill="RED">
+               <font>
+                  <Font size="16.0" />
+               </font>
+            </Label>
             <Button fx:id="loginButton" mnemonicParsing="false" onAction="#onLoginClicked" text="Login">
                <font>
                   <Font size="14.0" />
                </font>
             </Button>
          </children>
-      </HBox>
+      </VBox>
    </children>
 </VBox>

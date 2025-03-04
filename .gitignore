@@ -179,6 +179,6 @@ local.properties
 launch.json
 .vscode/
 /.idea/
-/data/
+/data/users/
 /dependency-reduced-pom.xml
 /Wordle.iml

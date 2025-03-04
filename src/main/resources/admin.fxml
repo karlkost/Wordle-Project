@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.text.Text?>
+
+
+<Pane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1">
+   <children>
+      <Text layoutX="131.0" layoutY="154.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Most Common Guessed Word:" wrappingWidth="186.251953125" />
+      <Text layoutX="131.0" layoutY="196.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Least Common Guessed Word:" wrappingWidth="186.251953125" />
+      <Label fx:id="mostCommon" layoutX="327.0" layoutY="141.0" prefHeight="17.0" prefWidth="102.0" text="Not Available" />
+      <Label fx:id="leastCommon" layoutX="327.0" layoutY="183.0" prefHeight="17.0" prefWidth="102.0" text="Not Available" />
+   </children>
+</Pane>

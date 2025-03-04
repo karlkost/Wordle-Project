@@ -11,6 +11,9 @@ import javafx.stage.Stage;
 import wordle.FileStorage;
 import wordle.HashUtil;
 
+/**
+ * the login controller class
+ */
 public class LoginController {
 
     @FXML

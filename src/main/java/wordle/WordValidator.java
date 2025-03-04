@@ -10,7 +10,7 @@ package wordle;
 /**
  * Course SWE2710-141
  * Spring 2024-2025
- * Class WordValidator Purpose: Validates the user guessed word to the stored reference word
+ * Class WordValidator Purpose: Validates the user guessed word against the stored reference word
  *
  * @author kosterkiewiczk
  * @version created on 2/13/2025 4:39 PM

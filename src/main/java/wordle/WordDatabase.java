@@ -25,6 +25,7 @@ public class WordDatabase {
             while (reader.hasNext()) {
                 words.add(reader.next());
             }
+            System.out.println("File has been loaded.");
         } catch (FileNotFoundException e) {
             System.err.println("File was not valid");
         }

@@ -16,6 +16,7 @@ import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.GridPane;
 
+import java.io.File;
 import java.io.IOException;
 import java.util.HashMap;
 
@@ -40,6 +41,8 @@ public class WordleController {
     private Button statsButton;
     @FXML
     private Button settingsButton;
+    @FXML
+    private Button changeFileButton;
 
     /**
      * 2D array of labels containing the on-screen guesses
@@ -88,6 +91,7 @@ public class WordleController {
 
     private WordValidator wordValidator;
     private WordDatabase wordDatabase;
+    private FileController fileController;
 
     private final HashMap<Character, Integer> wordToInt;
 
@@ -243,6 +247,35 @@ public class WordleController {
     }
 
     @FXML
+    private void openChangeFile() {
+        Stage changeFileStage = new Stage();
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/file_layout.fxml"));
+            Parent pane = loader.load();
+            FileController controller = loader.getController();
+            this.fileController = controller;
+            controller.setWordleController(this);
+            controller.setChangeFileStage(changeFileStage);
+            changeFileStage.setScene(new Scene(pane));
+            changeFileStage.setTitle("Change File");
+            changeFileStage.setResizable(false);
+            changeFileStage.setAlwaysOnTop(true);
+            changeFileButton.setDisable(true);
+            changeFileStage.setOnCloseRequest(_ -> changeFileButton.setDisable(false));
+            changeFileStage.show();
+        } catch (IOException e) {
+            System.out.println("There was an error with the file_layout.fxml file.");
+            changeFileButton.setDisable(false);
+        }
+    }
+
+    public void updateFile() {
+        wordDatabase = new WordDatabase(new File("data/" + fileController.getFileName()));
+        wordValidator = new WordValidator();
+        wordValidator.setReferenceWord(wordDatabase.getNewWord());
+    }
+
+    @FXML
     private void openStatsMenu() {
         // TODO
     }
@@ -270,16 +303,12 @@ public class WordleController {
         // TODO
     }
 
-    public void updateFile() {
-        // TODO
-    }
-
     public void updateStats() {
         // TODO
     }
 
     private void validateUserWord(String guessedWord) {
-        // TODO
+        wordDatabase.isValid(guessedWord);
         //if user word is confirmed a 'real word'
         checkUserGuess(guessedWord);
     }

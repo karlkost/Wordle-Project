@@ -16,7 +16,6 @@ import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.GridPane;
 
-import java.io.File;
 import java.io.IOException;
 import java.util.HashMap;
 
@@ -41,8 +40,7 @@ public class WordleController {
     private Button statsButton;
     @FXML
     private Button settingsButton;
-    @FXML
-    private Button changeFileButton;
+
 
     /**
      * 2D array of labels containing the on-screen guesses
@@ -91,7 +89,6 @@ public class WordleController {
 
     private WordValidator wordValidator;
     private WordDatabase wordDatabase;
-    private FileController fileController;
 
     private final HashMap<Character, Integer> wordToInt;
 
@@ -219,9 +216,9 @@ public class WordleController {
                 loginStage.setResizable(false);
                 loginStage.setAlwaysOnTop(true);
                 loginStage.show();
-                loginStage.setOnCloseRequest(_ -> loginButton.setDisable(false));
+                loginStage.setOnCloseRequest(e -> loginButton.setDisable(false));
             } catch (IOException e) {
-                System.out.println("There was an error reading the FXML file, please try again");
+                System.out.println("There was an error reading the Login FXML file, please try again");
                 loginButton.setDisable(false);
             }
         } else {
@@ -247,42 +244,34 @@ public class WordleController {
     }
 
     @FXML
-    private void openChangeFile() {
-        Stage changeFileStage = new Stage();
-        try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/file_layout.fxml"));
-            Parent pane = loader.load();
-            FileController controller = loader.getController();
-            this.fileController = controller;
-            controller.setWordleController(this);
-            controller.setChangeFileStage(changeFileStage);
-            changeFileStage.setScene(new Scene(pane));
-            changeFileStage.setTitle("Change File");
-            changeFileStage.setResizable(false);
-            changeFileStage.setAlwaysOnTop(true);
-            changeFileButton.setDisable(true);
-            changeFileStage.setOnCloseRequest(_ -> changeFileButton.setDisable(false));
-            changeFileStage.show();
-        } catch (IOException e) {
-            System.out.println("There was an error with the file_layout.fxml file.");
-            changeFileButton.setDisable(false);
-        }
-    }
-
-    public void updateFile() {
-        wordDatabase = new WordDatabase(new File("data/" + fileController.getFileName()));
-        wordValidator = new WordValidator();
-        wordValidator.setReferenceWord(wordDatabase.getNewWord());
-    }
-
-    @FXML
     private void openStatsMenu() {
         // TODO
     }
 
     @FXML
     private void openSettingsMenu() {
-        // TODO
+        Stage settingsStage = new Stage();
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/settings.fxml"));
+            Parent pane = loader.load();
+            SettingsController controller = loader.getController();
+            controller.setWordleController(this);
+            settingsStage.setScene(new Scene(pane));
+            settingsStage.setTitle("Settings");
+            settingsStage.setResizable(false);
+            settingsStage.setAlwaysOnTop(true);
+            settingsButton.setDisable(true);
+            settingsStage.setOnCloseRequest(e -> settingsButton.setDisable(false));
+            settingsStage.show();
+        } catch (IOException e) {
+            System.out.println("There was an error with the Settings FXML file.");
+            settingsButton.setDisable(false);
+        }
+    }
+
+    public void updateWordDatabase(String fileName) {
+        wordDatabase.setFile(fileName);
+        // TODO NEW GAME NEEDS TO START NOW
     }
 
     public void enterAdminMode(){

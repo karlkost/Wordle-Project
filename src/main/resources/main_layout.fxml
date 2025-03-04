@@ -18,7 +18,6 @@
                   <Button fx:id="loginButton" focusTraversable="false" mnemonicParsing="false" onMouseClicked="#openLoginMenu" onMouseEntered="#onLoginHoverEnter" onMouseExited="#onLoginHoverExit" text="Login" />
                   <Button fx:id="statsButton" disable="true" focusTraversable="false" mnemonicParsing="false" onAction="#openStatsMenu" text="Stats" />
                   <Button fx:id="settingsButton" focusTraversable="false" mnemonicParsing="false" onAction="#openSettingsMenu" text="Settings" />
-                  <Button fx:id="changeFileButton" focusTraversable="false" mnemonicParsing="false" onAction="#openChangeFile" text="Change File" />
                </children>
             </HBox>
             <HBox alignment="CENTER" prefHeight="45.0" prefWidth="500.0">

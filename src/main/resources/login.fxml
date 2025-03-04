@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="200.0" prefWidth="300.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="wordle.gui.LoginController">
+   <children>
+      <HBox alignment="CENTER" prefHeight="30.0" prefWidth="200.0" spacing="10.0">
+         <children>
+            <Label onMouseClicked="#switchMode" style="-fx-border-color: black; -fx-border-width: 2px;" text="Login">
+               <font>
+                  <Font size="20.0" />
+               </font>
+            </Label>
+            <Label onMouseClicked="#switchMode" style="-fx-border-color: black; -fx-border-width: 2px;" text="Sign Up">
+               <font>
+                  <Font size="20.0" />
+               </font>
+            </Label>
+         </children>
+         <VBox.margin>
+            <Insets />
+         </VBox.margin>
+      </HBox>
+      <Pane prefHeight="26.0" prefWidth="300.0">
+         <children>
+            <Label layoutX="14.0" layoutY="2.0" text="Username">
+               <font>
+                  <Font size="16.0" />
+               </font>
+            </Label>
+         </children>
+      </Pane>
+      <TextField fx:id="usernameField" onKeyPressed="#onEnter" prefWidth="0.0" />
+      <Pane prefHeight="26.0" prefWidth="300.0">
+         <children>
+            <Label layoutX="14.0" layoutY="2.0" text="Password">
+               <font>
+                  <Font size="16.0" />
+               </font>
+            </Label>
+         </children>
+      </Pane>
+      <TextField fx:id="passwordField" onKeyPressed="#onEnter" prefWidth="0.0" />
+      <VBox alignment="CENTER" prefHeight="47.0" prefWidth="300.0" spacing="5.0">
+         <children>
+            <Label fx:id="errorField" alignment="CENTER" prefHeight="17.0" prefWidth="300.0" textFill="RED">
+               <font>
+                  <Font size="16.0" />
+               </font>
+            </Label>
+            <Button fx:id="loginButton" mnemonicParsing="false" onAction="#onLoginClicked" text="Login">
+               <font>
+                  <Font size="14.0" />
+               </font>
+            </Button>
+         </children>
+      </VBox>
+   </children>
+</VBox>

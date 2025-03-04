@@ -3,14 +3,10 @@
  */
 package wordle.gui;
 
-import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
-import java.io.InputStreamReader;
-import java.lang.classfile.instruction.BranchInstruction;
-import java.nio.file.Files;
 
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;

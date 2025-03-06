@@ -20,6 +20,7 @@ import java.io.IOException;
 import java.util.HashMap;
 
 import javafx.stage.Stage;
+import wordle.FileStorage;
 import wordle.WordDatabase;
 import wordle.WordValidator;
 
@@ -167,6 +168,7 @@ public class WordleController {
     }
 
     private void onEnterClicked() {
+        System.out.println(wordValidator.getReferenceWord());
         if (letterPos == wordSize) {
             String word = String.join("", guesses[guessPos]);
             if (wordDatabase.isValid(word)) {
@@ -174,9 +176,13 @@ public class WordleController {
                 letterPos = 0;
                 validateUserWord(word);
             }
-        }
-        if (guessPos == maxGuesses) {
-            // TODO new game button?
+            if (guessPos == maxGuesses || wordValidator.getReferenceWord().equalsIgnoreCase(word)) {
+                System.out.println("GAME END");
+                // TODO new game button?
+
+                // TODO STATS SAVE HERE
+                FileStorage.saveStats();
+            }
         }
     }
 

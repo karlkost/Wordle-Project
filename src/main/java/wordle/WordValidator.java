@@ -74,5 +74,9 @@ public class WordValidator {
         //returns string of values which should be the same length as input word
         return userGuess.toString();
     }
+
+    public String getReferenceWord() {
+        return referenceWord;
+    }
 }
 

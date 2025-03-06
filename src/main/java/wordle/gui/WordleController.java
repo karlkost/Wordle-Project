@@ -185,7 +185,8 @@ public class WordleController {
             }
             if (guessPos == maxGuesses || wordValidator.getReferenceWord().equalsIgnoreCase(word)) {
                 System.out.println("GAME END");
-                // TODO new game button?
+                guessPos = maxGuesses;
+                newGameButton.setVisible(true);
 
                 // TODO STATS SAVE HERE
                 if (loggedIn) { // TODO maybe save stats for users who arent logged in, in main stats not indivudal stats however
@@ -298,9 +299,32 @@ public class WordleController {
     }
 
     private void resetGUI() {
+        //Set position to 0,0
+        letterPos = 0;
+        guessPos = 0;
 
+
+        //Reset keyboard colors to white
+        for (Label key : keys) {
+            changeLabelColor(key, "white");
+        }
+
+        //Reset user input labels
+        int labelIndex = 0;
+        for (int i = 0; i < maxGuesses; i++) {
+            for (int j = 0; j < wordSize; j++) {
+                Label textLabel = (Label) grid.getChildren().get(labelIndex);
+                changeLabelColor(textLabel, "white");
+                textLabel.setText("");
+                labels[i][j] = textLabel;
+                labelIndex++;
+            }
+        }
+
+        newGameButton.setVisible(false);
     }
 
+    @FXML
     private void newGame() {
         resetGUI();
 

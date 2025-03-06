@@ -4,13 +4,13 @@ import java.io.*;
 
 public class FileStorage {
 
-    private static final String DIRECTORY = "data/users/";
+    private static final String USER_DIR = "data/users/";
 
     public static boolean savePassword(String username, String password) {
         boolean saved = false;
-        new File(DIRECTORY).mkdir();
-        if(new File(DIRECTORY + HashUtil.hashUsername(username)).mkdir()) {
-            String filename = DIRECTORY + HashUtil.hashUsername(username) + "/p.dat";
+        new File(USER_DIR).mkdir();
+        if(new File(USER_DIR + HashUtil.hashUsername(username)).mkdir()) {
+            String filename = USER_DIR + HashUtil.hashUsername(username) + "/p.dat";
             byte[] hashedPassword = HashUtil.hashPassword(password);
             try (DataOutputStream dos = new DataOutputStream(new FileOutputStream(filename))) {
                 dos.writeInt(hashedPassword.length); // Store length first
@@ -24,7 +24,7 @@ public class FileStorage {
     }
 
     public static byte[] loadPassword(String username) {
-        String filename = DIRECTORY + HashUtil.hashUsername(username) + "/p.dat";
+        String filename = USER_DIR + HashUtil.hashUsername(username) + "/p.dat";
         try (DataInputStream dis = new DataInputStream(new FileInputStream(filename))) {
             int length = dis.readInt(); // Read length first
             byte[] hashedPassword = new byte[length];
@@ -35,7 +35,15 @@ public class FileStorage {
         }
     }
 
-    public static void saveStats() {
+    public static void saveStats(String username, String word, String[][] guesses) {
+        String wordsDir = USER_DIR + HashUtil.hashUsername(username) + "/words/";
+        new File(wordsDir).mkdir();
+        try (PrintWriter writer = new PrintWriter(wordsDir + word + ".txt")) {
+            writer.println(word);
 
+
+        } catch (FileNotFoundException e) {
+            System.out.println("ERROR");
+        }
     }
 }

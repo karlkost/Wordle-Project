@@ -42,6 +42,8 @@ public class WordleController {
     private Button statsButton;
     @FXML
     private Button settingsButton;
+    @FXML
+    private Button newGameButton;
 
 
     /**
@@ -186,7 +188,9 @@ public class WordleController {
                 // TODO new game button?
 
                 // TODO STATS SAVE HERE
-                FileStorage.saveStats();
+                if (loggedIn) { // TODO maybe save stats for users who arent logged in, in main stats not indivudal stats however
+                    FileStorage.saveStats(username, wordValidator.getReferenceWord(), guesses);
+                }
             }
         }
     }

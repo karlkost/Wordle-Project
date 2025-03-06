@@ -22,6 +22,7 @@ import java.util.HashMap;
 import javafx.stage.Stage;
 import wordle.WordDatabase;
 import wordle.WordValidator;
+import javafx.scene.paint.Color;
 
 
 public class WordleController {
@@ -87,8 +88,8 @@ public class WordleController {
      */
     private String username;
 
-    private WordValidator wordValidator;
-    private WordDatabase wordDatabase;
+    private final WordValidator wordValidator;
+    private final WordDatabase wordDatabase;
 
     private final HashMap<Character, Integer> wordToInt;
 
@@ -98,7 +99,11 @@ public class WordleController {
         keys = new Label[26];
         wordToInt = new HashMap<>();
 
-        newGame();
+        wordValidator = new WordValidator();
+        wordDatabase = new WordDatabase();
+        String randomWord = wordDatabase.getNewWord();
+        System.out.println(randomWord);
+        wordValidator.setReferenceWord(randomWord);
     }
 
     @FXML
@@ -282,10 +287,16 @@ public class WordleController {
         // TODO
     }
 
+    private void resetGUI() {
+
+    }
+
     private void newGame() {
-        wordValidator = new WordValidator();
-        wordDatabase = new WordDatabase();
-        wordValidator.setReferenceWord(wordDatabase.getNewWord());
+        resetGUI();
+
+        String randomWord = wordDatabase.getNewWord();
+        System.out.println(randomWord);
+        wordValidator.setReferenceWord(randomWord);
     }
 
     public void toggleChallenge() {
@@ -307,9 +318,6 @@ public class WordleController {
         for (int i = 0; i < guessedWord.length(); i++) {
             char numCode = wordCode.charAt(i);
             char ch = guessedWord.charAt(i);
-            // TODO, if you get a green on a letter then next guess a yellow for that same letter,
-            // TODO, the keyboard switches to yellow when it should stay green since you got a,
-            // TODO, green on that letter in the previous guess
 
             Label wordBox = labels[guessPos-1][i];
             Label keyboardBox = keys[wordToInt.get(ch)-1];
@@ -322,8 +330,14 @@ public class WordleController {
             } else if (numCode == '1') {
                 //correct letter at wrong position
                 changeLabelColor(wordBox, "yellow");
+
+                Color labelColor = (Color) keyboardBox.getTextFill();
+
+
                 //keyboard color change
-                changeLabelColor(keyboardBox, "yellow");
+                if (labelColor.toString().equals("0x0000ff")) {
+                    changeLabelColor(keyboardBox, "yellow");
+                }
             } else {
                 //wrong letter
                 changeLabelColor(wordBox, "grey");

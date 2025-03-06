@@ -34,4 +34,8 @@ public class FileStorage {
             return null;
         }
     }
+
+    public static void saveStats() {
+
+    }
 }

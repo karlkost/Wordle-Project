@@ -181,3 +181,4 @@ launch.json
 /data/users/
 /dependency-reduced-pom.xml
 /Wordle.iml
+/src/main/java/module-info.java

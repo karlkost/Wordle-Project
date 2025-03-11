@@ -17,8 +17,8 @@ public class SettingsController {
 
     @FXML
     private void initialize() {
-        fileChoices.getItems().addAll("wordle-full.txt", "wordle-test.txt", "wordle-test2.txt");
-        fileChoices.setValue("wordle-full.txt");
+        fileChoices.getItems().addAll("wordle-official.txt", "wordle-full.txt");
+        fileChoices.setValue("wordle-official.txt");
     }
 
     @FXML

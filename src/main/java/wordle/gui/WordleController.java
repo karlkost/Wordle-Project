@@ -18,14 +18,11 @@ import javafx.scene.layout.GridPane;
 
 import java.io.IOException;
 import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Set;
 
 import javafx.stage.Stage;
 import wordle.FileStorage;
 import wordle.WordDatabase;
 import wordle.WordValidator;
-import javafx.scene.paint.Color;
 
 
 public class WordleController {
@@ -192,14 +189,10 @@ public class WordleController {
                 }
             }
             if (guessPos == maxGuesses || foundCorrectWord) {
-                System.out.println("GAME END");
                 int guessCount = guessPos;
                 guessPos = maxGuesses;
                 newGameButton.setVisible(true);
 
-
-
-                // TODO STATS SAVE HERE
                 if (loggedIn) { // TODO maybe save stats for users who arent logged in, in main stats not indivudal stats however
                     FileStorage.saveStats(username, wordValidator.getReferenceWord(), guesses, guessCount);
                 }

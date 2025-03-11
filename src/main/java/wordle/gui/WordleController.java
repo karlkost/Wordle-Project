@@ -185,12 +185,13 @@ public class WordleController {
             }
             if (guessPos == maxGuesses || wordValidator.getReferenceWord().equalsIgnoreCase(word)) {
                 System.out.println("GAME END");
+                int guessCount = guessPos;
                 guessPos = maxGuesses;
                 newGameButton.setVisible(true);
 
                 // TODO STATS SAVE HERE
                 if (loggedIn) { // TODO maybe save stats for users who arent logged in, in main stats not indivudal stats however
-                    FileStorage.saveStats(username, wordValidator.getReferenceWord(), guesses);
+                    FileStorage.saveStats(username, wordValidator.getReferenceWord(), guesses, guessCount);
                 }
             }
         }

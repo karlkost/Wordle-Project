@@ -94,7 +94,6 @@ public class WordleController {
     private final WordValidator wordValidator;
     private final WordDatabase wordDatabase;
 
-
     private final HashMap<Character, Integer> wordToInt;
 
     public WordleController() {
@@ -351,10 +350,6 @@ public class WordleController {
     }
 
     public void toggleChallenge() {
-        // TODO
-    }
-
-    public void updateStats() {
         // TODO
     }
 

@@ -1,6 +1,11 @@
 package wordle;
 
 import java.io.*;
+import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
 
 public class FileStorage {
 
@@ -35,15 +40,81 @@ public class FileStorage {
         }
     }
 
-    public static void saveStats(String username, String word, String[][] guesses) {
+    public static void saveStats(String username, String word, String[][] guesses, int guessCount) {
         String wordsDir = USER_DIR + HashUtil.hashUsername(username) + "/words/";
-        new File(wordsDir).mkdir();
+        List<String> data = loadPreviousStats(username, word);
         try (PrintWriter writer = new PrintWriter(wordsDir + word + ".txt")) {
             writer.println(word);
-
-
+            int gamesPlayed = 1;
+            if (data != null) {
+                gamesPlayed += Integer.parseInt(data.get(1));
+                writer.println(gamesPlayed);
+                for (int i = 2; i < data.size(); i++) {
+                    writer.println(data.get(i));
+                }
+            } else {
+                writer.println(gamesPlayed);
+            }
+            writer.println("Game " + gamesPlayed);
+            writer.println(guessCount);
+            for (int i = 0; i < guessCount; i++) {
+                writer.println(String.join("", guesses[i]));
+            }
         } catch (FileNotFoundException e) {
-            System.out.println("ERROR");
+            System.out.println("There was an error saving stats for " + word);
         }
+    }
+
+    private static List<String> loadPreviousStats(String username, String word) {
+        List<String> data = null;
+        String wordsDir = USER_DIR + HashUtil.hashUsername(username) + "/words/";
+        if (!new File(wordsDir).mkdir()) {
+            File wordFile = new File(wordsDir + word + ".txt");
+            if (wordFile.exists()) {
+                try {
+                    data = Files.readAllLines(wordFile.toPath());
+                } catch (IOException e) {
+                    System.out.println("There was an error loading stats for " + word);
+                }
+            }
+        }
+        return data;
+
+    }
+
+    /**
+     * Load the guesses for a given word for a given user as a 2D array
+     * where each entry in the outer array is an array with the guesses for that game.
+     * @param username The username of whose stats are loaded
+     * @param word The word with stats to load
+     * @return returns a 2D array containing the guesses a user made for a given word.
+     */
+    public static String[][] loadGuesses(String username, String word) {
+        String[][] stats = null;
+        List<String> data = loadPreviousStats(username, word);
+        if (data != null) {
+            List<String[]> gameList = new ArrayList<>();
+            int i = 0;
+
+            while (i < data.size()) {
+                if (data.get(i).startsWith("Game")) { // Found a new game
+                    int numGuesses = Integer.parseInt(data.get(i + 1)); // Number of guesses
+                    String[] guesses = new String[numGuesses];
+
+                    // Store the guesses
+                    for (int j = 0; j < numGuesses; j++) {
+                        guesses[j] = data.get(i + 2 + j);
+                    }
+
+                    gameList.add(guesses);
+                    i += 2 + numGuesses; // Move to next game entry
+                } else {
+                    i++; // Skip unrelated entries (like "paved" and "1")
+                }
+            }
+
+            stats = gameList.toArray(new String[0][]);
+        }
+        return stats;
     }
 }

@@ -265,7 +265,7 @@ public class WordleController {
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/stats.fxml"));
             Parent pane = loader.load();
-            StatsController controller = stats.getController();
+            StatsController controller = loader.getController();
             controller.setWordleController(this);
             statsStage.setScene(new Scene(pane));
             statsStage.setTitle("Player Statistics");

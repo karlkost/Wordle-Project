@@ -23,7 +23,6 @@ import javafx.stage.Stage;
 import wordle.FileStorage;
 import wordle.WordDatabase;
 import wordle.WordValidator;
-import javafx.scene.paint.Color;
 
 
 public class WordleController {
@@ -91,6 +90,8 @@ public class WordleController {
      */
     private String username;
 
+    private boolean foundCorrectWord;
+
     private final WordValidator wordValidator;
     private final WordDatabase wordDatabase;
 
@@ -102,10 +103,10 @@ public class WordleController {
         keys = new Label[26];
         wordToInt = new HashMap<>();
 
+        foundCorrectWord = false;
         wordValidator = new WordValidator();
         wordDatabase = new WordDatabase();
         String randomWord = wordDatabase.getNewWord();
-        System.out.println(randomWord);
         wordValidator.setReferenceWord(randomWord);
     }
 
@@ -175,22 +176,24 @@ public class WordleController {
     }
 
     private void onEnterClicked() {
-        System.out.println(wordValidator.getReferenceWord());
         if (letterPos == wordSize) {
             String word = String.join("", guesses[guessPos]);
             if (wordDatabase.isValid(word)) {
                 guessPos++;
                 letterPos = 0;
-                validateUserWord(word);
+                checkUserGuess(word);
+            } else {
+                for (int j = 0; j < wordSize; j++) {
+                    changeLabelColor(labels[guessPos][j], "red");
+                }
             }
-            if (guessPos == maxGuesses || wordValidator.getReferenceWord().equalsIgnoreCase(word)) {
-                System.out.println("GAME END");
+            if (guessPos == maxGuesses || foundCorrectWord) {
+                int guessCount = guessPos;
                 guessPos = maxGuesses;
                 newGameButton.setVisible(true);
 
-                // TODO STATS SAVE HERE
                 if (loggedIn) { // TODO maybe save stats for users who arent logged in, in main stats not indivudal stats however
-                    FileStorage.saveStats(username, wordValidator.getReferenceWord(), guesses);
+                    FileStorage.saveStats(username, wordValidator.getReferenceWord(), guesses, guessCount);
                 }
             }
         }
@@ -201,6 +204,7 @@ public class WordleController {
             letterPos--;
             guesses[guessPos][letterPos] = "";
             labels[guessPos][letterPos].setText("");
+            changeLabelColor(labels[guessPos][letterPos], "white");
         }
     }
 
@@ -261,23 +265,7 @@ public class WordleController {
 
     @FXML
     private void openStatsMenu() {
-        Stage statsStage = new Stage();
-        try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/stats.fxml"));
-            Parent pane = loader.load();
-            StatsController controller = loader.getController();
-            controller.setWordleController(this);
-            statsStage.setScene(new Scene(pane));
-            statsStage.setTitle("Player Statistics");
-            statsStage.setResizable(false);
-            statsStage.setAlwaysOnTop(true);
-            statsButton.setDisable(true);
-            statsStage.setOnCloseRequest(e -> statsButton.setDisable(false));
-            statsStage.show();
-        } catch (IOException e) {
-            System.out.println("There was an error with the Stats FXML file.");
-            statsButton.setDisable(false);
-        }
+        // TODO
     }
 
     @FXML
@@ -303,7 +291,7 @@ public class WordleController {
 
     public void updateWordDatabase(String fileName) {
         wordDatabase.setFile(fileName);
-        // TODO NEW GAME NEEDS TO START NOW
+        newGame();
     }
 
     public void enterAdminMode(){
@@ -314,11 +302,13 @@ public class WordleController {
         // TODO
     }
 
+    /**
+     *
+     */
     private void resetGUI() {
         //Set position to 0,0
         letterPos = 0;
         guessPos = 0;
-
 
         //Reset keyboard colors to white
         for (Label key : keys) {
@@ -340,12 +330,15 @@ public class WordleController {
         newGameButton.setVisible(false);
     }
 
+    /**
+     *
+     */
     @FXML
     private void newGame() {
         resetGUI();
 
+        foundCorrectWord = false;
         String randomWord = wordDatabase.getNewWord();
-        System.out.println(randomWord);
         wordValidator.setReferenceWord(randomWord);
     }
 
@@ -353,14 +346,17 @@ public class WordleController {
         // TODO
     }
 
-    private void validateUserWord(String guessedWord) {
-        wordDatabase.isValid(guessedWord);
-        //if user word is confirmed a 'real word'
-        checkUserGuess(guessedWord);
+    public void updateStats() {
+        // TODO
     }
 
+    /**
+     *
+     * @param guessedWord
+     */
     private void checkUserGuess(String guessedWord) {
         String wordCode = wordValidator.validateWord(guessedWord);
+        int correctCharacterCounter = 0;
         for (int i = 0; i < guessedWord.length(); i++) {
             char numCode = wordCode.charAt(i);
             char ch = guessedWord.charAt(i);
@@ -373,15 +369,13 @@ public class WordleController {
                 changeLabelColor(wordBox, "green");
                 //keyboard color change
                 changeLabelColor(keyboardBox, "green");
+                correctCharacterCounter++;
             } else if (numCode == '1') {
                 //correct letter at wrong position
                 changeLabelColor(wordBox, "yellow");
 
-                Color labelColor = (Color) keyboardBox.getTextFill();
-
-
                 //keyboard color change
-                if (labelColor.toString().equals("0x0000ff")) {
+                if (!keyboardBox.getStyle().contains("green")) {
                     changeLabelColor(keyboardBox, "yellow");
                 }
             } else {
@@ -391,8 +385,17 @@ public class WordleController {
                 changeLabelColor(keyboardBox, "grey");
             }
         }
+
+        if (correctCharacterCounter == wordSize) {
+            foundCorrectWord = true;
+        }
     }
 
+    /**
+     *
+     * @param currentLabel
+     * @param color
+     */
     private void changeLabelColor(Label currentLabel, String color) {
         currentLabel.setStyle("-fx-background-color: " + color + "; -fx-border-color: black; -fx-border-width: 2px;");
     }

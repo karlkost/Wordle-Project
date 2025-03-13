@@ -107,7 +107,6 @@ public class WordleController {
         wordValidator = new WordValidator();
         wordDatabase = new WordDatabase();
         String randomWord = wordDatabase.getNewWord();
-        System.out.println(randomWord);
         wordValidator.setReferenceWord(randomWord);
     }
 
@@ -292,7 +291,7 @@ public class WordleController {
 
     public void updateWordDatabase(String fileName) {
         wordDatabase.setFile(fileName);
-        // TODO NEW GAME NEEDS TO START NOW
+        newGame();
     }
 
     public void enterAdminMode(){
@@ -340,7 +339,6 @@ public class WordleController {
 
         foundCorrectWord = false;
         String randomWord = wordDatabase.getNewWord();
-        System.out.println(randomWord);
         wordValidator.setReferenceWord(randomWord);
     }
 

@@ -17,4 +17,8 @@ public class StatsController {
     public void updateStats() {
 
     }
+
+    public void resetStats() {
+
+    }
 }

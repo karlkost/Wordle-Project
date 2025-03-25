@@ -265,7 +265,23 @@ public class WordleController {
 
     @FXML
     private void openStatsMenu() {
-        // TODO
+        Stage statsStage = new Stage();
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/stats.fxml"));
+            Parent pane = loader.load();
+            StatsController controller = loader.getController();
+            controller.setWordleController(this);
+            statsStage.setScene(new Scene(pane));
+            statsStage.setTitle("Stats");
+            statsStage.setResizable(false);
+            statsStage.setAlwaysOnTop(true);
+            statsButton.setDisable(true);
+            statsStage.setOnCloseRequest(e -> statsButton.setDisable(false));
+            statsStage.show();
+         } catch (IOException e) {
+            System.out.println("There was an error with the Stats FXML file.");
+            statsButton.setDisable(false);
+        }
     }
 
     @FXML

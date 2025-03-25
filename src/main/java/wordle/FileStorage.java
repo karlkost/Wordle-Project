@@ -128,4 +128,17 @@ public class FileStorage {
         }
         return stats;
     }
+
+    public static void resetStats(String username) {
+        File folder = new File(USER_DIR + HashUtil.hashUsername(username) + "/words/");
+        if (folder.exists()) {
+            File[] files = folder.listFiles();
+            if (files != null) { // Check if folder is not empty
+                for (File file : files) {
+                    file.delete();
+                }
+            }
+            folder.delete(); // Delete the empty folder
+        }
+    }
 }

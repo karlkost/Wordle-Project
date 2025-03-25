@@ -12,7 +12,7 @@ public class WordDatabase {
     private List<String> words;
 
     public WordDatabase() {
-        this("wordle-full.txt");
+        this("wordle-official.txt");
     }
 
     public WordDatabase(String fileName) {

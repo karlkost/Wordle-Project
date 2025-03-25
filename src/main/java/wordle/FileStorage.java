@@ -39,9 +39,25 @@ public class FileStorage {
     }
 
     public static void saveStats(String username, String word, String[][] guesses, int guessCount) {
-        String wordsDir = USER_DIR + HashUtil.hashUsername(username) + "/words/";
-        List<String> data = loadPreviousStats(username, word);
-        try (PrintWriter writer = new PrintWriter(wordsDir + word + ".txt")) {
+        if (username != null) {
+            String userWordsDir = USER_DIR + HashUtil.hashUsername(username) + "/words/";
+            // Save to user-specific directory
+            saveStatsToFile(userWordsDir, word, guesses, guessCount);
+        }
+
+        String globalWordsDir = "data/words/"; // Global directory for all words
+        // Save to global directory
+        saveStatsToFile(globalWordsDir, word, guesses, guessCount);
+    }
+
+    private static void saveStatsToFile(String dir, String word, String[][] guesses, int guessCount) {
+        List<String> data = loadPreviousUserStats(dir, word);
+        File wordFile = new File(dir + word + ".txt");
+
+        // Ensure directory exists
+        new File(dir).mkdirs();
+
+        try (PrintWriter writer = new PrintWriter(wordFile)) {
             writer.println(word);
             int gamesPlayed = 1;
             if (data != null) {
@@ -63,22 +79,19 @@ public class FileStorage {
         }
     }
 
-    private static List<String> loadPreviousStats(String username, String word) {
+    private static List<String> loadPreviousUserStats(String dir, String word) {
         List<String> data = null;
-        String wordsDir = USER_DIR + HashUtil.hashUsername(username) + "/words/";
-        if (!new File(wordsDir).mkdir()) {
-            File wordFile = new File(wordsDir + word + ".txt");
-            if (wordFile.exists()) {
-                try {
-                    data = Files.readAllLines(wordFile.toPath());
-                } catch (IOException e) {
-                    System.out.println("There was an error loading stats for " + word);
-                }
+        File wordFile = new File(dir + word + ".txt");
+        if (wordFile.exists()) {
+            try {
+                data = Files.readAllLines(wordFile.toPath());
+            } catch (IOException e) {
+                System.out.println("There was an error loading stats for " + word);
             }
         }
         return data;
-
     }
+
 
     /**
      * Load the guesses for a given word for a given user as a 2D array
@@ -89,7 +102,7 @@ public class FileStorage {
      */
     public static String[][] loadGuesses(String username, String word) {
         String[][] stats = null;
-        List<String> data = loadPreviousStats(username, word);
+        List<String> data = loadPreviousUserStats(username, word);
         if (data != null) {
             List<String[]> gameList = new ArrayList<>();
             int i = 0;

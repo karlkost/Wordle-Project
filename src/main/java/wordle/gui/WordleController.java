@@ -108,6 +108,7 @@ public class WordleController {
         // calling the method that creates a file
         createFile();
 
+        // starting up a new game
         newGame();
     }
 
@@ -355,6 +356,15 @@ public class WordleController {
             // loaidng up the .fxml file
             Parent parent = loader.load();
 
+            // creating a admin controller class
+            AdminController controller = loader.getController();
+
+            // passing the wordle controller to LoginController
+            controller.setWordleController(this);
+
+            // setting the admin stage
+            controller.setAdminStage(adminStage);
+
             // setting the stage with the .fxml file
             adminStage.setScene(new Scene(parent));
 
@@ -363,6 +373,7 @@ public class WordleController {
 
             // displaying the administrator window
             adminStage.show();
+            
         } catch(IOException exception) {
 
             // printing out an error message in case things go wrong

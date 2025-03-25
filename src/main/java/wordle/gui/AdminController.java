@@ -1,6 +1,10 @@
 package wordle.gui;
 
+
+import javafx.fxml.FXML;
+import javafx.scene.control.Label;
 import javafx.stage.Stage;
+
 
 /**
  * the admin controller class
@@ -10,6 +14,18 @@ public class AdminController {
 
     private WordleController wordleController;
     private Stage adminStage;
+
+    /*
+     * the most commonly guessed word label
+     */
+    @FXML
+    private Label mostCommon;
+
+    /**
+     * the least commonly guessed word label
+     */
+    @FXML
+    private Label leastCommon;
 
 
 
@@ -22,6 +38,8 @@ public class AdminController {
     public void setAdminStage(Stage adminStage) {
         this.adminStage = adminStage;
     }
+
+    
 
 
     

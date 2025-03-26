@@ -67,16 +67,16 @@ public class WordleTile extends Label {
     private void updateStyle() {
         switch (state) {
             case CORRECT:
-                setStyle("-fx-background-color: green;");
+                setBackgroundColor("green");
                 break;
             case MISPLACED:
-                setStyle("-fx-background-color: yellow;");
+                setBackgroundColor("yellow");
                 break;
             case INCORRECT:
-                setStyle("-fx-background-color: gray;");
+                setBackgroundColor("gray");
                 break;
             case INVALID:
-                setStyle("-fx-background-color: red;");
+                setBackgroundColor("red");
                 break;
             default:
                 resetStyle();
@@ -85,6 +85,10 @@ public class WordleTile extends Label {
     }
 
     private void resetStyle() {
-        setStyle("-fx-background-color: white;");
+        setBackgroundColor("white");
+    }
+
+    private void setBackgroundColor(String color) {
+        setStyle("-fx-background-color: " + color + "; -fx-border-color: black; -fx-border-width: 2px; -fx-font-size: 25px; -fx-alignment: center;");
     }
 }

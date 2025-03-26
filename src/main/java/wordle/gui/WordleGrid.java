@@ -33,4 +33,36 @@ public class WordleGrid extends GridPane {
             }
         }
     }
+
+    public void setLetter(int row, int col, String letter) {
+        if (isValidPosition(row, col)) {
+            tiles[row][col].setLetter(letter);
+        }
+    }
+
+    public void setTileState(int row, int col, WordleTile.State state) {
+        if (isValidPosition(row, col)) {
+            tiles[row][col].setState(state);
+        }
+    }
+
+    public void clearGrid() {
+        for (int i = 0; i < rows; i++) {
+            for (int j = 0; j < cols; j++) {
+                tiles[i][j].clear();
+            }
+        }
+    }
+
+    public String getWordFromRow(int row) {
+        StringBuilder sb = new StringBuilder();
+        for (int col = 0; col < cols; col++) {
+            sb.append(tiles[row][col].getLetter());
+        }
+        return sb.toString();
+    }
+
+    private boolean isValidPosition(int row, int col) {
+        return row >= 0 && row < rows && col >= 0 && col < cols;
+    }
 }

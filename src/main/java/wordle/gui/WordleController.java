@@ -266,10 +266,7 @@ public class WordleController {
                 int guessCount = guessPos;
                 guessPos = maxGuesses;
                 newGameButton.setVisible(true);
-
-                if (loggedIn) { // TODO maybe save stats for users who arent logged in, in main stats not indivudal stats however
-                    FileStorage.saveStats(username, wordValidator.getReferenceWord(), guesses, guessCount);
-                }
+                FileStorage.saveStats(username, wordValidator.getReferenceWord(), guesses, guessCount);
             }
         }
     }

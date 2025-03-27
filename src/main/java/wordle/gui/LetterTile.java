@@ -2,7 +2,7 @@ package wordle.gui;
 
 import javafx.scene.control.Label;
 
-public class WordleTile extends Label {
+public class LetterTile extends Label {
 
     public enum State {
         /**
@@ -30,14 +30,17 @@ public class WordleTile extends Label {
     private State state;
     private String letter;
 
-    public WordleTile() {
-        super("");
+    public LetterTile(String letter) {
+        super(letter);
         this.state = State.EMPTY;
-        this.letter = "";
+        this.letter = letter;
         setPrefSize(40, 40);
         setStyle("-fx-border-color: black; -fx-border-width: 2px; -fx-font-size: 25px; -fx-alignment: center;");
     }
 
+    public LetterTile() {
+        this("");
+    }
 
     public void setLetter(String letter) {
         this.letter = letter;

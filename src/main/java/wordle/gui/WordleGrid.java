@@ -14,20 +14,20 @@ public class WordleGrid extends GridPane {
      */
     private final int cols;
 
-    private final WordleTile[][] tiles;
+    private final LetterTile[][] tiles;
 
     public WordleGrid(int rows, int cols) {
         this.rows = rows;
         this.cols = cols;
 
-        tiles = new WordleTile[rows][cols];
+        tiles = new LetterTile[rows][cols];
 
-        setHgap(2);
-        setVgap(2);
+        setHgap(3);
+        setVgap(3);
 
         for (int row = 0; row < rows; row++) {
             for (int col = 0; col < cols; col++) {
-                WordleTile tile = new WordleTile();
+                LetterTile tile = new LetterTile();
                 add(tile, col, row);
                 tiles[row][col] = tile;
             }
@@ -40,7 +40,7 @@ public class WordleGrid extends GridPane {
         }
     }
 
-    public void setTileState(int row, int col, WordleTile.State state) {
+    public void setTileState(int row, int col, LetterTile.State state) {
         if (isValidPosition(row, col)) {
             tiles[row][col].setState(state);
         }

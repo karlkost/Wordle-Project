@@ -21,6 +21,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
+import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import wordle.FileStorage;
 import wordle.WordDatabase;
@@ -33,11 +34,7 @@ public class WordleController {
     @FXML
     private GridPane grid;
     @FXML
-    private GridPane keyboardRow1;
-    @FXML
-    private GridPane keyboardRow2;
-    @FXML
-    private GridPane keyboardRow3;
+    private VBox keyBox;
     @FXML
     private Button loginButton;
     @FXML
@@ -121,27 +118,28 @@ public class WordleController {
     private void initialize() {
         grid.setFocusTraversable(true);
 
-        ObservableList<Node> row1Keys = keyboardRow1.getChildren();
-        int keyCount = 0;
-        for (int i = 0; i < row1Keys.size(); i++) {
-            Label keyboardChar = (Label) row1Keys.get(i);
-            keys[keyCount++] = keyboardChar;
-            wordToInt.put(keyboardChar.getText().charAt(0), keyCount);
-        }
-        ObservableList<Node> row2Keys = keyboardRow2.getChildren();
-        for (int i = 0; i < row2Keys.size(); i++) {
-            Label keyboardChar = (Label) row2Keys.get(i);
-            keys[keyCount++] = keyboardChar;
-            wordToInt.put(keyboardChar.getText().charAt(0), keyCount);
-        }
-        ObservableList<Node> row3Keys = keyboardRow3.getChildren();
-        for (int i = 0; i < row3Keys.size(); i++) {
-            Label keyboardChar = (Label) row3Keys.get(i);
-            keys[keyCount++] = keyboardChar;
-            wordToInt.put(keyboardChar.getText().charAt(0), keyCount);
-        }
+//        ObservableList<Node> row1Keys = keyboardRow1.getChildren();
+//        int keyCount = 0;
+//        for (int i = 0; i < row1Keys.size(); i++) {
+//            Label keyboardChar = (Label) row1Keys.get(i);
+//            keys[keyCount++] = keyboardChar;
+//            wordToInt.put(keyboardChar.getText().charAt(0), keyCount);
+//        }
+//        ObservableList<Node> row2Keys = keyboardRow2.getChildren();
+//        for (int i = 0; i < row2Keys.size(); i++) {
+//            Label keyboardChar = (Label) row2Keys.get(i);
+//            keys[keyCount++] = keyboardChar;
+//            wordToInt.put(keyboardChar.getText().charAt(0), keyCount);
+//        }
+//        ObservableList<Node> row3Keys = keyboardRow3.getChildren();
+//        for (int i = 0; i < row3Keys.size(); i++) {
+//            Label keyboardChar = (Label) row3Keys.get(i);
+//            keys[keyCount++] = keyboardChar;
+//            wordToInt.put(keyboardChar.getText().charAt(0), keyCount);
+//        }
 
         startGame();
+        keyBox.getChildren().add(new WordleKeyboard(this::onMouseClicked));
     }
 
     public void startGame() {

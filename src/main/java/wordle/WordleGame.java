@@ -1,7 +1,7 @@
 package wordle;
 
 import wordle.gui.WordleGrid;
-import wordle.gui.WordleTile;
+import wordle.gui.LetterTile;
 
 public class WordleGame {
 
@@ -61,7 +61,7 @@ public class WordleGame {
                 letterPos = 0;
             } else {
                 for (int col = 0; col < wordLength; col++) {
-                    wordleGrid.setTileState(guessPos, col, WordleTile.State.INVALID);
+                    wordleGrid.setTileState(guessPos, col, LetterTile.State.INVALID);
                 }
             }
             if (guessPos == maxGuesses) {
@@ -78,7 +78,7 @@ public class WordleGame {
         if (letterPos > 0) {
             letterPos--;
             wordleGrid.setLetter(guessPos, letterPos, "");
-            wordleGrid.setTileState(guessPos, letterPos, WordleTile.State.EMPTY);
+            wordleGrid.setTileState(guessPos, letterPos, LetterTile.State.EMPTY);
         }
     }
 
@@ -86,11 +86,11 @@ public class WordleGame {
         String code = wordValidator.validateWord(word);
         for (int col = 0; col < wordLength; col++) {
             if (code.charAt(col) == '0') {
-                wordleGrid.setTileState(guessPos, col, WordleTile.State.INCORRECT);
+                wordleGrid.setTileState(guessPos, col, LetterTile.State.INCORRECT);
             } else if (code.charAt(col) == '1') {
-                wordleGrid.setTileState(guessPos, col, WordleTile.State.MISPLACED);
+                wordleGrid.setTileState(guessPos, col, LetterTile.State.MISPLACED);
             } else {
-                wordleGrid.setTileState(guessPos, col, WordleTile.State.CORRECT);
+                wordleGrid.setTileState(guessPos, col, LetterTile.State.CORRECT);
             }
         }
     }

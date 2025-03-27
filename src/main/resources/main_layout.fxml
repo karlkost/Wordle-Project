@@ -406,5 +406,14 @@
             </HBox>
          </children>
       </VBox>
+      <HBox alignment="CENTER" prefHeight="69.0" prefWidth="500.0">
+         <children>
+            <Button fx:id="newGameButton" onAction="#newGame" focusTraversable="false" mnemonicParsing="false" text="New Game" visible="false">
+               <font>
+                  <Font size="18.0" />
+               </font>
+            </Button>
+         </children>
+      </HBox>
    </children>
 </VBox>

@@ -14,13 +14,14 @@ public class Launcher extends Application {
     @Override
     public void start(Stage stage) {
         try {
-            Parent pane = FXMLLoader.load(getClass().getResource("/main_layout.fxml"));
+            Parent pane = FXMLLoader.load(Launcher.class.getResource("/main_layout.fxml"));
             stage.setScene(new Scene(pane));
             stage.setTitle("Wordle");
             stage.setResizable(false);
             stage.show();
         } catch (IOException e) {
             System.out.println("There was an error reading the FXML file, please try again");
+            e.printStackTrace(); 
         }
     }
 

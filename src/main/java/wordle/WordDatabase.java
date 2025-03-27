@@ -12,11 +12,11 @@ public class WordDatabase {
     private List<String> words;
 
     public WordDatabase() {
-        this(new File("data/wordle-full.txt"));
+        this("wordle-offical.txt");
     }
 
-    public WordDatabase(File file) {
-        setFile(file);
+    public WordDatabase(String fileName) {
+        setFile(fileName);
     }
 
     private List<String> readFile(File file) {
@@ -58,9 +58,9 @@ public class WordDatabase {
 
     /**
      * Sets the file to be used for the database
-     * @param file the file containing words for wordle
+     * @param fileName the file containing words for wordle
      */
-    public void setFile(File file) {
-        words = readFile(file);
+    public void setFile(String fileName) {
+        words = readFile(new File("data/" + fileName));
     }
 }

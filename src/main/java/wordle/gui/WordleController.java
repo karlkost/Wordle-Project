@@ -8,6 +8,9 @@ import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.HashMap;
 
 import javafx.collections.ObservableList;
@@ -114,6 +117,28 @@ public class WordleController {
         wordDatabase = new WordDatabase();
         String randomWord = wordDatabase.getNewWord();
         wordValidator.setReferenceWord(randomWord);
+        
+    }
+
+    /**
+     * method for checking the existence of a file
+     * @param fileName name of the file
+     */
+    public final boolean checkFileExistence(String fileName) {
+
+        // creating a path object
+        Path path = Paths.get(fileName);
+
+        // checking if the file exists
+        if(Files.exists(path)) {
+            System.out.println("The File Exists!");
+            return true;
+        } else {
+            System.out.println("File Doesn't Exist");
+        }
+
+        return false;
+
     }
 
     /**
@@ -253,7 +278,9 @@ public class WordleController {
     private void onEnterClicked() {
         if (letterPos == wordSize) {
             String word = String.join("", guesses[guessPos]);
+            System.out.println(word);
             if (wordDatabase.isValid(word)) {
+                writeFile(word);
                 guessPos++;
                 letterPos = 0;
                 checkUserGuess(word);
@@ -334,6 +361,13 @@ public class WordleController {
                 loginStage.setResizable(false);
                 loginStage.setAlwaysOnTop(true);
                 loginStage.show();
+
+                // creating the guesses.txt file
+                boolean filePresence = checkFileExistence("guesses.txt");
+                if(filePresence == false) {
+                    createFile();
+                }
+
                 loginStage.setOnCloseRequest(e -> loginButton.setDisable(false));
             } catch (IOException e) {
                 System.out.println("There was an error reading the Login FXML file, please try again");
@@ -499,12 +533,14 @@ public class WordleController {
     }
 
     /**
-     *
+     * method for checking the guessed word by the user
      * @param guessedWord
      */
     private void checkUserGuess(String guessedWord) {
+
         String wordCode = wordValidator.validateWord(guessedWord);
         int correctCharacterCounter = 0;
+
         for (int i = 0; i < guessedWord.length(); i++) {
             char numCode = wordCode.charAt(i);
             char ch = guessedWord.charAt(i);

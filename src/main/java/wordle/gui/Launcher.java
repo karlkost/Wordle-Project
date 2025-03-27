@@ -21,7 +21,6 @@ public class Launcher extends Application {
             stage.show();
         } catch (IOException e) {
             System.out.println("There was an error reading the FXML file, please try again");
-            e.printStackTrace(); 
         }
     }
 

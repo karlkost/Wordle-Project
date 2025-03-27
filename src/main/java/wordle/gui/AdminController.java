@@ -12,7 +12,7 @@ import javafx.stage.Stage;
 public class AdminController {
 
 
-    private WordleController wordleController;
+    private WordleController wordleController;    
     private Stage adminStage;
 
     /*

@@ -32,6 +32,9 @@ public class WordleGrid extends GridPane {
                 tiles[row][col] = tile;
             }
         }
+
+        this.setWidth(cols * 40 + (cols - 1) * 3);
+        this.setHeight(rows * 40 + (rows - 1) * 3);
     }
 
     public void setLetter(int row, int col, String letter) {
@@ -40,7 +43,7 @@ public class WordleGrid extends GridPane {
         }
     }
 
-    public void setTileState(int row, int col, LetterTile.State state) {
+    public void setTileState(int row, int col, TileState state) {
         if (isValidPosition(row, col)) {
             tiles[row][col].setState(state);
         }

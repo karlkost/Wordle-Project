@@ -1,7 +1,8 @@
 package wordle;
 
+import wordle.gui.TileState;
 import wordle.gui.WordleGrid;
-import wordle.gui.LetterTile;
+import wordle.gui.WordleKeyboard;
 
 public class WordleGame {
 
@@ -29,16 +30,26 @@ public class WordleGame {
 
     private final WordValidator wordValidator;
     private final WordDatabase wordDatabase;
+    private WordleKeyboard keyboard;
 
-    public WordleGame(int maxGuesses, int wordLength) {
+    public WordleGame(int maxGuesses, int wordLength, WordleKeyboard keyboard) {
         this.maxGuesses = maxGuesses;
         this.wordLength = wordLength;
         wordleGrid = new WordleGrid(maxGuesses, wordLength);
+        this.keyboard = keyboard;
 
         wordValidator = new WordValidator();
         wordDatabase = new WordDatabase();
         String randomWord = wordDatabase.getNewWord();
         wordValidator.setReferenceWord(randomWord);
+    }
+
+    public WordleGame(int maxGuesses, int wordLength) {
+        this(maxGuesses, wordLength, null);
+    }
+
+    public void setKeyboard(WordleKeyboard keyboard) {
+        this.keyboard = keyboard;
     }
 
     public WordleGrid getWordleGrid() {
@@ -52,22 +63,22 @@ public class WordleGame {
         }
     }
 
-    public void enter() {
+    public void enter(int gameIndex) {
         if (letterPos == wordLength) {
             String word = wordleGrid.getWordFromRow(guessPos);
             if (wordDatabase.isValid(word)) {
-                checkWord(word);
+                checkWord(word, gameIndex);
                 guessPos++;
                 letterPos = 0;
             } else {
                 for (int col = 0; col < wordLength; col++) {
-                    wordleGrid.setTileState(guessPos, col, LetterTile.State.INVALID);
+                    wordleGrid.setTileState(guessPos, col, TileState.INVALID);
                 }
             }
             if (guessPos == maxGuesses) {
                 int guessCount = guessPos;
                 guessPos = maxGuesses;
-                checkWord(word);
+                checkWord(word, gameIndex);
                 //newGameButton.setVisible(true);
                 //FileStorage.saveStats(username, wordValidator.getReferenceWord(), guesses, guessCount);
             }
@@ -78,20 +89,28 @@ public class WordleGame {
         if (letterPos > 0) {
             letterPos--;
             wordleGrid.setLetter(guessPos, letterPos, "");
-            wordleGrid.setTileState(guessPos, letterPos, LetterTile.State.EMPTY);
+            wordleGrid.setTileState(guessPos, letterPos, TileState.EMPTY);
         }
     }
 
-    private void checkWord(String word) {
+    private void checkWord(String word, int gameIndex) {
         String code = wordValidator.validateWord(word);
         for (int col = 0; col < wordLength; col++) {
+
+            TileState state;
             if (code.charAt(col) == '0') {
-                wordleGrid.setTileState(guessPos, col, LetterTile.State.INCORRECT);
+                state = TileState.INCORRECT;
             } else if (code.charAt(col) == '1') {
-                wordleGrid.setTileState(guessPos, col, LetterTile.State.MISPLACED);
+                state = TileState.MISPLACED;
             } else {
-                wordleGrid.setTileState(guessPos, col, LetterTile.State.CORRECT);
+                state = TileState.CORRECT;
+            }
+            wordleGrid.setTileState(guessPos, col, state);
+
+            if (keyboard != null) {
+                keyboard.setKeyState(gameIndex, word.charAt(col), state);
             }
         }
+
     }
 }

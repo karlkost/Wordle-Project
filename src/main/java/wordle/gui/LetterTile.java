@@ -4,35 +4,12 @@ import javafx.scene.control.Label;
 
 public class LetterTile extends Label {
 
-    public enum State {
-        /**
-         * A tile which is unused
-         */
-        EMPTY,
-        /**
-         * A tile which has been correctly placed
-         */
-        CORRECT,
-        /**
-         * A tile which has been placed but not in the word
-         */
-        INCORRECT,
-        /**
-         * A tile which has been placed but is not in the correct position
-         */
-        MISPLACED,
-        /**
-         * A tile which causes an error (invalid entry)
-         */
-        INVALID
-    }
-
-    private State state;
+    private TileState state;
     private String letter;
 
     public LetterTile(String letter) {
         super(letter);
-        this.state = State.EMPTY;
+        this.state = TileState.EMPTY;
         this.letter = letter;
         setPrefSize(40, 40);
         setStyle("-fx-border-color: black; -fx-border-width: 2px; -fx-font-size: 25px; -fx-alignment: center;");
@@ -47,14 +24,14 @@ public class LetterTile extends Label {
         setText(letter);
     }
 
-    public void setState(State state) {
+    public void setState(TileState state) {
         this.state = state;
         updateStyle();
     }
 
     public void clear() {
         this.letter = "";
-        this.state = State.EMPTY;
+        this.state = TileState.EMPTY;
         setText("");
         resetStyle();
     }
@@ -63,7 +40,7 @@ public class LetterTile extends Label {
         return letter;
     }
 
-    public State getState() {
+    public TileState getState() {
         return state;
     }
 

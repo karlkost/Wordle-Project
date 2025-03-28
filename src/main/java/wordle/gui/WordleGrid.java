@@ -1,7 +1,16 @@
+/**
+ * WordleGrid.java
+ * @author Michael Wood
+ * Created: 3/26/2025
+ */
 package wordle.gui;
 
 import javafx.scene.layout.GridPane;
 
+/**
+ * A GUI component representing the Wordle game grid.
+ * It manages the layout and state of all letter tiles used in the game.
+ */
 public class WordleGrid extends GridPane {
 
     /**
@@ -16,6 +25,12 @@ public class WordleGrid extends GridPane {
 
     private final LetterTile[][] tiles;
 
+    /**
+     * Constructs a WordleGrid with the specified number of rows and columns.
+     *
+     * @param rows The number of rows (maximum guesses).
+     * @param cols The number of columns (word length).
+     */
     public WordleGrid(int rows, int cols) {
         this.rows = rows;
         this.cols = cols;
@@ -37,18 +52,36 @@ public class WordleGrid extends GridPane {
         this.setHeight(rows * 40 + (rows - 1) * 3);
     }
 
+    /**
+     * Sets a letter at a specific position in the grid.
+     *
+     * @param row    The row index of the tile.
+     * @param col    The column index of the tile.
+     * @param letter The letter to set.
+     */
     public void setLetter(int row, int col, String letter) {
         if (isValidPosition(row, col)) {
             tiles[row][col].setLetter(letter);
         }
     }
 
+    /**
+     * Sets the state of a tile at a specific position in the grid.
+     * The state determines the color of the tile (e.g., correct, misplaced, incorrect).
+     *
+     * @param row   The row index of the tile.
+     * @param col   The column index of the tile.
+     * @param state The new state to apply.
+     */
     public void setTileState(int row, int col, TileState state) {
         if (isValidPosition(row, col)) {
             tiles[row][col].setState(state);
         }
     }
 
+    /**
+     * Clears all tiles in the grid, resetting them to an empty state.
+     */
     public void clearGrid() {
         for (int i = 0; i < rows; i++) {
             for (int j = 0; j < cols; j++) {
@@ -56,6 +89,13 @@ public class WordleGrid extends GridPane {
             }
         }
     }
+
+    /**
+     * Retrieves the word formed by the letters in a specific row.
+     *
+     * @param row The row index.
+     * @return The word formed by the letters in the row.
+     */
 
     public String getWordFromRow(int row) {
         StringBuilder sb = new StringBuilder();

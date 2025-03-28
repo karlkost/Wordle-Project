@@ -11,6 +11,8 @@ public class SettingsController {
     @FXML
     private Slider wordLengthSlider;
     @FXML
+    private Slider guessCountSlider;
+    @FXML
     private Slider gameCountSlider;
 
     private WordleController wordleController;

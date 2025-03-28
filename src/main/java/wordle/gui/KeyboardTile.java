@@ -1,3 +1,8 @@
+/**
+ * KeyboardTile.java
+ * @author Michael Wood
+ * Created: 3/26/2025
+ */
 package wordle.gui;
 
 import javafx.geometry.Pos;
@@ -6,13 +11,20 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
 
+/**
+ * Represents a keyboard tile with four corner indicators, each corresponding to a different game.
+ */
 public class KeyboardTile extends StackPane {
 
-    private final Label label;
     private final String letter;
     private final Rectangle[] cornerIndicators;
     private final TileState[] gameStates;
 
+    /**
+     * Constructs a KeyboardTile with the given letter.
+     *
+     * @param letter The letter displayed on the tile.
+     */
     public KeyboardTile(String letter) {
         this.letter = letter;
         this.cornerIndicators = new Rectangle[4];
@@ -22,16 +34,19 @@ public class KeyboardTile extends StackPane {
         setAlignment(Pos.CENTER);
         setStyle("-fx-border-color: black; -fx-border-width: 2px; -fx-font-size: 25px;");
 
+        // TODO FIX ALLIGNMENT likely something to do with the grid not just the tile
         for (int i = 0; i < 4; i++) {
             cornerIndicators[i] = new Rectangle(20, 20, Color.WHITE);
             gameStates[i] = TileState.EMPTY;
         }
 
-        label = new Label(letter);
+        getChildren().addAll(cornerIndicators[0], cornerIndicators[1], cornerIndicators[2], cornerIndicators[3], new Label(letter));
         positionCorners();
-        getChildren().addAll(cornerIndicators[0], cornerIndicators[1], cornerIndicators[2], cornerIndicators[3], label);
     }
 
+    /**
+     * Positions the corner indicators in the four corners of the tile.
+     */
     private void positionCorners() {
         StackPane.setAlignment(cornerIndicators[0], Pos.TOP_LEFT);
         StackPane.setAlignment(cornerIndicators[1], Pos.TOP_RIGHT);
@@ -39,6 +54,12 @@ public class KeyboardTile extends StackPane {
         StackPane.setAlignment(cornerIndicators[3], Pos.BOTTOM_RIGHT);
     }
 
+    /**
+     * Sets the game state for a specific game and updates the corresponding corner indicator.
+     *
+     * @param gameIndex The index of the game (0-3).
+     * @param state The new state of the tile for the specified game.
+     */
     public void setGameState(int gameIndex, TileState state) {
         if (gameIndex >= 0 && gameIndex < 4) {
             gameStates[gameIndex] = state;
@@ -46,6 +67,11 @@ public class KeyboardTile extends StackPane {
         }
     }
 
+    /**
+     * Updates the color of the specified corner indicator based on the game state.
+     *
+     * @param gameIndex The index of the game (0-3).
+     */
     private void updateCornerColor(int gameIndex) {
         switch (gameStates[gameIndex]) {
             case CORRECT:

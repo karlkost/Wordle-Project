@@ -1,5 +1,13 @@
+/**
+ * TileState.java
+ * @author Michael Wood
+ * Created: 3/27/2025
+ */
 package wordle.gui;
 
+/**
+ * Enum representing the state of a tile in the Wordle game.
+ */
 public enum TileState {
     /**
      * A tile which is unused

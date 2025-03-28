@@ -1,3 +1,8 @@
+/**
+ * WordleKeyboard.java
+ * @author Michael Wood
+ * Created: 3/26/2025
+ */
 package wordle.gui;
 
 import javafx.event.EventHandler;
@@ -9,6 +14,10 @@ import javafx.scene.layout.VBox;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * A graphical representation of a keyboard for Wordle, allowing user interaction
+ * and updating the state of keys based on game results.
+ */
 public class WordleKeyboard extends VBox {
 
     private final EventHandler<MouseEvent> mouseEventHandler;
@@ -16,6 +25,13 @@ public class WordleKeyboard extends VBox {
     private final int gameCount;
     private final int MAX_GAMES = 4;
 
+    /**
+     * Constructs a Wordle keyboard with the given mouse event handler and game count.
+     *
+     * @param mouseEventHandler The event handler for key clicks.
+     * @param gameCount The number of active games (must not exceed {@code MAX_GAMES}).
+     * @throws IllegalArgumentException if {@code gameCount} exceeds {@code MAX_GAMES}.
+     */
     public WordleKeyboard(EventHandler<MouseEvent> mouseEventHandler, int gameCount) {
         if (gameCount > MAX_GAMES) {
             throw new IllegalArgumentException("Game count cannot exceed " + MAX_GAMES);
@@ -28,6 +44,10 @@ public class WordleKeyboard extends VBox {
         initializeKeyboard();
     }
 
+    /**
+     * Initializes the keyboard layout using a standard QWERTY arrangement.
+     * Special keys ("ENTER" and "BACK") are included on the bottom row.
+     */
     private void initializeKeyboard() {
         // Define keyboard layout
         String[] rows = {"QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"};
@@ -63,6 +83,15 @@ public class WordleKeyboard extends VBox {
         }
     }
 
+    /**
+     * Updates the visual state of a specific key based on the game index.
+     * This method ensures that the key reflects the results of the corresponding game(s).
+     *
+     * @param gameIndex The index of the game (0-based).
+     * @param key The character key to update.
+     * @param state The new state to apply.
+     * @throws IllegalArgumentException if {@code gameIndex} exceeds {@code gameCount - 1}.
+     */
     public void setKeyState(int gameIndex, char key, TileState state) {
         if (gameIndex > gameCount - 1) {
             throw new IllegalArgumentException();

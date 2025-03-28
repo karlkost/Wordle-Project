@@ -71,6 +71,8 @@ public class WordleController {
     private void initialize() {
         gameGrid.setFocusTraversable(true);
         addWordleGame();
+        // TODO Call more addToWordleGame() here if you want multiple games
+        // TODO currently working on the button in settings to do this
     }
 
     public void addWordleGame() {

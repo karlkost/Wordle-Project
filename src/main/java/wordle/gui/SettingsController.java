@@ -23,21 +23,24 @@ public class SettingsController {
         this.wordleController = wordleController;
     }
 
+    public void setCurrentFile(String currentFile) {
+        this.currentFile = currentFile;
+        fileChoices.setValue(currentFile);
+    }
+
     public void setGameCount(int gameCount) {
         this.gameCount = gameCount;
+        gameCountSlider.setValue(gameCount);
     }
 
     @FXML
     private void initialize() {
         fileChoices.getItems().addAll("wordle-official.txt", "wordle-full.txt");
-        fileChoices.setValue("wordle-official.txt"); // TODO needs to be updated to be set to what file is currently selected
     }
 
     @FXML
     private void updateFile() {
-        if (currentFile == null) {
-            currentFile = fileChoices.getValue();
-        } else if (!currentFile.equals(fileChoices.getValue())) {
+        if (!currentFile.equals(fileChoices.getValue())) {
             currentFile = fileChoices.getValue();
             wordleController.updateWordDatabase(currentFile);
         }
@@ -45,7 +48,12 @@ public class SettingsController {
 
     @FXML
     private void onGameCountSet() {
-
+        int value = (int) gameCountSlider.getValue();
+        if (value != gameCount) {
+            int amount = value - gameCount;
+            wordleController.addWordleGame(amount);
+            gameCount += amount;
+        }
     }
 
 }

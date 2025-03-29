@@ -56,8 +56,7 @@ public class WordleGame {
 
         wordValidator = new WordValidator();
         wordDatabase = new WordDatabase();
-        String randomWord = wordDatabase.getNewWord();
-        wordValidator.setReferenceWord(randomWord);
+        wordValidator.setReferenceWord(wordDatabase.getNewWord());
     }
 
     /**
@@ -70,12 +69,26 @@ public class WordleGame {
         this(maxGuesses, wordLength, null);
     }
 
-    public void setKeyboard(WordleKeyboard keyboard) {
-        this.keyboard = keyboard;
-    }
-
     public WordleGrid getWordleGrid() {
         return wordleGrid;
+    }
+
+    public void setWordFile(String fileName) {
+        wordDatabase.setFile(fileName);
+        resetGame();
+    }
+
+    /**
+     * Resets the game state, clearing the grid and resetting positions.
+     */
+    public void resetGame() {
+        wordleGrid.clearGrid();
+        letterPos = 0;
+        guessPos = 0;
+        wordValidator.setReferenceWord(wordDatabase.getNewWord());
+        if (keyboard != null) {
+            keyboard.clearKeyboard();
+        }
     }
 
     /**

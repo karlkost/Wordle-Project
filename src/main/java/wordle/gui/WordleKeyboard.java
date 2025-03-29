@@ -123,4 +123,13 @@ public class WordleKeyboard extends VBox {
             tile.setGameState(gameIndex, state);
         }
     }
+
+    /**
+     * Clears the keyboard by resetting all keys to their default state.
+     */
+    public void clearKeyboard() {
+        for (KeyboardTile tile : keyMap.values()) {
+            tile.clear();
+        }
+    }
 }

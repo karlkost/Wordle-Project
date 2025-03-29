@@ -61,44 +61,47 @@ public class WordleController {
      */
     private String username;
 
+    private String currentFile;
+
     private final List<WordleGame> games;
 
     public WordleController() {
+        currentFile = "wordle-official.txt";
         games = new ArrayList<>();
     }
 
     @FXML
     private void initialize() {
         gameGrid.setFocusTraversable(true);
-        addWordleGame();
+        addWordleGame(1);
         // TODO Call more addToWordleGame() here if you want multiple games
         // TODO currently working on the button in settings to do this
     }
 
-    public void addWordleGame() {
+    public void addWordleGame(int count) {
+        if (games.size() + count < 1) {
+            throw new IllegalArgumentException();
+        }
+
         keyBox.getChildren().clear();
-        WordleKeyboard keyboard = new WordleKeyboard(this::onMouseClicked, games.size() + 1);
+        WordleKeyboard keyboard = new WordleKeyboard(this::onMouseClicked, games.size() + count);
 
         // TODO create new games instead so games aren't mis aligned
+        gameGrid.getChildren().clear();
+        int gameCount = games.size() + count;
+        games.clear();
 
-        for (int gameIndex = 0; gameIndex < games.size(); gameIndex++) {
-            games.get(gameIndex).setKeyboard(keyboard);
+        // Recreate word games and add new one so they are synced
+        for (int i = 0; i < gameCount; i++) {
+            WordleGame game = new WordleGame(maxGuesses, wordSize, keyboard);
+            games.add(game);
+
+            int row = i / 2;
+            int col = i % 2;
+            gameGrid.add(game.getWordleGrid(), col, row);
         }
 
         keyBox.getChildren().add(keyboard);
-        WordleGame game = new WordleGame(maxGuesses, wordSize, keyboard);
-
-        int row = games.size() / 2;
-        int col = games.size() % 2;
-
-        games.add(game);
-
-        WordleGrid wordleGrid = game.getWordleGrid();
-
-        double cellWidth = wordleGrid.getWidth();
-        double cellHeight = wordleGrid.getHeight();
-
-        gameGrid.add(wordleGrid, col, row);
 
         Platform.runLater(() -> {
 
@@ -108,16 +111,12 @@ public class WordleController {
             }
             int totalRows = (games.size() + 1) / 2;
 
-            double width = (cellWidth * totalCols);
-            double height = (cellHeight * totalRows) + 10;
+            double width = (200 * totalCols) + 40; // TODO need to fix to dynamically get width and height
+            double height = (260 * totalRows) + 10;
 
             gameGridContainer.setPrefSize(width, height);
             gameGrid.setPrefSize(width, height);
         });
-    }
-
-    public void removeWordleGame() {
-
     }
 
     @FXML
@@ -218,6 +217,7 @@ public class WordleController {
             Parent pane = loader.load();
             SettingsController controller = loader.getController();
             controller.setWordleController(this);
+            controller.setCurrentFile(currentFile);
             controller.setGameCount(this.games.size());
             settingsStage.setScene(new Scene(pane));
             settingsStage.setTitle("Settings");
@@ -233,9 +233,10 @@ public class WordleController {
     }
 
     public void updateWordDatabase(String fileName) {
-        // TODO method needs to be fixed to set file for all games
-        //wordDatabase.setFile(fileName);
-        newGame();
+        currentFile = fileName;
+        for (WordleGame game : games) {
+            game.setWordFile(fileName);
+        }
     }
 
     public void enterAdminMode(){
@@ -246,12 +247,14 @@ public class WordleController {
         // TODO
     }
 
-    /**
-     *
-     */
+    private void resetGUI() {
+    }
+
     @FXML
     private void newGame() {
-        // TODO method needs to be fixed to clear games list and call add new game
+        for (WordleGame game : games) {
+            game.resetGame();
+        } // TODO make the button show up again
     }
 
     public void toggleChallenge() {

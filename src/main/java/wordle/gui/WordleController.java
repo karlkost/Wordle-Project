@@ -329,11 +329,12 @@ public class WordleController {
         statsButton.setDisable(false);
     }
 
-    @FXML
     /**
      * method for opening the login menu
      */
+    @FXML
     private void openLoginMenu() {
+
         if (!loggedIn) {
 
             // disabling the login button
@@ -344,7 +345,7 @@ public class WordleController {
             try {
 
                 // using the FXML loader to access the .fxml file
-                FXMLLoader loader = new FXMLLoader(getClass().getResource("/login.fxml"));
+                FXMLLoader loader = new FXMLLoader(getClass().getResource("/wordle/gui/login.fxml"));
 
                 // setting up the pane which loads the .fxml file
                 Parent pane = loader.load();
@@ -365,7 +366,7 @@ public class WordleController {
                 loginStage.setTitle("Login");
 
                 // resizing, setting on top and displaying the window
-                loginStage.setResizable(false);
+                loginStage.setResizable(true);
                 loginStage.setAlwaysOnTop(true);
                 loginStage.show();
 

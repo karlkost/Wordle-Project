@@ -10,5 +10,9 @@
       <Text layoutX="131.0" layoutY="196.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Least Common Guessed Word:" wrappingWidth="186.251953125" />
       <Label fx:id="mostCommon" layoutX="327.0" layoutY="141.0" prefHeight="17.0" prefWidth="102.0" text="Not Available" />
       <Label fx:id="leastCommon" layoutX="327.0" layoutY="183.0" prefHeight="17.0" prefWidth="102.0" text="Not Available" />
+      <Text layoutX="131.0" layoutY="171.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Most Common Guessed Letter:" wrappingWidth="186.251953125" />
+      <Label fx:id="mostCommonLetter" layoutX="327.0" layoutY="158.0" prefHeight="17.0" prefWidth="102.0" text="Not Available" />
+      <Text layoutX="131.0" layoutY="213.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Least Common Guessed Letter:" wrappingWidth="186.251953125" />
+      <Label fx:id="leastCommonLetter" layoutX="327.0" layoutY="200.0" prefHeight="17.0" prefWidth="102.0" text="Not Available" />
    </children>
 </Pane>

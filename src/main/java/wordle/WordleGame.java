@@ -46,16 +46,17 @@ public class WordleGame {
      *
      * @param maxGuesses The maximum number of guesses a player can make.
      * @param wordLength The number of letters in the target word.
+     * @param wordFile The file containing the list of valid words.
      * @param keyboard The keyboard used for input (can be null).
      */
-    public WordleGame(int maxGuesses, int wordLength, WordleKeyboard keyboard) {
+    public WordleGame(int maxGuesses, int wordLength, String wordFile, WordleKeyboard keyboard) {
         this.maxGuesses = maxGuesses;
         this.wordLength = wordLength;
         wordleGrid = new WordleGrid(maxGuesses, wordLength);
         this.keyboard = keyboard;
 
         wordValidator = new WordValidator();
-        wordDatabase = new WordDatabase();
+        wordDatabase = new WordDatabase(wordFile);
         wordValidator.setReferenceWord(wordDatabase.getNewWord());
     }
 
@@ -64,18 +65,14 @@ public class WordleGame {
      *
      * @param maxGuesses The maximum number of guesses allowed.
      * @param wordLength The length of the word.
+     * @param wordFile The file containing the list of valid words.
      */
-    public WordleGame(int maxGuesses, int wordLength) {
-        this(maxGuesses, wordLength, null);
+    public WordleGame(int maxGuesses, int wordLength, String wordFile) {
+        this(maxGuesses, wordLength, wordFile, null);
     }
 
     public WordleGrid getWordleGrid() {
         return wordleGrid;
-    }
-
-    public void setWordFile(String fileName) {
-        wordDatabase.setFile(fileName);
-        resetGame();
     }
 
     /**

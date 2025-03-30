@@ -44,12 +44,12 @@ public class WordleController {
     /**
      * How many letters the word is
      */
-    private final int wordSize = 5;
+    private int wordLength = 5;
 
     /**
      * The maximum number of guesses the user can use
      */
-    private final int maxGuesses = 6;
+    private int maxGuesses = 6;
 
     /**
      * Boolean value representing whether the user is logged in or not
@@ -61,12 +61,12 @@ public class WordleController {
      */
     private String username;
 
-    private String currentFile;
+    private String wordFile;
 
     private final List<WordleGame> games;
 
     public WordleController() {
-        currentFile = "wordle-official.txt";
+        wordFile = "wordle-official.txt";
         games = new ArrayList<>();
     }
 
@@ -74,8 +74,6 @@ public class WordleController {
     private void initialize() {
         gameGrid.setFocusTraversable(true);
         addWordleGame(1);
-        // TODO Call more addToWordleGame() here if you want multiple games
-        // TODO currently working on the button in settings to do this
     }
 
     public void addWordleGame(int count) {
@@ -86,14 +84,13 @@ public class WordleController {
         keyBox.getChildren().clear();
         WordleKeyboard keyboard = new WordleKeyboard(this::onMouseClicked, games.size() + count);
 
-        // TODO create new games instead so games aren't mis aligned
         gameGrid.getChildren().clear();
         int gameCount = games.size() + count;
         games.clear();
 
         // Recreate word games and add new one so they are synced
         for (int i = 0; i < gameCount; i++) {
-            WordleGame game = new WordleGame(maxGuesses, wordSize, keyboard);
+            WordleGame game = new WordleGame(maxGuesses, wordLength, wordFile, keyboard);
             games.add(game);
 
             int row = i / 2;
@@ -217,7 +214,8 @@ public class WordleController {
             Parent pane = loader.load();
             SettingsController controller = loader.getController();
             controller.setWordleController(this);
-            controller.setCurrentFile(currentFile);
+            controller.setWordLength(this.wordLength);
+            controller.setGuessCount(this.maxGuesses);
             controller.setGameCount(this.games.size());
             settingsStage.setScene(new Scene(pane));
             settingsStage.setTitle("Settings");
@@ -232,11 +230,19 @@ public class WordleController {
         }
     }
 
-    public void updateWordDatabase(String fileName) {
-        currentFile = fileName;
-        for (WordleGame game : games) {
-            game.setWordFile(fileName);
-        }
+    public void setWordDatabase(String fileName) {
+        wordFile = fileName;
+        addWordleGame(0); // Reloads the games with the new word file
+    }
+
+    public void setWordLength(int wordLength) {
+        this.wordLength = wordLength;
+        addWordleGame(0); // Reloads the games with the new word length
+    }
+
+    public void setMaxGuesses(int maxGuesses) {
+        this.maxGuesses = maxGuesses;
+        addWordleGame(0); // Reloads the games with the new max guesses
     }
 
     public void enterAdminMode(){

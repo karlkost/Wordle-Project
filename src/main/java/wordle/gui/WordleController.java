@@ -35,18 +35,25 @@ public class WordleController {
 
     @FXML
     private GridPane grid;
+
     @FXML
     private GridPane keyboardRow1;
+
     @FXML
     private GridPane keyboardRow2;
+
     @FXML
     private GridPane keyboardRow3;
+
     @FXML
     private Button loginButton;
+
     @FXML
     private Button statsButton;
+
     @FXML
     private Button settingsButton;
+
     @FXML
     private Button newGameButton;
 
@@ -392,18 +399,22 @@ public class WordleController {
 
         try {
             // loading up the .fxml file
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/admin.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/wordle/gui/admin.fxml"));
 
             // loaidng up the .fxml file
             Parent parent = loader.load();
 
+
             // creating a admin controller class
             AdminController controller = loader.getController();
 
-            // passing the wordle controller to LoginController
+            System.out.println("Controller instance: " + controller);
+
+
+            // Passing the WordleController reference to AdminController (if needed)
             controller.setWordleController(this);
 
-            // setting the admin stage
+            // Passing the newly created stage to AdminController
             controller.setAdminStage(adminStage);
 
             // setting the stage with the .fxml file
@@ -419,8 +430,8 @@ public class WordleController {
 
             // printing out an error message in case things go wrong
             System.out.println("Error Opening the Window!");
+            exception.printStackTrace();
         }
-
 
     }
 

@@ -1,6 +1,7 @@
 package wordle.gui;
 
 import java.io.IOException;
+import java.net.URL;
 
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
@@ -14,7 +15,17 @@ public class Launcher extends Application {
     @Override
     public void start(Stage stage) {
         try {
-            Parent pane = FXMLLoader.load(Launcher.class.getResource("/main_layout.fxml"));
+
+            URL fxmlLocation = getClass().getResource("/wordle/gui/admin.fxml");
+            System.out.println("FXML Location: " + fxmlLocation); 
+
+            if (fxmlLocation == null) {
+                System.err.println("ERROR: admin.fxml not found! Check the path.");
+                return;
+            }
+
+            
+            Parent pane = FXMLLoader.load(Launcher.class.getResource("/wordle/gui/main_layout.fxml"));
             stage.setScene(new Scene(pane));
             stage.setTitle("Wordle");
             stage.setResizable(false);

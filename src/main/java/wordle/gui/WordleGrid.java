@@ -96,7 +96,6 @@ public class WordleGrid extends GridPane {
      * @param row The row index.
      * @return The word formed by the letters in the row.
      */
-
     public String getWordFromRow(int row) {
         StringBuilder sb = new StringBuilder();
         for (int col = 0; col < cols; col++) {

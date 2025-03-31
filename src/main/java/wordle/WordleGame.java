@@ -9,6 +9,9 @@ import wordle.gui.TileState;
 import wordle.gui.WordleGrid;
 import wordle.gui.WordleKeyboard;
 
+import java.util.HashMap;
+import java.util.Random;
+
 /**
  * The main game logic class for Wordle, handling user interactions, validation,
  * and grid updates.
@@ -37,6 +40,11 @@ public class WordleGame {
      */
     private int guessPos = 0;
 
+    private Random rand;
+    private int numHints = 3;
+
+    private HashMap<Integer, String> referenceWordHints;
+
     private final WordValidator wordValidator;
     private final WordDatabase wordDatabase;
     private WordleKeyboard keyboard;
@@ -58,6 +66,17 @@ public class WordleGame {
         wordDatabase = new WordDatabase();
         String randomWord = wordDatabase.getNewWord();
         wordValidator.setReferenceWord(randomWord);
+        System.out.println(randomWord);
+
+        //creating hints
+        rand = new Random();
+        referenceWordHints = new HashMap<>();
+
+        int randomWordLength = randomWord.length();
+        for (int i = 0; i < randomWordLength; i++) {
+            String letter = randomWord.substring(i, i+1);
+            referenceWordHints.put(i, letter);
+        }
     }
 
     /**
@@ -134,6 +153,27 @@ public class WordleGame {
         }
     }
 
+    public void getHint(int gameIndex) {
+        if (numHints <= 0) {
+            System.out.println("Out of hints");
+            return;
+        }
+        numHints--;
+
+        int hintPosition = referenceWordHints.keySet().iterator().next();
+        String hintLetter = referenceWordHints.get(hintPosition).toUpperCase();
+
+        wordleGrid.setLetter(guessPos, hintPosition, hintLetter);
+        wordleGrid.setTileState(guessPos, hintPosition, TileState.CORRECT);
+        letterPos++;
+
+        if (keyboard != null) {
+            keyboard.setKeyState(gameIndex, hintLetter.charAt(0), TileState.CORRECT);
+        }
+
+        referenceWordHints.remove(hintPosition);
+    }
+
     /**
      * Checks a guessed word against the correct word and updates tile states accordingly.
      * Also updates the keyboard if available.
@@ -152,6 +192,7 @@ public class WordleGame {
                 state = TileState.MISPLACED;
             } else {
                 state = TileState.CORRECT;
+                referenceWordHints.remove(col);
             }
             wordleGrid.setTileState(guessPos, col, state);
 

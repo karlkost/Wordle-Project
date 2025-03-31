@@ -9,6 +9,7 @@ public class StatsController {
     private Label averageGuesses;
     @FXML
     private Label totalGuesses;
+    private int totalGuessesInt;
     private String username;
     private String word;
 
@@ -25,9 +26,12 @@ public class StatsController {
     public void setReferenceWord(String word) {
         this.word = word;
     }
+    @FXML
     public void updateStats() {
-        FileStorage.loadGuesses(username, word);
-
+        String[][] loadGuesses = FileStorage.loadGuesses(username, word);
+        totalGuessesInt += loadGuesses[0].length;
+        totalGuesses.setText(String.valueOf(totalGuessesInt));
+        averageGuesses.setText(String.valueOf(loadGuesses[0].length / totalGuessesInt));
     }
 
     public void resetStats() {

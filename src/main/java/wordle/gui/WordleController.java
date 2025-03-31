@@ -268,6 +268,8 @@ public class WordleController {
             Parent pane = loader.load();
             StatsController controller = loader.getController();
             controller.setWordleController(this);
+            controller.setUsername(username);
+            controller.setReferenceWord(wordValidator.getReferenceWord());
             statsStage.setScene(new Scene(pane));
             statsStage.setTitle("Stats");
             statsStage.setResizable(false);

@@ -57,6 +57,8 @@ public class WordleController {
     @FXML
     private Button newGameButton;
 
+    @FXML 
+    private Button logoutButton;
 
     /**
      * 2D array of labels containing the on-screen guesses
@@ -327,6 +329,7 @@ public class WordleController {
         loginButton.setText(username);
         loginButton.setDisable(false);
         statsButton.setDisable(false);
+        logoutButton.setVisible(true);
     }
 
     /**
@@ -381,11 +384,6 @@ public class WordleController {
                 System.out.println("There was an error reading the Login FXML file, please try again");
                 loginButton.setDisable(false);
             }
-        } else {
-            loggedIn = false;
-            username = null;
-            loginButton.setText("Login");
-            statsButton.setDisable(true);
         }
     }
 
@@ -436,26 +434,17 @@ public class WordleController {
 
     }
 
-
+    
     @FXML
-    /**
-     * method for when the mouse hovers over login
-     */
-    private void onLoginHoverEnter() {
-        if (loggedIn) {
-            loginButton.setText("Logout");
-        }
+    private void onLogoutClick() {
+        loggedIn = false;
+        username = null;
+        loginButton.setText("Login");
+        statsButton.setDisable(true);
+        logoutButton.setVisible(false);
+        
     }
 
-    @FXML
-    /**
-     * 
-     */
-    private void onLoginHoverExit() {
-        if (loggedIn) {
-            loginButton.setText(this.username);
-        }
-    }
 
     @FXML
     private void openStatsMenu() {

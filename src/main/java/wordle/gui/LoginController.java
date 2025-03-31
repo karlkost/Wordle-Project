@@ -18,12 +18,17 @@ public class LoginController {
 
     @FXML
     private TextField usernameField;
+
     @FXML
     private TextField passwordField;
+
     @FXML
     private Label errorField;
+
     @FXML
     private Button loginButton;
+    
+ 
 
     private Stage loginStage;
     private WordleController wordleController;
@@ -37,7 +42,6 @@ public class LoginController {
     public void setLoginStage(Stage loginStage) {
         this.loginStage = loginStage;
     }
-
 
     /**
      * method for responding to mouse events
@@ -64,6 +68,7 @@ public class LoginController {
                 passwordField.requestFocus();
             } else if (keyEvent.getSource() == passwordField) {
                 validateLogin();
+                
             }
         }
     }
@@ -89,7 +94,6 @@ public class LoginController {
         boolean confirmLength = verifyPasswordLength(password);
         boolean confirmCharacter = verifyCharacterPassword(password);
         boolean confirmNumerical = verifyNumericalPassword(password);
-        
 
         if (mode.equals("Login")) {
             if(HashUtil.verifyPassword(password, FileStorage.loadPassword(username))) {
@@ -98,6 +102,7 @@ public class LoginController {
             } else {
                 errorField.setText("Invalid username or password");
             }
+
         } else if (mode.equals("Sign Up")) {
             
             // checks if the password is the correct length

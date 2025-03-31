@@ -44,17 +44,17 @@ public class WordleController {
     /**
      * How many letters the word is
      */
-    private int wordLength = 5;
+    private int wordLength;
 
     /**
      * The maximum number of guesses the user can use
      */
-    private int maxGuesses = 6;
+    private int maxGuesses;
 
     /**
      * Boolean value representing whether the user is logged in or not
      */
-    private boolean loggedIn = false;
+    private boolean loggedIn;
 
     /**
      * The username of the user who is logged in, or null if no one is logged in
@@ -66,7 +66,10 @@ public class WordleController {
     private final List<WordleGame> games;
 
     public WordleController() {
+        wordLength = 5;
+        maxGuesses = 6;
         wordFile = "wordle-official.txt";
+        loggedIn = false;
         games = new ArrayList<>();
     }
 

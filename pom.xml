@@ -1,11 +1,9 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0">
     <modelVersion>4.0.0</modelVersion>
 
-
     <groupId>wordle</groupId>
     <artifactId>Wordle</artifactId>
     <version>1.0.0</version>
-
 
     <properties>
         <maven.compiler.source>23</maven.compiler.source>
@@ -14,7 +12,6 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <javafx.version>23</javafx.version>
     </properties>
-
 
     <dependencies>
         <dependency>
@@ -33,14 +30,12 @@
             <version>${javafx.version}</version>
         </dependency>
 
-
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter-api</artifactId>
             <version>5.9.3</version>
             <scope>test</scope>
         </dependency>
-
 
         <dependency>
             <groupId>org.junit.jupiter</groupId>
@@ -55,7 +50,6 @@
             <scope>test</scope>
         </dependency>
 
-
         <dependency>
             <groupId>com.kosprov.jargon2</groupId>
             <artifactId>jargon2-api</artifactId>
@@ -68,9 +62,7 @@
             <scope>runtime</scope>
         </dependency>
 
-
     </dependencies>
-
 
     <build>
         <resources>
@@ -90,9 +82,7 @@
             </resource>
         </resources>
 
-
         <sourceDirectory>src/main/java</sourceDirectory>
-
 
         <plugins>
             <plugin>

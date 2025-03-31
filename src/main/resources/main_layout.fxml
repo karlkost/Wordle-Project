@@ -2,6 +2,7 @@
 
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
@@ -9,7 +10,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="500.0" prefWidth="500.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="wordle.gui.WordleController">
+<VBox focusTraversable="true" minHeight="-Infinity" minWidth="-Infinity" onKeyPressed="#onKeyPressed" prefHeight="500.0" prefWidth="500.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="wordle.gui.WordleController">
    <children>
       <VBox>
          <children>
@@ -20,7 +21,7 @@
                   <Button fx:id="settingsButton" focusTraversable="false" mnemonicParsing="false" onAction="#openSettingsMenu" text="Settings" />
                </children>
             </HBox>
-            <HBox alignment="CENTER" prefHeight="45.0" prefWidth="500.0">
+            <HBox alignment="TOP_CENTER" prefHeight="45.0" prefWidth="500.0">
                <children>
                   <Label alignment="CENTER" text="Wordle">
                      <font>
@@ -31,383 +32,26 @@
             </HBox>
          </children>
       </VBox>
-      <HBox alignment="CENTER" prefHeight="240.0" prefWidth="500.0">
-         <children>
-            <GridPane fx:id="grid" onKeyPressed="#onKeyPressed" prefHeight="240.0" prefWidth="200.0">
-              <columnConstraints>
-                  <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
-                  <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
-                  <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
-                  <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
-                <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
-              </columnConstraints>
-              <rowConstraints>
-                  <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
-                  <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
-                  <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
-                <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
-                <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
-                <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
-              </rowConstraints>
+      <ScrollPane fitToWidth="true" focusTraversable="false" hbarPolicy="NEVER">
+         <content>
+            <HBox fx:id="gameGridContainer" alignment="CENTER" fillHeight="false" prefHeight="240.0" prefWidth="500.0">
                <children>
-                  <Label alignment="CENTER" prefHeight="40.0" prefWidth="40.0" style="-fx-border-color: black; -fx-border-width: 2px;">
-                     <font>
-                        <Font size="25.0" />
-                     </font>
-                  </Label>
-                  <Label alignment="CENTER" prefHeight="40.0" prefWidth="40.0" style="-fx-border-color: black; -fx-border-width: 2px;" GridPane.columnIndex="1">
-                     <font>
-                        <Font size="25.0" />
-                     </font>
-                  </Label>
-                  <Label alignment="CENTER" prefHeight="40.0" prefWidth="40.0" style="-fx-border-color: black; -fx-border-width: 2px;" GridPane.columnIndex="2">
-                     <font>
-                        <Font size="25.0" />
-                     </font>
-                  </Label>
-                  <Label alignment="CENTER" prefHeight="40.0" prefWidth="40.0" style="-fx-border-color: black; -fx-border-width: 2px;" GridPane.columnIndex="3">
-                     <font>
-                        <Font size="25.0" />
-                     </font>
-                  </Label>
-                  <Label alignment="CENTER" prefHeight="40.0" prefWidth="40.0" style="-fx-border-color: black; -fx-border-width: 2px;" GridPane.columnIndex="4">
-                     <font>
-                        <Font size="25.0" />
-                     </font>
-                  </Label>
-                  <Label alignment="CENTER" prefHeight="40.0" prefWidth="40.0" style="-fx-border-color: black; -fx-border-width: 2px;" GridPane.rowIndex="1">
-                     <font>
-                        <Font size="25.0" />
-                     </font>
-                  </Label>
-                  <Label alignment="CENTER" prefHeight="40.0" prefWidth="40.0" style="-fx-border-color: black; -fx-border-width: 2px;" GridPane.columnIndex="1" GridPane.rowIndex="1">
-                     <font>
-                        <Font size="25.0" />
-                     </font>
-                  </Label>
-                  <Label alignment="CENTER" prefHeight="40.0" prefWidth="40.0" style="-fx-border-color: black; -fx-border-width: 2px;" GridPane.columnIndex="2" GridPane.rowIndex="1">
-                     <font>
-                        <Font size="25.0" />
-                     </font>
-                  </Label>
-                  <Label alignment="CENTER" prefHeight="40.0" prefWidth="40.0" style="-fx-border-color: black; -fx-border-width: 2px;" GridPane.columnIndex="3" GridPane.rowIndex="1">
-                     <font>
-                        <Font size="25.0" />
-                     </font>
-                  </Label>
-                  <Label alignment="CENTER" prefHeight="40.0" prefWidth="40.0" style="-fx-border-color: black; -fx-border-width: 2px;" GridPane.columnIndex="4" GridPane.rowIndex="1">
-                     <font>
-                        <Font size="25.0" />
-                     </font>
-                  </Label>
-                  <Label alignment="CENTER" prefHeight="40.0" prefWidth="40.0" style="-fx-border-color: black; -fx-border-width: 2px;" GridPane.rowIndex="2">
-                     <font>
-                        <Font size="25.0" />
-                     </font>
-                  </Label>
-                  <Label alignment="CENTER" prefHeight="40.0" prefWidth="40.0" style="-fx-border-color: black; -fx-border-width: 2px;" GridPane.columnIndex="1" GridPane.rowIndex="2">
-                     <font>
-                        <Font size="25.0" />
-                     </font>
-                  </Label>
-                  <Label alignment="CENTER" prefHeight="40.0" prefWidth="40.0" style="-fx-border-color: black; -fx-border-width: 2px;" GridPane.columnIndex="2" GridPane.rowIndex="2">
-                     <font>
-                        <Font size="25.0" />
-                     </font>
-                  </Label>
-                  <Label alignment="CENTER" prefHeight="40.0" prefWidth="40.0" style="-fx-border-color: black; -fx-border-width: 2px;" GridPane.columnIndex="3" GridPane.rowIndex="2">
-                     <font>
-                        <Font size="25.0" />
-                     </font>
-                  </Label>
-                  <Label alignment="CENTER" prefHeight="40.0" prefWidth="40.0" style="-fx-border-color: black; -fx-border-width: 2px;" GridPane.columnIndex="4" GridPane.rowIndex="2">
-                     <font>
-                        <Font size="25.0" />
-                     </font>
-                  </Label>
-                  <Label alignment="CENTER" prefHeight="40.0" prefWidth="40.0" style="-fx-border-color: black; -fx-border-width: 2px;" GridPane.rowIndex="3">
-                     <font>
-                        <Font size="25.0" />
-                     </font>
-                  </Label>
-                  <Label alignment="CENTER" prefHeight="40.0" prefWidth="40.0" style="-fx-border-color: black; -fx-border-width: 2px;" GridPane.columnIndex="1" GridPane.rowIndex="3">
-                     <font>
-                        <Font size="25.0" />
-                     </font>
-                  </Label>
-                  <Label alignment="CENTER" prefHeight="40.0" prefWidth="40.0" style="-fx-border-color: black; -fx-border-width: 2px;" GridPane.columnIndex="2" GridPane.rowIndex="3">
-                     <font>
-                        <Font size="25.0" />
-                     </font>
-                  </Label>
-                  <Label alignment="CENTER" prefHeight="40.0" prefWidth="40.0" style="-fx-border-color: black; -fx-border-width: 2px;" GridPane.columnIndex="3" GridPane.rowIndex="3">
-                     <font>
-                        <Font size="25.0" />
-                     </font>
-                  </Label>
-                  <Label alignment="CENTER" prefHeight="40.0" prefWidth="40.0" style="-fx-border-color: black; -fx-border-width: 2px;" GridPane.columnIndex="4" GridPane.rowIndex="3">
-                     <font>
-                        <Font size="25.0" />
-                     </font>
-                  </Label>
-                  <Label alignment="CENTER" prefHeight="40.0" prefWidth="40.0" style="-fx-border-color: black; -fx-border-width: 2px;" GridPane.rowIndex="4">
-                     <font>
-                        <Font size="25.0" />
-                     </font>
-                  </Label>
-                  <Label alignment="CENTER" prefHeight="40.0" prefWidth="40.0" style="-fx-border-color: black; -fx-border-width: 2px;" GridPane.columnIndex="1" GridPane.rowIndex="4">
-                     <font>
-                        <Font size="25.0" />
-                     </font>
-                  </Label>
-                  <Label alignment="CENTER" prefHeight="40.0" prefWidth="40.0" style="-fx-border-color: black; -fx-border-width: 2px;" GridPane.columnIndex="2" GridPane.rowIndex="4">
-                     <font>
-                        <Font size="25.0" />
-                     </font>
-                  </Label>
-                  <Label alignment="CENTER" prefHeight="40.0" prefWidth="40.0" style="-fx-border-color: black; -fx-border-width: 2px;" GridPane.columnIndex="3" GridPane.rowIndex="4">
-                     <font>
-                        <Font size="25.0" />
-                     </font>
-                  </Label>
-                  <Label alignment="CENTER" prefHeight="40.0" prefWidth="40.0" style="-fx-border-color: black; -fx-border-width: 2px;" GridPane.columnIndex="4" GridPane.rowIndex="4">
-                     <font>
-                        <Font size="25.0" />
-                     </font>
-                  </Label>
-                  <Label alignment="CENTER" prefHeight="40.0" prefWidth="40.0" style="-fx-border-color: black; -fx-border-width: 2px;" GridPane.rowIndex="5">
-                     <font>
-                        <Font size="25.0" />
-                     </font>
-                  </Label>
-                  <Label alignment="CENTER" prefHeight="40.0" prefWidth="40.0" style="-fx-border-color: black; -fx-border-width: 2px;" GridPane.columnIndex="1" GridPane.rowIndex="5">
-                     <font>
-                        <Font size="25.0" />
-                     </font>
-                  </Label>
-                  <Label alignment="CENTER" prefHeight="40.0" prefWidth="40.0" style="-fx-border-color: black; -fx-border-width: 2px;" GridPane.columnIndex="2" GridPane.rowIndex="5">
-                     <font>
-                        <Font size="25.0" />
-                     </font>
-                  </Label>
-                  <Label alignment="CENTER" prefHeight="40.0" prefWidth="40.0" style="-fx-border-color: black; -fx-border-width: 2px;" GridPane.columnIndex="3" GridPane.rowIndex="5">
-                     <font>
-                        <Font size="25.0" />
-                     </font>
-                  </Label>
-                  <Label alignment="CENTER" prefHeight="40.0" prefWidth="40.0" style="-fx-border-color: black; -fx-border-width: 2px;" GridPane.columnIndex="4" GridPane.rowIndex="5">
-                     <font>
-                        <Font size="25.0" />
-                     </font>
-                  </Label>
-               </children>
-            </GridPane>
-         </children>
-      </HBox>
-      <VBox alignment="TOP_CENTER" prefHeight="120.0" prefWidth="500.0">
-         <children>
-            <GridPane fx:id="keyboardRow1" maxHeight="40.0" maxWidth="400.0" prefHeight="40.0" prefWidth="400.0">
-              <columnConstraints>
-                  <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
-                  <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
-                  <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
-                <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
-                <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
-                  <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
-                  <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
-                  <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
-                  <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
-                  <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
-              </columnConstraints>
-              <rowConstraints>
-                  <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
-              </rowConstraints>
-               <children>
-                  <Label alignment="CENTER" onMouseClicked="#onMouseClicked" prefHeight="40.0" prefWidth="40.0" style="-fx-border-color: black; -fx-border-width: 2px;" text="Q">
-                     <font>
-                        <Font size="25.0" />
-                     </font>
-                  </Label>
-                  <Label alignment="CENTER" onMouseClicked="#onMouseClicked" prefHeight="40.0" prefWidth="40.0" style="-fx-border-color: black; -fx-border-width: 2px;" text="W" GridPane.columnIndex="1">
-                     <font>
-                        <Font size="25.0" />
-                     </font>
-                  </Label>
-                  <Label alignment="CENTER" onMouseClicked="#onMouseClicked" prefHeight="40.0" prefWidth="40.0" style="-fx-border-color: black; -fx-border-width: 2px;" text="E" GridPane.columnIndex="2">
-                     <font>
-                        <Font size="25.0" />
-                     </font>
-                  </Label>
-                  <Label alignment="CENTER" onMouseClicked="#onMouseClicked" prefHeight="40.0" prefWidth="40.0" style="-fx-border-color: black; -fx-border-width: 2px;" text="R" GridPane.columnIndex="3">
-                     <font>
-                        <Font size="25.0" />
-                     </font>
-                  </Label>
-                  <Label alignment="CENTER" onMouseClicked="#onMouseClicked" prefHeight="40.0" prefWidth="40.0" style="-fx-border-color: black; -fx-border-width: 2px;" text="T" GridPane.columnIndex="4">
-                     <font>
-                        <Font size="25.0" />
-                     </font>
-                  </Label>
-                  <Label alignment="CENTER" onMouseClicked="#onMouseClicked" prefHeight="40.0" prefWidth="40.0" style="-fx-border-color: black; -fx-border-width: 2px;" text="Y" GridPane.columnIndex="5">
-                     <font>
-                        <Font size="25.0" />
-                     </font>
-                  </Label>
-                  <Label alignment="CENTER" onMouseClicked="#onMouseClicked" prefHeight="40.0" prefWidth="40.0" style="-fx-border-color: black; -fx-border-width: 2px;" text="U" GridPane.columnIndex="6">
-                     <font>
-                        <Font size="25.0" />
-                     </font>
-                  </Label>
-                  <Label alignment="CENTER" onMouseClicked="#onMouseClicked" prefHeight="40.0" prefWidth="40.0" style="-fx-border-color: black; -fx-border-width: 2px;" text="I" GridPane.columnIndex="7">
-                     <font>
-                        <Font size="25.0" />
-                     </font>
-                  </Label>
-                  <Label alignment="CENTER" onMouseClicked="#onMouseClicked" prefHeight="40.0" prefWidth="40.0" style="-fx-border-color: black; -fx-border-width: 2px;" text="O" GridPane.columnIndex="8">
-                     <font>
-                        <Font size="25.0" />
-                     </font>
-                  </Label>
-                  <Label alignment="CENTER" onMouseClicked="#onMouseClicked" prefHeight="40.0" prefWidth="40.0" style="-fx-border-color: black; -fx-border-width: 2px;" text="P" GridPane.columnIndex="9">
-                     <font>
-                        <Font size="25.0" />
-                     </font>
-                  </Label>
-               </children>
-            </GridPane>
-            <GridPane fx:id="keyboardRow2" maxHeight="40.0" maxWidth="360.0" prefHeight="40.0" prefWidth="360.0">
-               <columnConstraints>
-                  <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
-                  <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
-                  <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
-                  <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
-                  <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
-                  <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
-                  <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
-                  <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
-                  <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
-               </columnConstraints>
-               <rowConstraints>
-                  <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
-               </rowConstraints>
-               <children>
-                  <Label alignment="CENTER" onMouseClicked="#onMouseClicked" prefHeight="40.0" prefWidth="40.0" style="-fx-border-color: black; -fx-border-width: 2px;" text="A">
-                     <font>
-                        <Font size="25.0" />
-                     </font>
-                  </Label>
-                  <Label alignment="CENTER" onMouseClicked="#onMouseClicked" prefHeight="40.0" prefWidth="40.0" style="-fx-border-color: black; -fx-border-width: 2px;" text="S" GridPane.columnIndex="1">
-                     <font>
-                        <Font size="25.0" />
-                     </font>
-                  </Label>
-                  <Label alignment="CENTER" onMouseClicked="#onMouseClicked" prefHeight="40.0" prefWidth="40.0" style="-fx-border-color: black; -fx-border-width: 2px;" text="D" GridPane.columnIndex="2">
-                     <font>
-                        <Font size="25.0" />
-                     </font>
-                  </Label>
-                  <Label alignment="CENTER" onMouseClicked="#onMouseClicked" prefHeight="40.0" prefWidth="40.0" style="-fx-border-color: black; -fx-border-width: 2px;" text="F" GridPane.columnIndex="3">
-                     <font>
-                        <Font size="25.0" />
-                     </font>
-                  </Label>
-                  <Label alignment="CENTER" onMouseClicked="#onMouseClicked" prefHeight="40.0" prefWidth="40.0" style="-fx-border-color: black; -fx-border-width: 2px;" text="G" GridPane.columnIndex="4">
-                     <font>
-                        <Font size="25.0" />
-                     </font>
-                  </Label>
-                  <Label alignment="CENTER" onMouseClicked="#onMouseClicked" prefHeight="40.0" prefWidth="40.0" style="-fx-border-color: black; -fx-border-width: 2px;" text="H" GridPane.columnIndex="5">
-                     <font>
-                        <Font size="25.0" />
-                     </font>
-                  </Label>
-                  <Label alignment="CENTER" onMouseClicked="#onMouseClicked" prefHeight="40.0" prefWidth="40.0" style="-fx-border-color: black; -fx-border-width: 2px;" text="J" GridPane.columnIndex="6">
-                     <font>
-                        <Font size="25.0" />
-                     </font>
-                  </Label>
-                  <Label alignment="CENTER" onMouseClicked="#onMouseClicked" prefHeight="40.0" prefWidth="40.0" style="-fx-border-color: black; -fx-border-width: 2px;" text="K" GridPane.columnIndex="7">
-                     <font>
-                        <Font size="25.0" />
-                     </font>
-                  </Label>
-                  <Label alignment="CENTER" onMouseClicked="#onMouseClicked" prefHeight="40.0" prefWidth="40.0" style="-fx-border-color: black; -fx-border-width: 2px;" text="L" GridPane.columnIndex="8">
-                     <font>
-                        <Font size="25.0" />
-                     </font>
-                  </Label>
-               </children>
-            </GridPane>
-            <HBox alignment="TOP_CENTER" maxHeight="40.0" prefHeight="40.0" prefWidth="200.0">
-               <children>
-                  <Label alignment="CENTER" onMouseClicked="#onMouseClicked" prefHeight="40.0" prefWidth="80.0" style="-fx-border-color: black; -fx-border-width: 2px;" text="BACK">
-                     <font>
-                        <Font size="25.0" />
-                     </font>
-                  </Label>
-                  <GridPane fx:id="keyboardRow3" maxHeight="40.0" maxWidth="280.0" prefHeight="40.0" prefWidth="280.0">
-                     <columnConstraints>
-                        <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
-                        <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
-                        <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
-                        <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
-                        <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
-                        <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
-                        <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
-                     </columnConstraints>
-                     <rowConstraints>
-                        <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
-                     </rowConstraints>
-                     <children>
-                        <Label alignment="CENTER" onMouseClicked="#onMouseClicked" prefHeight="40.0" prefWidth="40.0" style="-fx-border-color: black; -fx-border-width: 2px;" text="Z">
-                           <font>
-                              <Font size="25.0" />
-                           </font>
-                        </Label>
-                        <Label alignment="CENTER" onMouseClicked="#onMouseClicked" prefHeight="40.0" prefWidth="40.0" style="-fx-border-color: black; -fx-border-width: 2px;" text="X" GridPane.columnIndex="1">
-                           <font>
-                              <Font size="25.0" />
-                           </font>
-                        </Label>
-                        <Label alignment="CENTER" onMouseClicked="#onMouseClicked" prefHeight="40.0" prefWidth="40.0" style="-fx-border-color: black; -fx-border-width: 2px;" text="C" GridPane.columnIndex="2">
-                           <font>
-                              <Font size="25.0" />
-                           </font>
-                        </Label>
-                        <Label alignment="CENTER" onMouseClicked="#onMouseClicked" prefHeight="40.0" prefWidth="40.0" style="-fx-border-color: black; -fx-border-width: 2px;" text="V" GridPane.columnIndex="3">
-                           <font>
-                              <Font size="25.0" />
-                           </font>
-                        </Label>
-                        <Label alignment="CENTER" onMouseClicked="#onMouseClicked" prefHeight="40.0" prefWidth="40.0" style="-fx-border-color: black; -fx-border-width: 2px;" text="B" GridPane.columnIndex="4">
-                           <font>
-                              <Font size="25.0" />
-                           </font>
-                        </Label>
-                        <Label alignment="CENTER" onMouseClicked="#onMouseClicked" prefHeight="40.0" prefWidth="40.0" style="-fx-border-color: black; -fx-border-width: 2px;" text="N" GridPane.columnIndex="5">
-                           <font>
-                              <Font size="25.0" />
-                           </font>
-                        </Label>
-                        <Label alignment="CENTER" onMouseClicked="#onMouseClicked" prefHeight="40.0" prefWidth="40.0" style="-fx-border-color: black; -fx-border-width: 2px;" text="M" GridPane.columnIndex="6">
-                           <font>
-                              <Font size="25.0" />
-                           </font>
-                        </Label>
-                     </children>
+                  <GridPane fx:id="gameGrid" hgap="10.0" prefHeight="240.0" prefWidth="200.0" vgap="10.0">
+                    <columnConstraints>
+                      <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+                    </columnConstraints>
+                    <rowConstraints>
+                      <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+                    </rowConstraints>
                   </GridPane>
-                  <Label alignment="CENTER" onMouseClicked="#onMouseClicked" prefHeight="40.0" prefWidth="80.0" style="-fx-border-color: black; -fx-border-width: 2px;" text="ENTER">
-                     <font>
-                        <Font size="25.0" />
-                     </font>
-                  </Label>
                </children>
             </HBox>
-         </children>
-      </VBox>
-      <HBox alignment="CENTER" prefHeight="69.0" prefWidth="500.0">
+         </content>
+      </ScrollPane>
+      <VBox fx:id="keyBox" alignment="BOTTOM_CENTER" prefHeight="149.0" prefWidth="500.0" />
+      <HBox alignment="CENTER" prefHeight="40.0" prefWidth="500.0">
          <children>
-            <Button fx:id="newGameButton" onAction="#newGame" focusTraversable="false" mnemonicParsing="false" text="New Game" visible="false">
+            <Button fx:id="newGameButton" focusTraversable="false" mnemonicParsing="false" onAction="#newGame" text="New Game" visible="false">
                <font>
                   <Font size="18.0" />
                </font>

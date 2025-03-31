@@ -38,7 +38,7 @@ public class WordValidator {
         } else {
             //user guessed letter was not found in reference word
             return 0;
-        }
+        } // TODO return TileState enum
     }
 
     /**
@@ -73,7 +73,7 @@ public class WordValidator {
 
         //returns string of values which should be the same length as input word
         return userGuess.toString();
-    }
+    } // TODO switch to return an array of TileStates
 
     public String getReferenceWord() {
         return referenceWord;

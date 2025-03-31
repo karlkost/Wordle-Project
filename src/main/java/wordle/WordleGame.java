@@ -10,7 +10,6 @@ import wordle.gui.WordleGrid;
 import wordle.gui.WordleKeyboard;
 
 import java.util.HashMap;
-import java.util.Random;
 
 /**
  * The main game logic class for Wordle, handling user interactions, validation,
@@ -40,9 +39,14 @@ public class WordleGame {
      */
     private int guessPos = 0;
 
-    private Random rand;
+    /**
+     * Max number of hints the user can use
+     */
     private int numHints = 3;
 
+    /**
+     * Stores the hints in order with integer as position, string as letter
+     */
     private HashMap<Integer, String> referenceWordHints;
 
     private final WordValidator wordValidator;
@@ -69,7 +73,6 @@ public class WordleGame {
         System.out.println(randomWord);
 
         //creating hints
-        rand = new Random();
         referenceWordHints = new HashMap<>();
 
         int randomWordLength = randomWord.length();
@@ -104,6 +107,10 @@ public class WordleGame {
      * @param letter The letter to add to the current guess.
      */
     public void addLetter(String letter) {
+        if (!wordleGrid.getLetter(guessPos, letterPos).equals("") && letterPos + 1 != wordLength) {
+            letterPos++;
+        }
+
         if (letterPos < wordLength && guessPos < maxGuesses) {
             wordleGrid.setLetter(guessPos, letterPos, letter);
             letterPos++;
@@ -165,7 +172,10 @@ public class WordleGame {
 
         wordleGrid.setLetter(guessPos, hintPosition, hintLetter);
         wordleGrid.setTileState(guessPos, hintPosition, TileState.CORRECT);
-        letterPos++;
+
+        if (letterPos == hintPosition) {
+            letterPos++;
+        }
 
         if (keyboard != null) {
             keyboard.setKeyState(gameIndex, hintLetter.charAt(0), TileState.CORRECT);

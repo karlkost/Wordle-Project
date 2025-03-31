@@ -133,6 +133,8 @@ public class WordleController {
                 game.backspace();
             }
         }
+
+        gameGrid.requestFocus();
     }
 
     @FXML
@@ -243,7 +245,10 @@ public class WordleController {
     }
 
     public void getHint() {
-        // TODO
+        for (int gameIndex = 0; gameIndex < games.size(); gameIndex++) {
+            WordleGame game = games.get(gameIndex);
+            game.getHint(gameIndex);
+        }
     }
 
     /**

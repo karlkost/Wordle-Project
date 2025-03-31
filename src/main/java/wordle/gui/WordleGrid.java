@@ -65,6 +65,14 @@ public class WordleGrid extends GridPane {
         }
     }
 
+    public String getLetter(int row, int col) {
+        if (isValidPosition(row, col)) {
+            return tiles[row][col].getLetter();
+        } else {
+            return "";
+        }
+    }
+
     /**
      * Sets the state of a tile at a specific position in the grid.
      * The state determines the color of the tile (e.g., correct, misplaced, incorrect).

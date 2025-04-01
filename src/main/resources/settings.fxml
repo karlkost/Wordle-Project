@@ -22,7 +22,7 @@
                   <Font size="16.0" />
                </font>
             </Label>
-            <ChoiceBox fx:id="fileChoices" onAction="#updateFile" prefWidth="150.0" />
+            <ChoiceBox fx:id="fileChoices" onMouseReleased="#updateFile" prefWidth="150.0" />
          </children>
       </HBox>
       <HBox prefHeight="40.0" prefWidth="200.0">
@@ -32,7 +32,7 @@
                   <Font size="16.0" />
                </font>
             </Label>
-            <Slider fx:id="wordLengthSlider" blockIncrement="1.0" majorTickUnit="1.0" max="8.0" min="1.0" minorTickCount="0" prefHeight="37.0" prefWidth="109.0" showTickLabels="true" showTickMarks="true" snapToTicks="true" value="5.0" />
+            <Slider fx:id="wordLengthSlider" blockIncrement="1.0" majorTickUnit="1.0" max="8.0" min="1.0" minorTickCount="0" onMouseReleased="#onWordLengthSet" prefHeight="37.0" prefWidth="109.0" showTickLabels="true" showTickMarks="true" snapToTicks="true" value="5.0" />
          </children>
       </HBox>
       <HBox prefHeight="40.0" prefWidth="200.0">
@@ -42,7 +42,7 @@
                   <Font size="16.0" />
                </font>
             </Label>
-            <Slider fx:id="guessCountSlider" blockIncrement="1.0" majorTickUnit="1.0" max="8.0" min="1.0" minorTickCount="0" prefHeight="37.0" prefWidth="109.0" showTickLabels="true" showTickMarks="true" snapToTicks="true" value="6.0" />
+            <Slider fx:id="guessCountSlider" blockIncrement="1.0" majorTickUnit="1.0" max="8.0" min="1.0" minorTickCount="0" onMouseReleased="#onGuessCountSet" prefHeight="37.0" prefWidth="109.0" showTickLabels="true" showTickMarks="true" snapToTicks="true" value="6.0" />
          </children>
       </HBox>
       <HBox prefHeight="40.0" prefWidth="200.0">

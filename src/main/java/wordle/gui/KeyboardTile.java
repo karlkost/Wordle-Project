@@ -92,6 +92,15 @@ public class KeyboardTile extends StackPane {
         }
     }
 
+    /**
+     * Clears the tile, resetting it to an empty state.
+     */
+    public void clear() {
+        for (int i = 0; i < gameStates.length; i++) {
+            setGameState(i, TileState.EMPTY);
+        }
+    }
+
     public String getLetter() {
         return letter;
     }

@@ -455,7 +455,7 @@ public class WordleController {
     private void openSettingsMenu() {
         Stage settingsStage = new Stage();
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/settings.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/wordle/gui/settings.fxml"));
             Parent pane = loader.load();
             SettingsController controller = loader.getController();
             controller.setWordleController(this);

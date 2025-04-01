@@ -239,9 +239,9 @@ public class WordleController {
             controller.setWordLength(this.wordLength);
             controller.setGuessCount(this.maxGuesses);
             controller.setGameCount(this.games.size());
-            controller.setMainStage(gameGridContainer);
+            controller.setMainStage(gameGridContainer.getScene());
             controller.setCurrentFile(wordFile);
-            controller.setKeyBox(keyBox);
+            controller.setKeyBox(keyBox.getScene());
             settingsStage.setScene(new Scene(pane));
             settingsStage.setTitle("Settings");
             settingsStage.setResizable(false);

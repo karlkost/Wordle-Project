@@ -89,6 +89,7 @@ public class SettingsController {
         darkModePrefs = Preferences.userNodeForPackage(SettingsController.class);
 
         isDarkMode = darkModePrefs.getBoolean("darkMode", false);
+        darkMode.setSelected(isDarkMode);
     }
 
     @FXML

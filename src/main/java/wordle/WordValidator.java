@@ -7,6 +7,13 @@
  */
 package wordle;
 
+import javafx.scene.layout.Pane;
+
+import javax.swing.*;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Set;
+
 /**
  * Course SWE2710-141
  * Spring 2024-2025
@@ -17,6 +24,7 @@ package wordle;
  */
 public class WordValidator {
     private String referenceWord;
+    private HashMap<Character, Integer> letterCounts;
 
     /**
      * Checks if the letter which the user guessed is in the right position
@@ -38,7 +46,52 @@ public class WordValidator {
         } else {
             //user guessed letter was not found in reference word
             return 0;
-        } // TODO return TileState enum
+        }
+    }
+
+    /**
+     * Removes coloring of duplicate letters if only one occurrence is found in the reference word
+     *
+     * @param userWord - word user guessed
+     * @param numCode - 0, 1, 2 based on letter from checkLetterPosition from userWord
+     * @return corrected numberCode with no duplicates if not found in referenceWord
+     */
+    private String checkDuplicates(String userWord, String numCode) {
+        letterCounts = new HashMap<>();
+        for (char c : referenceWord.toCharArray()) {
+            if (letterCounts.containsKey(c)) {
+                letterCounts.put(c, letterCounts.get(c) + 1);
+            } else {
+                letterCounts.put(c, 1);
+            }
+        }
+
+        StringBuilder correctedCode = new StringBuilder();
+        for (int i = 0; i < referenceWord.length(); i++) {
+            char c = userWord.charAt(i);
+            int num = numCode.charAt(i) - '0';
+
+            if (num == 2) {
+                letterCounts.put(c, letterCounts.get(c)-1);
+                correctedCode.append(2);
+            } else {
+                correctedCode.append(0);
+            }
+        }
+
+        for (int i = 0; i < referenceWord.length(); i++) {
+            char c = userWord.charAt(i);
+            int num = numCode.charAt(i) - '0';
+
+            if (num == 1 && letterCounts.get(c) > 0) {
+                letterCounts.put(c, letterCounts.get(c)-1);
+                correctedCode.replace(i, i+1,"1");
+            } else if(correctedCode.charAt(i) != '2') {
+                correctedCode.replace(i, i+1, "0");
+            }
+        }
+
+        return correctedCode.toString();
     }
 
     /**
@@ -59,7 +112,8 @@ public class WordValidator {
      */
     public String validateWord(String userWord) {
         userWord = userWord.toLowerCase();
-        StringBuilder userGuess = new StringBuilder();
+        StringBuilder guessValidation = new StringBuilder();
+
         //goes through each letter in word
         for (int i = 0; i < userWord.length(); i++) {
             char c = userWord.charAt(i);
@@ -68,11 +122,11 @@ public class WordValidator {
 
             //adds numerical value
             //StringBuilder is faster for appending since Strings are immutable
-            userGuess.append(guess);
+            guessValidation.append(guess);
         }
 
         //returns string of values which should be the same length as input word
-        return userGuess.toString();
+        return checkDuplicates(userWord, guessValidation.toString());
     } // TODO switch to return an array of TileStates
 
     public String getReferenceWord() {

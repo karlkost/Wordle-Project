@@ -32,7 +32,7 @@ CREATE TABLE games (
     game_id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT REFERENCES users(user_id) ON DELETE CASCADE,
     word_id INT REFERENCES words(word_id) ON DELETE CASCADE,
-    game_mode VARCHAR(50) NOT NULL,
+    game_mode VARCHAR(50) DEFAULT 'standard',
     word_length INT NOT NULL,
     max_guesses INT NOT NULL,
     guesses_made INT DEFAULT 0,

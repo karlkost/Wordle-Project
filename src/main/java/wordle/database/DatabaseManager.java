@@ -1,11 +1,14 @@
 /**
  * DatabaseManager.java
+ *
  * @author Michael Wood
  * Created: 3/31/2025
  */
 package wordle.database;
 
 import java.sql.*;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class DatabaseManager {
 
@@ -13,8 +16,23 @@ public class DatabaseManager {
     private static final String USER = "wordle_user";
     private static final String PASSWORD = "wordle_password";
 
+    private static final ExecutorService EXECUTOR = Executors.newFixedThreadPool(5);
+
     private static Connection connect() throws SQLException {
         return DriverManager.getConnection(URL, USER, PASSWORD);
+    }
+
+    public static void saveStats(String username, String word, String[] guesses) {
+        EXECUTOR.submit(() -> {
+            int wordId = insertWord(word);
+
+            if (username != null) {
+                insertUserWord(getUserId(username), wordId);
+            }
+
+
+
+        });
     }
 
     /**
@@ -131,4 +149,49 @@ public class DatabaseManager {
         return id;
     }
 
+    private static void insertUserWord(int userId, int wordId) {
+        try (Connection connection = connect()) {
+            String selectQuery = "SELECT * FROM user_words WHERE user_id = ? AND word_id = ?";
+            var preparedSelectStatement = connection.prepareStatement(selectQuery);
+            preparedSelectStatement.setInt(1, userId);
+            preparedSelectStatement.setInt(2, wordId);
+            var resultSet = preparedSelectStatement.executeQuery();
+
+            if (!resultSet.next()) { // Make sure the user-word pair doesn't already exist
+                String insertQuery = "INSERT INTO user_words (user_id, word_id) VALUES (?, ?)";
+                var preparedInsertStatement = connection.prepareStatement(insertQuery);
+                preparedInsertStatement.setInt(1, userId);
+                preparedInsertStatement.setInt(2, wordId);
+                preparedInsertStatement.executeUpdate();
+            }
+
+            String updateQuery = "UPDATE user_words SET times_played = times_played + 1 WHERE user_id = ? AND word_id = ?";
+            var preparedUpdateStatement = connection.prepareStatement(updateQuery);
+            preparedUpdateStatement.setInt(1, userId);
+            preparedUpdateStatement.setInt(2, wordId);
+            preparedUpdateStatement.executeUpdate();
+        } catch (SQLException e) {
+            System.out.println("There was an error inserting the user word: " + e.getMessage());
+        }
+    }
+
+    private static void insertGame() {
+
+    }
+
+    private static void insertGuess() {
+
+    }
+
+    private static void insertLetter() {
+
+    }
+
+    private static void insertUserLetter() {
+
+    }
+
+    private static void insertWordLetter() {
+
+    }
 }

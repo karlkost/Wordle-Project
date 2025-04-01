@@ -1,0 +1,214 @@
+/**
+ * WordleGame.java
+ * @author Michael Wood
+ * Created: 3/26/2025
+ */
+package wordle;
+
+import wordle.gui.TileState;
+import wordle.gui.WordleGrid;
+import wordle.gui.WordleKeyboard;
+
+import java.util.HashMap;
+
+/**
+ * The main game logic class for Wordle, handling user interactions, validation,
+ * and grid updates.
+ */
+public class WordleGame {
+
+    private final WordleGrid wordleGrid;
+
+    /**
+     * The maximum number of guesses the user can use
+     */
+    private final int maxGuesses;
+
+    /**
+     * How many letters the word is
+     */
+    private final int wordLength;
+
+    /**
+     * The position of the letter on the screen starting at index 0 (column number)
+     */
+    private int letterPos = 0;
+
+    /**
+     * The position of the guess on the screen starting at index 0 (row number)
+     */
+    private int guessPos = 0;
+
+    private int numHints = 3;
+    HashMap<Integer, String> referenceWordHints;
+
+    private final WordValidator wordValidator;
+    private final WordDatabase wordDatabase;
+    private WordleKeyboard keyboard;
+
+    /**
+     * Constructs a new Wordle game with a specified grid size and keyboard.
+     *
+     * @param maxGuesses The maximum number of guesses a player can make.
+     * @param wordLength The number of letters in the target word.
+     * @param wordFile The file containing the list of valid words.
+     * @param keyboard The keyboard used for input (can be null).
+     */
+    public WordleGame(int maxGuesses, int wordLength, String wordFile, WordleKeyboard keyboard) {
+        this.maxGuesses = maxGuesses;
+        this.wordLength = wordLength;
+        wordleGrid = new WordleGrid(maxGuesses, wordLength);
+        this.keyboard = keyboard;
+
+        wordValidator = new WordValidator();
+        wordDatabase = new WordDatabase(wordFile);
+        String randomWord = wordDatabase.getNewWord();
+        wordValidator.setReferenceWord(randomWord);
+
+        //creating hints
+        referenceWordHints = new HashMap<>();
+
+        int randomWordLength = randomWord.length();
+        for (int i = 0; i < randomWordLength; i++) {
+            String letter = randomWord.substring(i, i+1);
+            referenceWordHints.put(i, letter);
+        }
+    }
+
+    /**
+     * Constructs a Wordle game without a keyboard (keyboard can be set later).
+     *
+     * @param maxGuesses The maximum number of guesses allowed.
+     * @param wordLength The length of the word.
+     * @param wordFile The file containing the list of valid words.
+     */
+    public WordleGame(int maxGuesses, int wordLength, String wordFile) {
+        this(maxGuesses, wordLength, wordFile, null);
+    }
+
+    public WordleGrid getWordleGrid() {
+        return wordleGrid;
+    }
+
+    /**
+     * Resets the game state, clearing the grid and resetting positions.
+     */
+    public void resetGame() {
+        wordleGrid.clearGrid();
+        letterPos = 0;
+        guessPos = 0;
+        wordValidator.setReferenceWord(wordDatabase.getNewWord());
+        if (keyboard != null) {
+            keyboard.clearKeyboard();
+        }
+    }
+
+    /**
+     * Adds a letter to the current guess, updating the grid.
+     * If the row is full, additional letters are ignored.
+     *
+     * @param letter The letter to add to the current guess.
+     */
+    public void addLetter(String letter) {
+        if (letterPos < wordLength && guessPos < maxGuesses) {
+            wordleGrid.setLetter(guessPos, letterPos, letter);
+            letterPos++;
+        }
+        // TODO Could call this method for a hint? Will just add a letter to the end of their current guess
+        // Call it with a letter that is in the word at that spot possibly?
+    }
+
+    /**
+     * Processes the entered word when the player submits a guess.
+     * If the word is valid, it checks against the correct word and updates the grid and keyboard.
+     *
+     * @param gameIndex The index of the game (for multi-game support).
+     */
+    public void enter(int gameIndex) {
+        if (letterPos == wordLength) {
+            String word = wordleGrid.getWordFromRow(guessPos);
+            if (wordDatabase.isValid(word)) {
+                checkWord(word, gameIndex);
+                guessPos++;
+                letterPos = 0;
+            } else {
+                for (int col = 0; col < wordLength; col++) {
+                    wordleGrid.setTileState(guessPos, col, TileState.INVALID);
+                }
+            }
+            if (guessPos == maxGuesses) {
+                // TODO NEED TO FIX TO END GAME
+                int guessCount = guessPos;
+                guessPos = maxGuesses;
+                checkWord(word, gameIndex);
+                //newGameButton.setVisible(true);
+                //FileStorage.saveStats(username, wordValidator.getReferenceWord(), guesses, guessCount);
+            }
+        }
+    }
+
+    /**
+     * Removes the last letter entered by the user in the current guess.
+     * Updates the grid to reflect the change.
+     */
+    public void backspace() {
+        if (letterPos > 0) {
+            letterPos--;
+            wordleGrid.setLetter(guessPos, letterPos, "");
+            wordleGrid.setTileState(guessPos, letterPos, TileState.EMPTY);
+        }
+    }
+
+    public void getHint(int gameIndex) {
+        if (numHints <= 0) {
+            System.out.println("Out of hints");
+            return;
+        }
+        numHints--;
+
+        int hintPosition = referenceWordHints.keySet().iterator().next();
+        String hintLetter = referenceWordHints.get(hintPosition).toUpperCase();
+
+        wordleGrid.setLetter(guessPos, hintPosition, hintLetter);
+        wordleGrid.setTileState(guessPos, hintPosition, TileState.CORRECT);
+
+        if (letterPos == hintPosition) {
+            letterPos++;
+        }
+
+        if (keyboard != null) {
+            keyboard.setKeyState(gameIndex, hintLetter.charAt(0), TileState.CORRECT);
+        }
+
+        referenceWordHints.remove(hintPosition);
+    }
+
+
+    /**
+     * Checks a guessed word against the correct word and updates tile states accordingly.
+     * Also updates the keyboard if available.
+     *
+     * @param word The guessed word.
+     * @param gameIndex The index of the game (for multi-game support).
+     */
+    private void checkWord(String word, int gameIndex) {
+        String code = wordValidator.validateWord(word);
+        for (int col = 0; col < wordLength; col++) {
+
+            TileState state;
+            if (code.charAt(col) == '0') {
+                state = TileState.INCORRECT;
+            } else if (code.charAt(col) == '1') {
+                state = TileState.MISPLACED;
+            } else {
+                state = TileState.CORRECT;
+            }
+            wordleGrid.setTileState(guessPos, col, state);
+
+            if (keyboard != null) {
+                keyboard.setKeyState(gameIndex, word.charAt(col), state);
+            }
+        }
+
+    }
+}

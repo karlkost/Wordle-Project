@@ -8,8 +8,6 @@ import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseEvent;
 import javafx.stage.Stage;
-import wordle.FileStorage;
-import wordle.HashUtil;
 import wordle.database.DatabaseManager;
 
 public class LoginController {
@@ -67,24 +65,19 @@ public class LoginController {
         String password = passwordField.getText();
 
         if (mode.equals("Login")) {
-            if(HashUtil.verifyPassword(password, FileStorage.loadPassword(username))) {
+            if(DatabaseManager.validateLogin(username, password)) {
                 loginStage.close();
                 wordleController.login(username);
             } else {
                 errorField.setText("Invalid username or password");
             }
         } else if (mode.equals("Sign Up")) {
-            // TODO MAKE SURE USER DOESN'T EXIST ALREADY
-            DatabaseManager.insertUser(username, password);
-            loginStage.close();
-            wordleController.login(username);
-//            if (FileStorage.savePassword(username, password)) {
-//                loginStage.close();
-//                wordleController.login(username);
-//            } else {
-//                errorField.setText("Account with that username already exists");
-//            }
+            if (DatabaseManager.insertUser(username, password)) {
+                loginStage.close();
+                wordleController.login(username);
+            } else {
+                errorField.setText("Account with that username already exists");
+            }
         }
     }
-
 }

@@ -240,6 +240,7 @@ public class WordleController {
             controller.setGuessCount(this.maxGuesses);
             controller.setGameCount(this.games.size());
             controller.setMainStage(gameGridContainer);
+            controller.setCurrentFile(wordFile);
             controller.setKeyBox(keyBox);
             settingsStage.setScene(new Scene(pane));
             settingsStage.setTitle("Settings");

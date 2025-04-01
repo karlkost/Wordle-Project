@@ -44,7 +44,7 @@ public class SettingsController {
         guessCountSlider.setValue(guessCount);
     }
 
-        public void setCurrentFile(String currentFile) {
+    public void setCurrentFile(String currentFile) {
         this.currentFile = currentFile;
         fileChoices.setValue(currentFile);
     }

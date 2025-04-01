@@ -39,15 +39,8 @@ public class WordleGame {
      */
     private int guessPos = 0;
 
-    /**
-     * Max number of hints the user can use
-     */
     private int numHints = 3;
-
-    /**
-     * Stores the hints in order with integer as position, string as letter
-     */
-    private HashMap<Integer, String> referenceWordHints;
+    HashMap<Integer, String> referenceWordHints;
 
     private final WordValidator wordValidator;
     private final WordDatabase wordDatabase;
@@ -58,19 +51,19 @@ public class WordleGame {
      *
      * @param maxGuesses The maximum number of guesses a player can make.
      * @param wordLength The number of letters in the target word.
+     * @param wordFile The file containing the list of valid words.
      * @param keyboard The keyboard used for input (can be null).
      */
-    public WordleGame(int maxGuesses, int wordLength, WordleKeyboard keyboard) {
+    public WordleGame(int maxGuesses, int wordLength, String wordFile, WordleKeyboard keyboard) {
         this.maxGuesses = maxGuesses;
         this.wordLength = wordLength;
         wordleGrid = new WordleGrid(maxGuesses, wordLength);
         this.keyboard = keyboard;
 
         wordValidator = new WordValidator();
-        wordDatabase = new WordDatabase();
+        wordDatabase = new WordDatabase(wordFile);
         String randomWord = wordDatabase.getNewWord();
         wordValidator.setReferenceWord(randomWord);
-        System.out.println(randomWord);
 
         //creating hints
         referenceWordHints = new HashMap<>();
@@ -87,17 +80,27 @@ public class WordleGame {
      *
      * @param maxGuesses The maximum number of guesses allowed.
      * @param wordLength The length of the word.
+     * @param wordFile The file containing the list of valid words.
      */
-    public WordleGame(int maxGuesses, int wordLength) {
-        this(maxGuesses, wordLength, null);
-    }
-
-    public void setKeyboard(WordleKeyboard keyboard) {
-        this.keyboard = keyboard;
+    public WordleGame(int maxGuesses, int wordLength, String wordFile) {
+        this(maxGuesses, wordLength, wordFile, null);
     }
 
     public WordleGrid getWordleGrid() {
         return wordleGrid;
+    }
+
+    /**
+     * Resets the game state, clearing the grid and resetting positions.
+     */
+    public void resetGame() {
+        wordleGrid.clearGrid();
+        letterPos = 0;
+        guessPos = 0;
+        wordValidator.setReferenceWord(wordDatabase.getNewWord());
+        if (keyboard != null) {
+            keyboard.clearKeyboard();
+        }
     }
 
     /**
@@ -107,10 +110,6 @@ public class WordleGame {
      * @param letter The letter to add to the current guess.
      */
     public void addLetter(String letter) {
-        if (!wordleGrid.getLetter(guessPos, letterPos).equals("") && letterPos + 1 != wordLength) {
-            letterPos++;
-        }
-
         if (letterPos < wordLength && guessPos < maxGuesses) {
             wordleGrid.setLetter(guessPos, letterPos, letter);
             letterPos++;
@@ -184,6 +183,7 @@ public class WordleGame {
         referenceWordHints.remove(hintPosition);
     }
 
+
     /**
      * Checks a guessed word against the correct word and updates tile states accordingly.
      * Also updates the keyboard if available.
@@ -202,7 +202,6 @@ public class WordleGame {
                 state = TileState.MISPLACED;
             } else {
                 state = TileState.CORRECT;
-                referenceWordHints.remove(col);
             }
             wordleGrid.setTileState(guessPos, col, state);
 

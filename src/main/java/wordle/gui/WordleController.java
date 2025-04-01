@@ -235,14 +235,13 @@ public class WordleController {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/settings.fxml"));
             Parent pane = loader.load();
             SettingsController controller = loader.getController();
-            controller.setMainStage(gameGridContainer.getScene());
             controller.setWordleController(this);
             controller.setWordLength(this.wordLength);
             controller.setGuessCount(this.maxGuesses);
             controller.setGameCount(this.games.size());
-            controller.setMainStage(gameGridContainer.getScene());
+            controller.setMainStage(gameGridContainer);
             controller.setCurrentFile(wordFile);
-            controller.setKeyBox(keyBox.getScene());
+            controller.setKeyBox(keyBox);
             settingsStage.setScene(new Scene(pane));
             settingsStage.setTitle("Settings");
             settingsStage.setResizable(false);

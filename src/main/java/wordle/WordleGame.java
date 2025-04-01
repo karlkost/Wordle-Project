@@ -39,7 +39,7 @@ public class WordleGame {
 
     private final WordValidator wordValidator;
     private final WordDatabase wordDatabase;
-    private WordleKeyboard keyboard;
+    private final WordleKeyboard keyboard;
 
     /**
      * Constructs a new Wordle game with a specified grid size and keyboard.
@@ -152,17 +152,10 @@ public class WordleGame {
      * @param gameIndex The index of the game (for multi-game support).
      */
     private void checkWord(String word, int gameIndex) {
-        String code = wordValidator.validateWord(word);
+        TileState[] states = wordValidator.validateWord(word);
         for (int col = 0; col < wordLength; col++) {
+            TileState state = states[col];
 
-            TileState state;
-            if (code.charAt(col) == '0') {
-                state = TileState.INCORRECT;
-            } else if (code.charAt(col) == '1') {
-                state = TileState.MISPLACED;
-            } else {
-                state = TileState.CORRECT;
-            }
             wordleGrid.setTileState(guessPos, col, state);
 
             if (keyboard != null) {

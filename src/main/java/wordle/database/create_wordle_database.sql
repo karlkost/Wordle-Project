@@ -1,8 +1,9 @@
+-- @Author: Michael Wood
 USE wordle;
 
 DROP TABLE IF EXISTS words;
 CREATE TABLE words (
-    word_id SERIAL PRIMARY KEY,
+    word_id INT AUTO_INCREMENT PRIMARY KEY,
     word VARCHAR(8) NOT NULL UNIQUE,
     times_played INT DEFAULT 0
 );
@@ -17,7 +18,7 @@ CREATE TABLE user_words (
 
 DROP TABLE IF EXISTS users;
 CREATE TABLE users (
-    user_id SERIAL PRIMARY KEY,
+    user_id INT AUTO_INCREMENT PRIMARY KEY,
     username VARCHAR(50) UNIQUE NOT NULL,
     total_games_played INT DEFAULT 0,
     total_guesses_made INT DEFAULT 0,
@@ -26,7 +27,7 @@ CREATE TABLE users (
 
 DROP TABLE IF EXISTS games;
 CREATE TABLE games (
-    game_id SERIAL PRIMARY KEY,
+    game_id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT REFERENCES users(user_id) ON DELETE CASCADE,
     word_id INT REFERENCES words(word_id) ON DELETE CASCADE,
     game_mode VARCHAR(50) NOT NULL,
@@ -39,7 +40,7 @@ CREATE TABLE games (
 
 DROP TABLE IF EXISTS guesses;
 CREATE TABLE guesses (
-    guess_id SERIAL PRIMARY KEY,
+    guess_id INT AUTO_INCREMENT PRIMARY KEY,
     game_id INT REFERENCES games(game_id) ON DELETE CASCADE,
     user_id INT REFERENCES users(user_id) ON DELETE CASCADE,
     word_id INT REFERENCES words(word_id) ON DELETE CASCADE,
@@ -51,7 +52,7 @@ CREATE TABLE guesses (
 -- New table for tracking overall letter usage
 DROP TABLE IF EXISTS letters;
 CREATE TABLE letters (
-    letter_id SERIAL PRIMARY KEY,
+    letter_id INT AUTO_INCREMENT PRIMARY KEY,
     letter CHAR(1) UNIQUE NOT NULL,
     times_used INT DEFAULT 0
 );

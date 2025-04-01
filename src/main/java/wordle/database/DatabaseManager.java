@@ -83,4 +83,52 @@ public class DatabaseManager {
         return false;
     }
 
+    /**
+     * Inserts a new word into the database
+     * @param word the word to insert
+     * @return the word ID of the inserted word
+     */
+    private static int insertWord(String word) {
+        int id = getWordId(word);
+        try (Connection connection = connect()) {
+            if (id == -1) {
+                String insertQuery = "INSERT INTO words (word) VALUES (?)";
+                var preparedInsertStatement = connection.prepareStatement(insertQuery);
+                preparedInsertStatement.setString(1, word);
+                preparedInsertStatement.executeUpdate();
+
+                id = getWordId(word);
+            }
+
+            String updateQuery = "UPDATE words SET times_played = times_played + 1 WHERE word_id = ?";
+            var preparedUpdateStatement = connection.prepareStatement(updateQuery);
+            preparedUpdateStatement.setInt(1, id);
+            preparedUpdateStatement.executeUpdate();
+        } catch (SQLException e) {
+            System.out.println("There was an error inserting the word: " + e.getMessage());
+        }
+        return id;
+    }
+
+    /**
+     * Gets the word ID of the given word
+     * @param word the word to get the ID of
+     * @return the word ID of the given word, or -1 if it doesn't exist
+     */
+    private static int getWordId(String word) {
+        int id = -1;
+        try (Connection connection = connect()) {
+            String query = "SELECT word_id FROM words WHERE word = ?";
+            var preparedStatement = connection.prepareStatement(query);
+            preparedStatement.setString(1, word);
+            var resultSet = preparedStatement.executeQuery();
+            if (resultSet.next()) {
+                id = resultSet.getInt("word_id");
+            }
+        } catch (SQLException e) {
+            System.out.println("There was an error getting the word ID: " + e.getMessage());
+        }
+        return id;
+    }
+
 }

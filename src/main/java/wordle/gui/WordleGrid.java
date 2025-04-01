@@ -108,4 +108,17 @@ public class WordleGrid extends GridPane {
     private boolean isValidPosition(int row, int col) {
         return row >= 0 && row < rows && col >= 0 && col < cols;
     }
+
+    /**
+     * Retrieves all guesses made in the grid.
+     *
+     * @return An array of strings representing the guesses.
+     */
+    public String[] getGuesses() {
+        String[] guesses = new String[rows];
+        for (int row = 0; row < rows; row++) {
+            guesses[row] = getWordFromRow(row);
+        }
+        return guesses;
+    }
 }

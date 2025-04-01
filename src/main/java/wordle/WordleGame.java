@@ -9,6 +9,8 @@ import wordle.gui.TileState;
 import wordle.gui.WordleGrid;
 import wordle.gui.WordleKeyboard;
 
+import java.util.Arrays;
+
 /**
  * The main game logic class for Wordle, handling user interactions, validation,
  * and grid updates.
@@ -135,6 +137,7 @@ public class WordleGame {
             }
             if (guessPos == maxGuesses || gameWon) {
                 System.out.println("VICTORY");
+                System.out.println(Arrays.toString(wordleGrid.getGuesses()));
                 //newGameButton.setVisible(true);
                 //FileStorage.saveStats(username, wordValidator.getReferenceWord(), guesses, guessCount);
             }

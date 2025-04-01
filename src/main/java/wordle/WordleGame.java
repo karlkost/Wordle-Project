@@ -63,6 +63,7 @@ public class WordleGame {
         wordValidator = new WordValidator();
         wordDatabase = new WordDatabase(wordFile);
         String randomWord = wordDatabase.getNewWord();
+        System.out.println(randomWord);
         wordValidator.setReferenceWord(randomWord);
 
         //creating hints

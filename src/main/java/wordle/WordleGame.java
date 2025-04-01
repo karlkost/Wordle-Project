@@ -41,6 +41,11 @@ public class WordleGame {
     private final WordDatabase wordDatabase;
     private final WordleKeyboard keyboard;
 
+    private boolean gameWon = false;
+
+    // TODO: TURN ON IF YOU WANT TO PRINT THE WORD
+    private boolean DEBUG = true;
+
     /**
      * Constructs a new Wordle game with a specified grid size and keyboard.
      *
@@ -56,8 +61,13 @@ public class WordleGame {
         this.keyboard = keyboard;
 
         wordValidator = new WordValidator();
+
         wordDatabase = new WordDatabase(wordFile);
-        wordValidator.setReferenceWord(wordDatabase.getNewWord());
+        String randomWord = wordDatabase.getNewWord();
+        if (DEBUG) {
+            System.out.println(randomWord);
+        }
+        wordValidator.setReferenceWord(randomWord);
     }
 
     /**
@@ -82,7 +92,11 @@ public class WordleGame {
         wordleGrid.clearGrid();
         letterPos = 0;
         guessPos = 0;
-        wordValidator.setReferenceWord(wordDatabase.getNewWord());
+        String randomWord = wordDatabase.getNewWord();
+        if (DEBUG) {
+            System.out.println(randomWord);
+        }
+        wordValidator.setReferenceWord(randomWord);
         if (keyboard != null) {
             keyboard.clearKeyboard();
         }
@@ -95,12 +109,10 @@ public class WordleGame {
      * @param letter The letter to add to the current guess.
      */
     public void addLetter(String letter) {
-        if (letterPos < wordLength && guessPos < maxGuesses) {
+        if (letterPos < wordLength && guessPos < maxGuesses && !gameWon) {
             wordleGrid.setLetter(guessPos, letterPos, letter);
             letterPos++;
         }
-        // TODO Could call this method for a hint? Will just add a letter to the end of their current guess
-        // Call it with a letter that is in the word at that spot possibly?
     }
 
     /**
@@ -121,11 +133,8 @@ public class WordleGame {
                     wordleGrid.setTileState(guessPos, col, TileState.INVALID);
                 }
             }
-            if (guessPos == maxGuesses) {
-                // TODO NEED TO FIX TO END GAME
-                int guessCount = guessPos;
-                guessPos = maxGuesses;
-                checkWord(word, gameIndex);
+            if (guessPos == maxGuesses || gameWon) {
+                System.out.println("VICTORY");
                 //newGameButton.setVisible(true);
                 //FileStorage.saveStats(username, wordValidator.getReferenceWord(), guesses, guessCount);
             }
@@ -153,8 +162,13 @@ public class WordleGame {
      */
     private void checkWord(String word, int gameIndex) {
         TileState[] states = wordValidator.validateWord(word);
+        int correctTiles = 0;
         for (int col = 0; col < wordLength; col++) {
             TileState state = states[col];
+
+            if (state == TileState.CORRECT) {
+                correctTiles++;
+            }
 
             wordleGrid.setTileState(guessPos, col, state);
 
@@ -163,5 +177,8 @@ public class WordleGame {
             }
         }
 
+        if (correctTiles == wordLength) {
+            gameWon = true;
+        }
     }
 }

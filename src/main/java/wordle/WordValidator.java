@@ -54,8 +54,7 @@ public class WordValidator {
      * Compares each letter of the user guessed word to the reference word and returns numbers
      *
      * @param userWord - the users guess for reference word
-     * @return a String comprised of numbers from checkLetterPosition for the controller to parse
-     *         and display how close the guessed word was
+     * @return an array of TileState values which indicate if the letter was guessed correctly
      */
     public TileState[] validateWord(String userWord) {
         userWord = userWord.toLowerCase();

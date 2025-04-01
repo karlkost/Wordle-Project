@@ -17,6 +17,7 @@ import javafx.scene.layout.GridPane;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
@@ -65,12 +66,15 @@ public class WordleController {
 
     private final List<WordleGame> games;
 
+    Random rand;
     public WordleController() {
         wordLength = 5;
         maxGuesses = 6;
         wordFile = "wordle-official.txt";
         loggedIn = false;
         games = new ArrayList<>();
+
+        rand = new Random();
     }
 
     @FXML
@@ -255,10 +259,9 @@ public class WordleController {
     }
 
     public void getHint() {
-        for (int gameIndex = 0; gameIndex < games.size(); gameIndex++) {
-            WordleGame game = games.get(gameIndex);
-            game.getHint(gameIndex);
-        }
+        int randomGame = rand.nextInt(games.size());
+        WordleGame game = games.get(randomGame);
+        game.getHint(randomGame);
     }
 
     private void resetGUI() {

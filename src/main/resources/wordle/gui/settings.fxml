@@ -8,7 +8,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="300.0" prefWidth="200.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="wordle.gui.SettingsController">
+<VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="331.0" prefWidth="200.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="wordle.gui.SettingsController">
    <children>
       <Label alignment="CENTER" prefHeight="17.0" prefWidth="200.0" text="Settings">
          <font>
@@ -22,7 +22,7 @@
                   <Font size="16.0" />
                </font>
             </Label>
-            <ChoiceBox fx:id="fileChoices" onAction="#updateFile" prefWidth="150.0" />
+            <ChoiceBox fx:id="fileChoices" onMouseReleased="#updateFile" prefWidth="150.0" />
          </children>
       </HBox>
       <HBox prefHeight="40.0" prefWidth="200.0">
@@ -32,7 +32,17 @@
                   <Font size="16.0" />
                </font>
             </Label>
-            <Slider blockIncrement="1.0" majorTickUnit="1.0" max="8.0" min="1.0" minorTickCount="0" prefHeight="37.0" prefWidth="109.0" showTickLabels="true" showTickMarks="true" snapToTicks="true" value="5.0" />
+            <Slider fx:id="wordLengthSlider" blockIncrement="1.0" majorTickUnit="1.0" max="8.0" min="1.0" minorTickCount="0" onMouseReleased="#onWordLengthSet" prefHeight="37.0" prefWidth="109.0" showTickLabels="true" showTickMarks="true" snapToTicks="true" value="5.0" />
+         </children>
+      </HBox>
+      <HBox prefHeight="40.0" prefWidth="200.0">
+         <children>
+            <Label prefHeight="25.0" prefWidth="94.0" text="Guess Count">
+               <font>
+                  <Font size="16.0" />
+               </font>
+            </Label>
+            <Slider fx:id="guessCountSlider" blockIncrement="1.0" majorTickUnit="1.0" max="8.0" min="1.0" minorTickCount="0" onMouseReleased="#onGuessCountSet" prefHeight="37.0" prefWidth="109.0" showTickLabels="true" showTickMarks="true" snapToTicks="true" value="6.0" />
          </children>
       </HBox>
       <HBox prefHeight="40.0" prefWidth="200.0">
@@ -42,7 +52,7 @@
                   <Font size="16.0" />
                </font>
             </Label>
-            <Slider blockIncrement="1.0" majorTickUnit="1.0" max="8.0" min="1.0" minorTickCount="0" prefHeight="37.0" prefWidth="109.0" showTickLabels="true" showTickMarks="true" snapToTicks="true" value="1.0" />
+            <Slider fx:id="gameCountSlider" blockIncrement="1.0" majorTickUnit="1.0" max="4.0" min="1.0" minorTickCount="0" onMouseReleased="#onGameCountSet" prefHeight="37.0" prefWidth="109.0" showTickLabels="true" showTickMarks="true" snapToTicks="true" value="1.0" />
          </children>
       </HBox>
       <HBox prefHeight="25.0" prefWidth="200.0">

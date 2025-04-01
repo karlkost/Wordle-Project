@@ -13,38 +13,36 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.HashMap;
 
-import javafx.collections.ObservableList;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
-import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
-import javafx.scene.control.Label;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.GridPane;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
-import wordle.FileStorage;
-import wordle.WordDatabase;
-import wordle.WordValidator;
+import wordle.WordleGame;
 
 
 public class WordleController {
 
     @FXML
-    private GridPane grid;
-
+    private HBox gameGridContainer;
     @FXML
-    private GridPane keyboardRow1;
-
+    private GridPane gameGrid;
     @FXML
-    private GridPane keyboardRow2;
-
-    @FXML
-    private GridPane keyboardRow3;
-
+    private VBox keyBox;
     @FXML
     private Button loginButton;
 
@@ -57,76 +55,39 @@ public class WordleController {
     @FXML
     private Button newGameButton;
 
-    @FXML 
-    private Button logoutButton;
-
-    /**
-     * 2D array of labels containing the on-screen guesses
-     */
-    private final Label[][] labels;
-
-    /**
-     * Arrays of Labels containing the alphabetic keys of the on-screen keyboard
-     */
-    private final Label[] keys;
-
-    /**
-     * 2D array of Strings to store the user's guesses
-     */
-    private final String[][] guesses;
-
     /**
      * How many letters the word is
      */
-    private final int wordSize = 5;
+    private int wordLength;
 
     /**
      * The maximum number of guesses the user can use
      */
-    private final int maxGuesses = 6;
-
-    /**
-     * The position of the letter on the screen starting at index 0 (column number)
-     */
-    private int letterPos = 0;
-
-    /**
-     * The position of the guess on the screen starting at index 0 (row number)
-     */
-    private int guessPos = 0;
+    private int maxGuesses;
 
     /**
      * Boolean value representing whether the user is logged in or not
      */
-    private boolean loggedIn = false;
+    private boolean loggedIn;
 
     /**
      * The username of the user who is logged in, or null if no one is logged in
      */
     private String username;
 
-    private boolean foundCorrectWord;
+    private String wordFile;
 
-    private final WordValidator wordValidator;
-    private final WordDatabase wordDatabase;
+    private final List<WordleGame> games;
 
-    private final HashMap<Character, Integer> wordToInt;
-
-    /*
-     * the constructor for the controller
-     */
+    Random rand;
     public WordleController() {
-        labels = new Label[maxGuesses][wordSize];
-        guesses = new String[maxGuesses][wordSize];
-        keys = new Label[26];
-        wordToInt = new HashMap<>();
+        wordLength = 5;
+        maxGuesses = 6;
+        wordFile = "wordle-official.txt";
+        loggedIn = false;
+        games = new ArrayList<>();
 
-        foundCorrectWord = false;
-        wordValidator = new WordValidator();
-        wordDatabase = new WordDatabase();
-        String randomWord = wordDatabase.getNewWord();
-        wordValidator.setReferenceWord(randomWord);
-        
+        rand = new Random();
     }
 
     /**
@@ -201,40 +162,48 @@ public class WordleController {
      */
     @FXML
     private void initialize() {
-        grid.setFocusTraversable(true);
+        gameGrid.setFocusTraversable(true);
+        addWordleGame(1);
+    }
 
-        int labelIndex = 0;
-        for (int i = 0; i < maxGuesses; i++) {
-            for (int j = 0; j < wordSize; j++) {
-                labels[i][j] = (Label) grid.getChildren().get(labelIndex);
-                labelIndex++;
+    public void addWordleGame(int count) {
+        if (games.size() + count < 1) {
+            throw new IllegalArgumentException();
+        }
+
+        keyBox.getChildren().clear();
+        WordleKeyboard keyboard = new WordleKeyboard(this::onMouseClicked, games.size() + count);
+
+        gameGrid.getChildren().clear();
+        int gameCount = games.size() + count;
+        games.clear();
+
+        // Recreate word games and add new one so they are synced
+        for (int i = 0; i < gameCount; i++) {
+            WordleGame game = new WordleGame(maxGuesses, wordLength, wordFile, keyboard);
+            games.add(game);
+
+            int row = i / 2;
+            int col = i % 2;
+            gameGrid.add(game.getWordleGrid(), col, row);
+        }
+
+        keyBox.getChildren().add(keyboard);
+
+        Platform.runLater(() -> {
+
+            int totalCols = 1;
+            if (games.size() >= 2) {
+                totalCols = 2;
             }
-        }
+            int totalRows = (games.size() + 1) / 2;
 
-        // the row one of the keyboard
-        ObservableList<Node> row1Keys = keyboardRow1.getChildren();
-        int keyCount = 0;
-        for (int i = 0; i < row1Keys.size(); i++) {
-            Label keyboardChar = (Label) row1Keys.get(i);
-            keys[keyCount++] = keyboardChar;
-            wordToInt.put(keyboardChar.getText().charAt(0), keyCount);
-        }
+            double width = (200 * totalCols) + 40; // TODO need to fix to dynamically get width and height
+            double height = (260 * totalRows) + 10;
 
-        // the row two of the keyboard
-        ObservableList<Node> row2Keys = keyboardRow2.getChildren();
-        for (int i = 0; i < row2Keys.size(); i++) {
-            Label keyboardChar = (Label) row2Keys.get(i);
-            keys[keyCount++] = keyboardChar;
-            wordToInt.put(keyboardChar.getText().charAt(0), keyCount);
-        }
-
-        // the row three of the keyboard
-        ObservableList<Node> row3Keys = keyboardRow3.getChildren();
-        for (int i = 0; i < row3Keys.size(); i++) {
-            Label keyboardChar = (Label) row3Keys.get(i);
-            keys[keyCount++] = keyboardChar;
-            wordToInt.put(keyboardChar.getText().charAt(0), keyCount);
-        }
+            gameGridContainer.setPrefSize(width, height);
+            gameGrid.setPrefSize(width, height);
+        });
     }
 
     /**
@@ -244,13 +213,18 @@ public class WordleController {
     @FXML
     private void onKeyPressed(KeyEvent keyEvent) {
         KeyCode code = keyEvent.getCode();
-        if (code.isLetterKey()) {
-            onLetterClicked(code.toString());
-        } else if (code == KeyCode.ENTER) {
-            onEnterClicked();
-        } else if (code == KeyCode.BACK_SPACE) {
-            onBackspaceClicked();
+        for (int gameIndex = 0; gameIndex < games.size(); gameIndex++) {
+            WordleGame game = games.get(gameIndex);
+            if (code.isLetterKey()) {
+                game.addLetter(code.toString());
+            } else if (code == KeyCode.ENTER) {
+                game.enter(gameIndex);
+            } else if (code == KeyCode.BACK_SPACE) {
+                game.backspace();
+            }
         }
+
+        gameGrid.requestFocus();
     }
 
     @FXML
@@ -259,63 +233,16 @@ public class WordleController {
      * @param mouseEvent the mouse click from the user
      */
     private void onMouseClicked(MouseEvent mouseEvent) {
-        String letter = ((Label) mouseEvent.getSource()).getText();
-        if (letter.length() == 1 && Character.isLetter(letter.charAt(0))) {
-            onLetterClicked(letter);
-        } else if (letter.equals("ENTER")) {
-            onEnterClicked();
-        } else if (letter.equals("BACK")) {
-            onBackspaceClicked();
-        }
-    }
-
-    /**
-     * method for clicking on a letter
-     * @param letter a letter the user clicks on
-     */
-    private void onLetterClicked(String letter) {
-        if (letterPos < wordSize && guessPos < maxGuesses) {
-            guesses[guessPos][letterPos] = letter;
-            labels[guessPos][letterPos].setText(letter);
-            letterPos++;
-        }
-    }
-
-    /**
-     * method for clicking on the enter button
-     */
-    private void onEnterClicked() {
-        if (letterPos == wordSize) {
-            String word = String.join("", guesses[guessPos]);
-            System.out.println(word);
-            if (wordDatabase.isValid(word)) {
-                writeFile(word);
-                guessPos++;
-                letterPos = 0;
-                checkUserGuess(word);
-            } else {
-                for (int j = 0; j < wordSize; j++) {
-                    changeLabelColor(labels[guessPos][j], "red");
-                }
+        String letter = ((KeyboardTile) mouseEvent.getSource()).getLetter();
+        for (int gameIndex = 0; gameIndex < games.size(); gameIndex++) {
+            WordleGame game = games.get(gameIndex);
+            if (letter.length() == 1 && Character.isLetter(letter.charAt(0))) {
+                game.addLetter(letter);
+            } else if (letter.equals("ENTER")) {
+                game.enter(gameIndex);
+            } else if (letter.equals("BACK")) {
+                game.backspace();
             }
-            if (guessPos == maxGuesses || foundCorrectWord) {
-                int guessCount = guessPos;
-                guessPos = maxGuesses;
-                newGameButton.setVisible(true);
-                FileStorage.saveStats(username, wordValidator.getReferenceWord(), guesses, guessCount);
-            }
-        }
-    }
-
-    /**
-     * method for hitting on backspace
-     */
-    private void onBackspaceClicked() {
-        if (letterPos > 0) {
-            letterPos--;
-            guesses[guessPos][letterPos] = "";
-            labels[guessPos][letterPos].setText("");
-            changeLabelColor(labels[guessPos][letterPos], "white");
         }
     }
 
@@ -459,6 +386,9 @@ public class WordleController {
             Parent pane = loader.load();
             SettingsController controller = loader.getController();
             controller.setWordleController(this);
+            controller.setWordLength(this.wordLength);
+            controller.setGuessCount(this.maxGuesses);
+            controller.setGameCount(this.games.size());
             settingsStage.setScene(new Scene(pane));
             settingsStage.setTitle("Settings");
             settingsStage.setResizable(false);
@@ -472,9 +402,19 @@ public class WordleController {
         }
     }
 
-    public void updateWordDatabase(String fileName) {
-        wordDatabase.setFile(fileName);
-        newGame();
+    public void setWordDatabase(String fileName) {
+        wordFile = fileName;
+        addWordleGame(0); // Reloads the games with the new word file
+    }
+
+    public void setWordLength(int wordLength) {
+        this.wordLength = wordLength;
+        addWordleGame(0); // Reloads the games with the new word length
+    }
+
+    public void setMaxGuesses(int maxGuesses) {
+        this.maxGuesses = maxGuesses;
+        addWordleGame(0); // Reloads the games with the new max guesses
     }
 
     public void enterAdminMode(){
@@ -482,47 +422,19 @@ public class WordleController {
     }
 
     public void getHint() {
-        // TODO
+        int randomGame = rand.nextInt(games.size());
+        WordleGame game = games.get(randomGame);
+        game.getHint(randomGame);
     }
 
-    /**
-     *
-     */
     private void resetGUI() {
-        //Set position to 0,0
-        letterPos = 0;
-        guessPos = 0;
-
-        //Reset keyboard colors to white
-        for (Label key : keys) {
-            changeLabelColor(key, "white");
-        }
-
-        //Reset user input labels
-        int labelIndex = 0;
-        for (int i = 0; i < maxGuesses; i++) {
-            for (int j = 0; j < wordSize; j++) {
-                Label textLabel = (Label) grid.getChildren().get(labelIndex);
-                changeLabelColor(textLabel, "white");
-                textLabel.setText("");
-                labels[i][j] = textLabel;
-                labelIndex++;
-            }
-        }
-
-        newGameButton.setVisible(false);
     }
 
-    /**
-     *
-     */
     @FXML
     private void newGame() {
-        resetGUI();
-
-        foundCorrectWord = false;
-        String randomWord = wordDatabase.getNewWord();
-        wordValidator.setReferenceWord(randomWord);
+        for (WordleGame game : games) {
+            game.resetGame();
+        } // TODO make the button show up again
     }
 
     public void toggleChallenge() {
@@ -531,57 +443,5 @@ public class WordleController {
 
     public void updateStats() {
         // TODO
-    }
-
-    /**
-     * method for checking the guessed word by the user
-     * @param guessedWord
-     */
-    private void checkUserGuess(String guessedWord) {
-
-        String wordCode = wordValidator.validateWord(guessedWord);
-        int correctCharacterCounter = 0;
-
-        for (int i = 0; i < guessedWord.length(); i++) {
-            char numCode = wordCode.charAt(i);
-            char ch = guessedWord.charAt(i);
-
-            Label wordBox = labels[guessPos-1][i];
-            Label keyboardBox = keys[wordToInt.get(ch)-1];
-
-            if (numCode == '2') {
-                //correct letter at correct position
-                changeLabelColor(wordBox, "green");
-                //keyboard color change
-                changeLabelColor(keyboardBox, "green");
-                correctCharacterCounter++;
-            } else if (numCode == '1') {
-                //correct letter at wrong position
-                changeLabelColor(wordBox, "yellow");
-
-                //keyboard color change
-                if (!keyboardBox.getStyle().contains("green")) {
-                    changeLabelColor(keyboardBox, "yellow");
-                }
-            } else {
-                //wrong letter
-                changeLabelColor(wordBox, "grey");
-                //keyboard color change
-                changeLabelColor(keyboardBox, "grey");
-            }
-        }
-
-        if (correctCharacterCounter == wordSize) {
-            foundCorrectWord = true;
-        }
-    }
-
-    /**
-     *
-     * @param currentLabel
-     * @param color
-     */
-    private void changeLabelColor(Label currentLabel, String color) {
-        currentLabel.setStyle("-fx-background-color: " + color + "; -fx-border-color: black; -fx-border-width: 2px;");
     }
 }

@@ -17,7 +17,7 @@
          <children>
             <HBox prefHeight="25.0" prefWidth="500.0">
                <children>
-                  <Button fx:id="loginButton" focusTraversable="false" mnemonicParsing="false" onMouseClicked="#openLoginMenu" onMouseDragged="#onKeyPressed" text="Login" />
+                  <Button fx:id="loginButton" focusTraversable="false" mnemonicParsing="false" onMouseClicked="#openLoginMenu" text="Login" />
                   <Button fx:id="statsButton" disable="true" focusTraversable="false" mnemonicParsing="false" onAction="#openStatsMenu" text="Stats" />
                   <Button fx:id="settingsButton" focusTraversable="false" mnemonicParsing="false" onAction="#openSettingsMenu" text="Settings" />
                   <Button fx:id="adminButton" focusTraversable="false" mnemonicParsing="false" onMouseClicked="#openAdminMenu" text="Admin" />
@@ -54,7 +54,7 @@
       <VBox fx:id="keyBox" alignment="BOTTOM_CENTER" prefHeight="149.0" prefWidth="500.0" />
       <HBox alignment="CENTER" prefHeight="40.0" prefWidth="500.0">
          <children>
-            <Button fx:id="getHintButton" mnemonicParsing="false" onAction="#getHint" prefHeight="39.0" prefWidth="112.0" text="Get Hint">
+            <Button fx:id="getHintButton" alignment="CENTER" contentDisplay="CENTER" mnemonicParsing="false" onAction="#getHint" prefHeight="39.0" prefWidth="112.0" text="Get Hint">
                <font>
                   <Font size="18.0" />
                </font>
@@ -71,9 +71,6 @@
                </HBox.margin>
             </Button>
          </children>
-         <padding>
-            <Insets left="300.0" />
-         </padding>
       </HBox>
    </children>
 </VBox>

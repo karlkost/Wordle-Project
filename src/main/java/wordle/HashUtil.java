@@ -1,10 +1,10 @@
 package wordle;
 
-import com.kosprov.jargon2.api.Jargon2;
-
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+
+import com.kosprov.jargon2.api.Jargon2;
 
 public class HashUtil {
 
@@ -36,8 +36,17 @@ public class HashUtil {
         return encodedHash.getBytes(StandardCharsets.UTF_8); // Convert hash string to bytes
     }
 
+    /**
+     * method for verfiying the password entered by the user
+     * @param password the password being 
+     * @param storedHashBytes the stored hash bytes
+     * @return if the password is valid or not
+     */
     public static boolean verifyPassword(String password, byte[] storedHashBytes) {
+        
+        // the valid variable set to false
         boolean valid = false;
+
         if (storedHashBytes != null) {
             String storedHash = new String(storedHashBytes, StandardCharsets.UTF_8);
             valid = Jargon2.jargon2Verifier()
@@ -47,4 +56,5 @@ public class HashUtil {
         }
         return valid;
     }
+
 }

@@ -3,6 +3,18 @@
  */
 package wordle.gui;
 
+// all the required imports
+import java.io.BufferedWriter;
+import java.io.File;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -13,12 +25,6 @@ import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.GridPane;
-
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Random;
-
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
@@ -35,12 +41,18 @@ public class WordleController {
     private VBox keyBox;
     @FXML
     private Button loginButton;
+
     @FXML
     private Button statsButton;
+
     @FXML
     private Button settingsButton;
+
     @FXML
     private Button newGameButton;
+
+    @FXML
+    private Button logoutButton;
 
     /**
      * How many letters the word is
@@ -77,6 +89,76 @@ public class WordleController {
         rand = new Random();
     }
 
+    /**
+     * method for checking the existence of a file
+     * @param fileName name of the file
+     */
+    public final boolean checkFileExistence(String fileName) {
+
+        // creating a path object
+        Path path = Paths.get(fileName);
+
+        // checking if the file exists
+        if(Files.exists(path)) {
+            System.out.println("The File Exists!");
+            return true;
+        } else {
+            System.out.println("File Doesn't Exist");
+        }
+
+        return false;
+
+    }
+
+    /**
+     * method to create a new file that stores the user's guesses
+     */
+    private void createFile() {
+
+        // a try-catch statement for creating a new text file
+        try {
+
+            // creating a file object with a specified file location
+            File file = new File("C:\\GitHub\\s25-pez-wordle-group1\\data\\guesses.txt");
+
+            // checking for existence of the file
+            if(file.createNewFile()) {
+                System.out.println("File created: " + file.getName());
+            } else {
+                System.out.println("File Exists!");
+            }
+
+          // catching any possible exceptions for debugging
+        } catch (IOException exception) {
+            System.out.println("An Error Occurred!");
+        }
+    }
+
+    /**
+     * method for writing to a file with the user's guess
+     * @param guess guess made by the user
+     */
+    private void writeFile(String guess) {
+
+        // setting up the file path
+        String directoryPath = "C:\\GitHub\\s25-pez-wordle-group1\\data";
+        String fileName = "guesses.txt";
+        String filePath = directoryPath + File.separator + fileName;
+
+        // mechanism for writing to the file
+        try(BufferedWriter writer = new BufferedWriter(new FileWriter(filePath, true))) {
+            writer.write(guess);
+            writer.newLine();
+            System.out.println(guess + " is written to " + filePath);
+        } catch (IOException error) {
+            System.err.println("An error ocurred: " + error.getMessage());
+        }
+
+    }
+
+    /**
+     * used to initialize the the application
+     */
     @FXML
     private void initialize() {
         gameGrid.setFocusTraversable(true);
@@ -123,6 +205,10 @@ public class WordleController {
         });
     }
 
+    /**
+     * the key pressed method
+     * @param keyEvent the key press from the user
+     */
     @FXML
     private void onKeyPressed(KeyEvent keyEvent) {
         KeyCode code = keyEvent.getCode();
@@ -141,6 +227,10 @@ public class WordleController {
     }
 
     @FXML
+    /**
+     * the button method for mouse events
+     * @param mouseEvent the mouse click from the user
+     */
     private void onMouseClicked(MouseEvent mouseEvent) {
         String letter = ((KeyboardTile) mouseEvent.getSource()).getLetter();
         for (int gameIndex = 0; gameIndex < games.size(); gameIndex++) {
@@ -165,50 +255,122 @@ public class WordleController {
         loginButton.setText(username);
         loginButton.setDisable(false);
         statsButton.setDisable(false);
+        logoutButton.setVisible(true);
     }
 
+    /**
+     * method for opening the login menu
+     */
     @FXML
     private void openLoginMenu() {
+
         if (!loggedIn) {
+
+            // disabling the login button
             loginButton.setDisable(true);
+
+            // creating a login stage
             Stage loginStage = new Stage();
             try {
-                FXMLLoader loader = new FXMLLoader(getClass().getResource("/login.fxml"));
+
+                // using the FXML loader to access the .fxml file
+                FXMLLoader loader = new FXMLLoader(getClass().getResource("/wordle/gui/login.fxml"));
+
+                // setting up the pane which loads the .fxml file
                 Parent pane = loader.load();
+
+                // retrieving the controller class for login controller
                 LoginController controller = loader.getController();
+
+                // passes the WordleController to LoginController
                 controller.setWordleController(this);
+
+                // setting the login stage
                 controller.setLoginStage(loginStage);
+
+                // setting the scene
                 loginStage.setScene(new Scene(pane));
+
+                // setting the title of the window
                 loginStage.setTitle("Login");
-                loginStage.setResizable(false);
+
+                // resizing, setting on top and displaying the window
+                loginStage.setResizable(true);
                 loginStage.setAlwaysOnTop(true);
                 loginStage.show();
+
+                // creating the guesses.txt file
+                boolean filePresence = checkFileExistence("guesses.txt");
+                if(filePresence == false) {
+                    createFile();
+                }
+
                 loginStage.setOnCloseRequest(e -> loginButton.setDisable(false));
             } catch (IOException e) {
                 System.out.println("There was an error reading the Login FXML file, please try again");
                 loginButton.setDisable(false);
             }
-        } else {
-            loggedIn = false;
-            username = null;
-            loginButton.setText("Login");
-            statsButton.setDisable(true);
         }
     }
 
+    /**
+     * the operations behind the admin button
+     */
     @FXML
-    private void onLoginHoverEnter() {
-        if (loggedIn) {
-            loginButton.setText("Logout");
+    private void openAdminMenu() throws IOException {
+
+        // creating a new stage object
+        Stage adminStage = new Stage();
+
+        try {
+            // loading up the .fxml file
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/wordle/gui/admin.fxml"));
+
+            // loaidng up the .fxml file
+            Parent parent = loader.load();
+
+
+            // creating a admin controller class
+            AdminController controller = loader.getController();
+
+            System.out.println("Controller instance: " + controller);
+
+
+            // Passing the WordleController reference to AdminController (if needed)
+            controller.setWordleController(this);
+
+            // Passing the newly created stage to AdminController
+            controller.setAdminStage(adminStage);
+
+            // setting the stage with the .fxml file
+            adminStage.setScene(new Scene(parent));
+
+            // setting the title of the window
+            adminStage.setTitle("Administrator View");
+
+            // displaying the administrator window
+            adminStage.show();
+            
+        } catch(IOException exception) {
+
+            // printing out an error message in case things go wrong
+            System.out.println("Error Opening the Window!");
+            exception.printStackTrace();
         }
+
     }
 
+    
     @FXML
-    private void onLoginHoverExit() {
-        if (loggedIn) {
-            loginButton.setText(this.username);
-        }
+    private void onLogoutClick() {
+        loggedIn = false;
+        username = null;
+        loginButton.setText("Login");
+        statsButton.setDisable(true);
+        logoutButton.setVisible(false);
+        
     }
+
 
     @FXML
     private void openStatsMenu() {
@@ -219,7 +381,7 @@ public class WordleController {
     private void openSettingsMenu() {
         Stage settingsStage = new Stage();
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/settings.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/wordle/gui/settings.fxml"));
             Parent pane = loader.load();
             SettingsController controller = loader.getController();
             controller.setWordleController(this);

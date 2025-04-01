@@ -11,16 +11,24 @@ import javafx.stage.Stage;
 import wordle.FileStorage;
 import wordle.HashUtil;
 
+/**
+ * the login controller class
+ */
 public class LoginController {
 
     @FXML
     private TextField usernameField;
+
     @FXML
     private TextField passwordField;
+
     @FXML
     private Label errorField;
+
     @FXML
     private Button loginButton;
+    
+ 
 
     private Stage loginStage;
     private WordleController wordleController;
@@ -35,6 +43,10 @@ public class LoginController {
         this.loginStage = loginStage;
     }
 
+    /**
+     * method for responding to mouse events
+     * @param mouseEvent the mouse event
+     */
     @FXML
     private void switchMode(MouseEvent mouseEvent) {
         String mode = ((Label) mouseEvent.getSource()).getText();
@@ -45,6 +57,10 @@ public class LoginController {
         }
     }
 
+    /**
+     * method for entering the password and username
+     * @param keyEvent
+     */
     @FXML
     private void onEnter(KeyEvent keyEvent) {
         if (keyEvent.getCode() == KeyCode.ENTER) {
@@ -52,18 +68,32 @@ public class LoginController {
                 passwordField.requestFocus();
             } else if (keyEvent.getSource() == passwordField) {
                 validateLogin();
+                
             }
         }
     }
 
+    /**
+     * checking if the log in details are valid
+     */
     @FXML
     private void onLoginClicked() {
         validateLogin();
     }
 
+    /**
+     * method for validating the log in
+     */
     private void validateLogin() {
+
+        // retrieving the password and the username
         String username = usernameField.getText();
         String password = passwordField.getText();
+
+        // checking if the password meets the requirements
+        boolean confirmLength = verifyPasswordLength(password);
+        boolean confirmCharacter = verifyCharacterPassword(password);
+        boolean confirmNumerical = verifyNumericalPassword(password);
 
         if (mode.equals("Login")) {
             if(HashUtil.verifyPassword(password, FileStorage.loadPassword(username))) {
@@ -72,7 +102,27 @@ public class LoginController {
             } else {
                 errorField.setText("Invalid username or password");
             }
+
         } else if (mode.equals("Sign Up")) {
+            
+            // checks if the password is the correct length
+            if(!confirmLength) {
+                errorField.setText("Password needs to be 8 to 10 characters long");
+                return;
+            } 
+
+            // checks if the password has the right characters
+            if(!confirmCharacter) {
+                errorField.setText("Password needs to have # and @");
+                return;
+            }
+
+            // checks if password has the right number of numbers
+            if(!confirmNumerical) {
+                errorField.setText("Password needs to have 1 to 3 numbers");
+                return;
+            }
+
             if (FileStorage.savePassword(username, password)) {
                 loginStage.close();
                 wordleController.login(username);
@@ -80,6 +130,68 @@ public class LoginController {
                 errorField.setText("Account with that username already exists");
             }
         }
+    }
+
+        /**
+     * method for checking length of password
+     * @param password the user's password
+     * @return a boolean value
+     */
+    public static boolean verifyPasswordLength(String password) {
+
+        // checking if password is between 8 to 10 characters
+        boolean isValid = false;
+        if(password.length() >= 8 && password.length() <= 10) {
+            isValid = true;
+        }
+
+        // return the boolean decision
+        return isValid;
+    }
+
+    /**
+     * method for checking special characters in a password
+     * @param password the user's password 
+     * @return a boolean value
+     */
+    public static boolean verifyCharacterPassword(String password) {
+        
+        // checking if password contains # and @
+        boolean isValid = false;
+        if(password.contains("#") && password.contains("@")) {
+            isValid = true;
+        }
+
+        // return the boolean decision
+        return isValid;
+
+    }
+
+    /**
+     * method for verifying if the numerical requirements are met
+     * @param password the password from the user
+     * @return a boolean value
+     */
+    public static boolean verifyNumericalPassword(String password) {
+
+        // checking number of numerical characters
+        boolean isValid = false;
+        int numCount = 0;
+
+        // using a for loop to count for number of numerical characters
+        for(int i = 0; i < password.length(); i++) {
+            if(Character.isDigit(password.charAt(i))) {
+                numCount++;
+            }
+        }
+
+        // checking if number of numerical characters is between 1 to 3
+        if(numCount >= 1 && numCount <= 3) {
+            isValid = true;
+        }
+
+        // return the boolean decision
+        return isValid;
     }
 
 }

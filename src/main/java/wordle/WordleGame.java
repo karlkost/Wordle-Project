@@ -114,8 +114,13 @@ public class WordleGame {
             wordleGrid.setLetter(guessPos, letterPos, letter);
             letterPos++;
         }
-        // TODO Could call this method for a hint? Will just add a letter to the end of their current guess
-        // Call it with a letter that is in the word at that spot possibly?
+    }
+
+    public void addLetterAtPosition(String letter, int position) {
+        if (position < wordLength && guessPos < maxGuesses) {
+            wordleGrid.setLetter(guessPos, position, letter);
+            letterPos++;
+        }
     }
 
     /**
@@ -159,10 +164,10 @@ public class WordleGame {
         }
     }
 
-    public void getHint(int gameIndex) {
+    public String getHint(int gameIndex) {
         if (numHints <= 0) {
             System.out.println("Out of hints");
-            return;
+            return "";
         }
         numHints--;
 
@@ -181,6 +186,7 @@ public class WordleGame {
         }
 
         referenceWordHints.remove(hintPosition);
+        return hintLetter + hintPosition;
     }
 
 

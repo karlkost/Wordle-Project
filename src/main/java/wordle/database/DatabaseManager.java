@@ -24,19 +24,20 @@ public class DatabaseManager {
 
     public static void saveStats(String username, String word, String[] guesses) {
         EXECUTOR.submit(() -> {
+            System.out.println("SAVING....");
             int wordId = insertWord(word);
 
             if (username != null) {
                 insertUserWord(getUserId(username), wordId);
             }
 
-
-
+            int gameId = insertGame(getUserId(username), wordId, word, guesses);
         });
     }
 
     /**
      * Inserts a new user into the database
+     *
      * @param username the username of the new user
      * @param password the password of the new user
      * @return true if the user was inserted successfully, false if the username already exists
@@ -60,6 +61,7 @@ public class DatabaseManager {
 
     /**
      * Gets the user ID of the given username
+     *
      * @param username the username to get the ID of
      * @return the user ID of the given username, or -1 if it doesn't exist
      */
@@ -81,6 +83,7 @@ public class DatabaseManager {
 
     /**
      * Validates the login credentials of a user
+     *
      * @param username the username to validate
      * @param password the password to validate
      * @return true if the credentials are valid, false otherwise
@@ -103,6 +106,7 @@ public class DatabaseManager {
 
     /**
      * Inserts a new word into the database
+     *
      * @param word the word to insert
      * @return the word ID of the inserted word
      */
@@ -130,6 +134,7 @@ public class DatabaseManager {
 
     /**
      * Gets the word ID of the given word
+     *
      * @param word the word to get the ID of
      * @return the word ID of the given word, or -1 if it doesn't exist
      */
@@ -149,6 +154,12 @@ public class DatabaseManager {
         return id;
     }
 
+    /**
+     * Inserts a new user-word pair into the database
+     *
+     * @param userId the ID of the user
+     * @param wordId the ID of the word
+     */
     private static void insertUserWord(int userId, int wordId) {
         try (Connection connection = connect()) {
             String selectQuery = "SELECT * FROM user_words WHERE user_id = ? AND word_id = ?";
@@ -175,11 +186,45 @@ public class DatabaseManager {
         }
     }
 
-    private static void insertGame() {
+    private static int insertGame(int userId, int wordId, String word, String[] guesses) {
+        int gameId = -1;
+        try (Connection connection = connect()) {
+            String insertQuery = "INSERT INTO games (user_id, word_id, word_length, max_guesses, guesses_made, game_won) VALUES (?, ?, ?, ?, ?, ?)";
+            var preparedStatement = connection.prepareStatement(insertQuery, Statement.RETURN_GENERATED_KEYS);
+            preparedStatement.setInt(1, userId);
+            preparedStatement.setInt(2, wordId);
+            preparedStatement.setInt(3, guesses[0].length());
+            preparedStatement.setInt(4, guesses.length);
 
+            int guessesMade = 0;
+            for (String guess : guesses) {
+                if (!guess.isEmpty()) {
+                    guessesMade++;
+                }
+            }
+            preparedStatement.setInt(5, guessesMade);
+            System.out.println(guesses[guessesMade]);
+            System.out.println(word);
+            preparedStatement.setBoolean(6, guesses[guessesMade - 1].equals(word));
+            preparedStatement.executeUpdate();
+
+            var resultSet = preparedStatement.getGeneratedKeys();
+            if (resultSet.next()) {
+                gameId = resultSet.getInt(1);
+            }
+            for (int guessPosition = 0; guessPosition < guesses.length; guessPosition++) {
+                String guess = guesses[guessPosition];
+                if (!guess.isEmpty()) {
+                    insertGuess(gameId, userId, wordId, guess, guessPosition);
+                }
+            }
+        } catch (SQLException e) {
+            System.out.println("There was an error inserting the game: " + e.getMessage());
+        }
+        return gameId;
     }
 
-    private static void insertGuess() {
+    private static void insertGuess(int gameId, int userId, int wordId, String guess, int guessPosition) {
 
     }
 

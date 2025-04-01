@@ -117,7 +117,7 @@ public class WordleGrid extends GridPane {
     public String[] getGuesses() {
         String[] guesses = new String[rows];
         for (int row = 0; row < rows; row++) {
-            guesses[row] = getWordFromRow(row);
+            guesses[row] = getWordFromRow(row).toLowerCase();
         }
         return guesses;
     }

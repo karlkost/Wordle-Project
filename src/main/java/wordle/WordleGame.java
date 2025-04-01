@@ -5,6 +5,7 @@
  */
 package wordle;
 
+import wordle.database.DatabaseManager;
 import wordle.gui.TileState;
 import wordle.gui.WordleGrid;
 import wordle.gui.WordleKeyboard;
@@ -138,6 +139,7 @@ public class WordleGame {
             if (guessPos == maxGuesses || gameWon) {
                 System.out.println("VICTORY");
                 System.out.println(Arrays.toString(wordleGrid.getGuesses()));
+                DatabaseManager.saveStats("michael", wordValidator.getReferenceWord(), wordleGrid.getGuesses());
                 //newGameButton.setVisible(true);
                 //FileStorage.saveStats(username, wordValidator.getReferenceWord(), guesses, guessCount);
             }

@@ -167,7 +167,7 @@ public class WordleController {
             loginButton.setDisable(true);
             Stage loginStage = new Stage();
             try {
-                FXMLLoader loader = new FXMLLoader(getClass().getResource("/login.fxml"));
+                FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/login.fxml"));
                 Parent pane = loader.load();
                 LoginController controller = loader.getController();
                 controller.setWordleController(this);
@@ -206,20 +206,41 @@ public class WordleController {
 
     @FXML
     private void openStatsMenu() {
-        // TODO
+        Stage statsStage = new Stage();
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/stats.fxml"));
+            Parent pane = loader.load();
+            StatsController controller = loader.getController();
+            controller.setWordleController(this);
+            controller.setUsername(username);
+            controller.setReferenceWord();
+            statsStage.setScene(new Scene(pane));
+            statsStage.setTitle("Stats");
+            statsStage.setResizable(false);
+            statsStage.setAlwaysOnTop(true);
+            statsButton.setDisable(true);
+            statsStage.setOnCloseRequest(e -> statsButton.setDisable(false));
+            controller.updateStats();
+            statsStage.show();
+         } catch (IOException e) {
+            System.out.println("There was an error with the Stats FXML file.");
+            statsButton.setDisable(false);
+        }
     }
 
     @FXML
     private void openSettingsMenu() {
         Stage settingsStage = new Stage();
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/settings.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/settings.fxml"));
             Parent pane = loader.load();
             SettingsController controller = loader.getController();
             controller.setWordleController(this);
             controller.setWordLength(this.wordLength);
             controller.setGuessCount(this.maxGuesses);
             controller.setGameCount(this.games.size());
+            controller.setMainStage(gameGridContainer);
+            controller.setKeyBox(keyBox);
             settingsStage.setScene(new Scene(pane));
             settingsStage.setTitle("Settings");
             settingsStage.setResizable(false);
@@ -267,10 +288,6 @@ public class WordleController {
     }
 
     public void toggleChallenge() {
-        // TODO
-    }
-
-    public void updateStats() {
         // TODO
     }
 }

@@ -1,11 +1,12 @@
 package wordle.gui;
 
+import com.sun.scenario.Settings;
 import javafx.fxml.FXML;
+import javafx.scene.Scene;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ChoiceBox;
 import javafx.scene.control.Slider;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.VBox;
+import java.util.prefs.Preferences;
 
 public class SettingsController {
 
@@ -21,13 +22,17 @@ public class SettingsController {
     private CheckBox darkMode;
 
     private WordleController wordleController;
-    private HBox mainStage;
-    private VBox keyBox;
+    private Scene mainStage;
+    private Scene keyBox;
     private String currentFile;
+    private Preferences darkModePrefs;
     private int wordLength;
     private int guessCount;
     private int gameCount;
     private boolean isDarkMode;
+
+    private final String DARK_CSS_PATH = "/css/dark-mode.css";
+    private final String LIGHT_CSS_PATH = "/css/light-mode.css";
 
     public void setWordleController(WordleController wordleController) {
         this.wordleController = wordleController;
@@ -44,7 +49,7 @@ public class SettingsController {
         guessCountSlider.setValue(guessCount);
     }
 
-        public void setCurrentFile(String currentFile) {
+    public void setCurrentFile(String currentFile) {
         this.currentFile = currentFile;
         fileChoices.setValue(currentFile);
     }
@@ -72,15 +77,18 @@ public class SettingsController {
         fileChoices.setValue(currentFile);
     }
 
-    public void setMainStage(HBox mainStage) {
+    public void setMainStage(Scene mainStage) {
         this.mainStage = mainStage;
     }
-    public void setKeyBox(VBox keyBox) {
+    public void setKeyBox(Scene keyBox) {
         this.keyBox = keyBox;
     }
     @FXML
     private void initialize() {
         fileChoices.getItems().addAll("wordle-official.txt", "wordle-full.txt");
+        darkModePrefs = Preferences.userNodeForPackage(SettingsController.class);
+
+        isDarkMode = darkModePrefs.getBoolean("darkMode", false);
     }
 
     @FXML
@@ -123,19 +131,26 @@ public class SettingsController {
 
     @FXML
     private void toggleDarkMode() {
-        String darkCSS = this.getClass().getResource("/css/dark-mode.css").toExternalForm();
-        String lightCSS = this.getClass().getResource("/css/light-mode.css").toExternalForm();
         isDarkMode = darkMode.isSelected();
-        try {
-            if (isDarkMode) {
-                mainStage.getStylesheets().add(darkCSS);
-                keyBox.getStylesheets().add(darkCSS);
-            } else {
-                mainStage.getStylesheets().add(lightCSS);
-                keyBox.getStylesheets().add(lightCSS);
-            }
-        } catch (NullPointerException e) {
-            System.err.println("There was an error loading the CSS files.");
+        darkModePrefs.putBoolean("darkMode", isDarkMode);
+        applyDarkMode(isDarkMode);
+    }
+
+    private void applyDarkMode(boolean darkModeToggle) {
+        String darkCSS = this.getClass().getResource(DARK_CSS_PATH).toExternalForm();
+        String lightCSS = this.getClass().getResource(LIGHT_CSS_PATH).toExternalForm();
+        clearStylesheets();
+        if (darkModeToggle) {
+            mainStage.getStylesheets().add(darkCSS);
+            keyBox.getStylesheets().add(darkCSS);
+        } else {
+            mainStage.getStylesheets().add(lightCSS);
+            keyBox.getStylesheets().add(lightCSS);
         }
+    }
+
+    private void clearStylesheets() {
+        mainStage.getStylesheets().clear();
+        keyBox.getStylesheets().clear();
     }
 }

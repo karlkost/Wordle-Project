@@ -61,7 +61,7 @@ public class KeyboardTile extends StackPane {
      * @param state The new state of the tile for the specified game.
      */
     public void setGameState(int gameIndex, TileState state) {
-        if (gameIndex >= 0 && gameIndex < 4) {
+        if ((gameIndex >= 0 && gameIndex < 4) && (gameStates[gameIndex] != TileState.CORRECT)) {
             gameStates[gameIndex] = state;
             updateCornerColor(gameIndex);
         }

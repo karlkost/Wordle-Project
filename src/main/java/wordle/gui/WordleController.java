@@ -17,6 +17,7 @@ import javafx.scene.layout.GridPane;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
@@ -40,6 +41,9 @@ public class WordleController {
     private Button settingsButton;
     @FXML
     private Button newGameButton;
+
+    @FXML
+    private Button logoutButton;
 
     /**
      * How many letters the word is
@@ -119,6 +123,10 @@ public class WordleController {
         });
     }
 
+    /**
+     * the key pressed method
+     * @param keyEvent the key press from the user
+     */
     @FXML
     private void onKeyPressed(KeyEvent keyEvent) {
         KeyCode code = keyEvent.getCode();
@@ -132,8 +140,13 @@ public class WordleController {
                 game.backspace();
             }
         }
-    }
 
+        gameGrid.requestFocus();
+    }
+    /**
+     * the button method for mouse events
+     * @param mouseEvent the mouse click from the user
+     */
     @FXML
     private void onMouseClicked(MouseEvent mouseEvent) {
         String letter = ((KeyboardTile) mouseEvent.getSource()).getLetter();
@@ -159,25 +172,46 @@ public class WordleController {
         loginButton.setText(username);
         loginButton.setDisable(false);
         statsButton.setDisable(false);
+        logoutButton.setVisible(true);
         addWordleGame(0);
     }
 
+    /**
+     * method for opening the login menu
+     */
     @FXML
     private void openLoginMenu() {
         if (!loggedIn) {
+
+            // disabling the login button
             loginButton.setDisable(true);
+
+            // creating a login stage
             Stage loginStage = new Stage();
             try {
                 FXMLLoader loader = new FXMLLoader(getClass().getResource("/login.fxml"));
                 Parent pane = loader.load();
+
+                // retrieving the controller class for login controller
                 LoginController controller = loader.getController();
+
+                // passes the WordleController to LoginController
                 controller.setWordleController(this);
+
+                // setting the login stage
                 controller.setLoginStage(loginStage);
+
+                // setting the scene
                 loginStage.setScene(new Scene(pane));
+
+                // setting the title of the window
                 loginStage.setTitle("Login");
-                loginStage.setResizable(false);
+
+                // resizing, setting on top and displaying the window
+                loginStage.setResizable(true);
                 loginStage.setAlwaysOnTop(true);
                 loginStage.show();
+
                 loginStage.setOnCloseRequest(e -> loginButton.setDisable(false));
             } catch (IOException e) {
                 System.out.println("There was an error reading the Login FXML file, please try again");
@@ -192,20 +226,6 @@ public class WordleController {
     }
 
     @FXML
-    private void onLoginHoverEnter() {
-        if (loggedIn) {
-            loginButton.setText("Logout");
-        }
-    }
-
-    @FXML
-    private void onLoginHoverExit() {
-        if (loggedIn) {
-            loginButton.setText(this.username);
-        }
-    }
-
-    @FXML
     private void openStatsMenu() {
         // TODO
     }
@@ -214,7 +234,7 @@ public class WordleController {
     private void openSettingsMenu() {
         Stage settingsStage = new Stage();
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/settings.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/wordle/gui/settings.fxml"));
             Parent pane = loader.load();
             SettingsController controller = loader.getController();
             controller.setWordleController(this);
@@ -254,7 +274,22 @@ public class WordleController {
     }
 
     public void getHint() {
-        // TODO
+        int randomGame = new Random().nextInt(games.size());
+        WordleGame game = games.get(randomGame);
+        String letterAndPosition = game.getHint(randomGame);
+
+        if (!letterAndPosition.isEmpty()) {
+            String letter = letterAndPosition.substring(0, letterAndPosition.length() - 1);
+            int position = Integer.parseInt(letterAndPosition
+                    .substring(letterAndPosition.length() - 1));
+
+            for (int i = 0; i < games.size(); i++) {
+                if (i != randomGame) {
+                    game = games.get(i);
+                    game.addLetterAtPosition(letter, position);
+                }
+            }
+        }
     }
 
     private void resetGUI() {

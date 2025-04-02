@@ -9,6 +9,8 @@ package wordle;
 
 import wordle.gui.TileState;
 
+import java.util.HashMap;
+
 /**
  * Course SWE2710-141
  * Spring 2024-2025
@@ -42,6 +44,51 @@ public class WordValidator {
     }
 
     /**
+     * Removes coloring of duplicate letters if only one occurrence is found in the reference word
+     *
+     * @param userWord - word user guessed
+     * @param originalStates - Array of states for each letter in the word
+     * @return corrected states for each letter in the word
+     */
+    private TileState[] checkDuplicates(String userWord, TileState[] originalStates) {
+        HashMap<Character, Integer> letterCounts = new HashMap<>();
+        for (char c : referenceWord.toCharArray()) {
+            if (letterCounts.containsKey(c)) {
+                letterCounts.put(c, letterCounts.get(c) + 1);
+            } else {
+                letterCounts.put(c, 1);
+            }
+        }
+
+        TileState[] correctedStates = new TileState[originalStates.length];
+        for (int i = 0; i < referenceWord.length(); i++) {
+            char c = userWord.charAt(i);
+            TileState state = originalStates[i];
+
+            if (state == TileState.CORRECT) {
+                letterCounts.put(c, letterCounts.get(c)-1);
+                correctedStates[i] = TileState.CORRECT;
+            } else {
+                correctedStates[i] = TileState.INCORRECT;
+            }
+        }
+
+        for (int i = 0; i < referenceWord.length(); i++) {
+            char c = userWord.charAt(i);
+            TileState state = originalStates[i];
+
+            if (state == TileState.MISPLACED && letterCounts.get(c) > 0) {
+                letterCounts.put(c, letterCounts.get(c)-1);
+                correctedStates[i] = TileState.MISPLACED;
+            } else if(state != TileState.CORRECT) {
+                correctedStates[i] = TileState.INCORRECT;
+            }
+        }
+
+        return correctedStates;
+    }
+
+    /**
      * Sets a new reference word for WordValidator
      *
      * @param referenceWord - new word for the validator class to store
@@ -69,7 +116,7 @@ public class WordValidator {
         }
 
         //returns an array of TileStates which should be the same length as input word
-        return states;
+        return checkDuplicates(userWord, states);
     }
 
     public String getReferenceWord() {

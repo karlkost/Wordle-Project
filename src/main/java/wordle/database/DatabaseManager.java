@@ -33,13 +33,12 @@ public class DatabaseManager {
 
     public static void saveStats(String username, String word, String[] guesses) {
         EXECUTOR.submit(() -> {
-            System.out.println("SAVING....");
             int userId = getUserId(username);
+
             int wordId = insertWord(word);
 
-            if (username != null) {
-                insertUserWord(userId, wordId);
-            }
+            insertUserWord(userId, wordId);
+
 
             int gameId = insertGame(userId, wordId, word, guesses);
 
@@ -49,7 +48,16 @@ public class DatabaseManager {
                     insertGuess(gameId, userId, wordId, guess, guessPosition + 1);
                 }
             }
+
+            for (String guess : guesses) {
+                if (guess != null && !guess.isEmpty()) {
+                    for (char letter : guess.toCharArray()) {
+                        insertLetter(String.valueOf(letter));
+                    }
+                }
+            }
         });
+        EXECUTOR.shutdown();
     }
 
     /**
@@ -267,8 +275,54 @@ public class DatabaseManager {
         }
     }
 
-    private static void insertLetter() {
+    /**
+     * Inserts a new letter into the database
+     *
+     * @param letter the letter to insert
+     * @return the letter ID of the inserted letter
+     */
+    private static int insertLetter(String letter) {
+        int id = getLetterId(letter);
+        try (Connection connection = connect()) {
+            if (id == -1) {
+                String insertQuery = "INSERT INTO letters (letter) VALUES (?)";
+                var preparedInsertStatement = connection.prepareStatement(insertQuery);
+                preparedInsertStatement.setString(1, letter);
+                preparedInsertStatement.executeUpdate();
 
+                id = getLetterId(letter);
+            }
+
+            String updateQuery = "UPDATE letters SET times_used = times_used + 1 WHERE letter_id = ?";
+            var preparedUpdateStatement = connection.prepareStatement(updateQuery);
+            preparedUpdateStatement.setInt(1, id);
+            preparedUpdateStatement.executeUpdate();
+        } catch (SQLException e) {
+            System.out.println("There was an error inserting the word: " + e.getMessage());
+        }
+        return id;
+    }
+
+    /**
+     * Gets the letter ID of the given letter
+     *
+     * @param letter the letter to get the ID of
+     * @return the letter ID of the given letter, or -1 if it doesn't exist
+     */
+    private static int getLetterId(String letter) {
+        int id = -1;
+        try (Connection connection = connect()) {
+            String query = "SELECT letter_id FROM letters WHERE letter = ?";
+            var preparedStatement = connection.prepareStatement(query);
+            preparedStatement.setString(1, letter);
+            var resultSet = preparedStatement.executeQuery();
+            if (resultSet.next()) {
+                id = resultSet.getInt("letter_id");
+            }
+        } catch (SQLException e) {
+            System.out.println("There was an error getting the word ID: " + e.getMessage());
+        }
+        return id;
     }
 
     private static void insertUserLetter() {

@@ -5,7 +5,7 @@ DROP TABLE IF EXISTS words;
 CREATE TABLE words (
     word_id INT AUTO_INCREMENT PRIMARY KEY,
     word VARCHAR(8) NOT NULL UNIQUE,
-    times_played INT DEFAULT 0
+    times_played INT DEFAULT 0 -- Possibly have a second variable for total times used to track all words ever used
 );
 
 DROP TABLE IF EXISTS user_words;

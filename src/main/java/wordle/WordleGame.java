@@ -55,9 +55,10 @@ public class WordleGame {
      * @param maxGuesses The maximum number of guesses a player can make.
      * @param wordLength The number of letters in the target word.
      * @param wordFile The file containing the list of valid words.
+     * @param username The username of the player (can be null).
      * @param keyboard The keyboard used for input (can be null).
      */
-    public WordleGame(int maxGuesses, int wordLength, String wordFile, WordleKeyboard keyboard) {
+    public WordleGame(int maxGuesses, int wordLength, String wordFile, String username, WordleKeyboard keyboard) {
         this.maxGuesses = maxGuesses;
         this.wordLength = wordLength;
         wordleGrid = new WordleGrid(maxGuesses, wordLength);
@@ -81,7 +82,7 @@ public class WordleGame {
      * @param wordFile The file containing the list of valid words.
      */
     public WordleGame(int maxGuesses, int wordLength, String wordFile) {
-        this(maxGuesses, wordLength, wordFile, null);
+        this(maxGuesses, wordLength, wordFile, null, null);
     }
 
     public WordleGrid getWordleGrid() {
@@ -137,11 +138,8 @@ public class WordleGame {
                 }
             }
             if (guessPos == maxGuesses || gameWon) {
-                System.out.println("VICTORY");
-                System.out.println(Arrays.toString(wordleGrid.getGuesses()));
-                DatabaseManager.saveStats("michael", wordValidator.getReferenceWord(), wordleGrid.getGuesses());
+                DatabaseManager.saveStats(null, wordValidator.getReferenceWord(), wordleGrid.getGuesses());
                 //newGameButton.setVisible(true);
-                //FileStorage.saveStats(username, wordValidator.getReferenceWord(), guesses, guessCount);
             }
         }
     }

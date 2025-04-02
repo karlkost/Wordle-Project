@@ -64,7 +64,7 @@ DROP TABLE IF EXISTS user_letters;
 CREATE TABLE user_letters (
     user_id INT REFERENCES users(user_id) ON DELETE CASCADE,
     letter_id INT REFERENCES letters(letter_id) ON DELETE CASCADE,
-    times_used INT DEFAULT 1,
+    times_used INT DEFAULT 0,
     PRIMARY KEY (user_id, letter_id)
 );
 
@@ -73,6 +73,6 @@ DROP TABLE IF EXISTS word_letters;
 CREATE TABLE word_letters (
     word_id INT REFERENCES words(word_id) ON DELETE CASCADE,
     letter_id INT REFERENCES letters(letter_id) ON DELETE CASCADE,
-    times_used INT DEFAULT 1,
+    times_used INT DEFAULT 0,
     PRIMARY KEY (word_id, letter_id)
 );

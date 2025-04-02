@@ -10,6 +10,10 @@ import java.sql.*;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
+/**
+ * DatabaseManager is a utility class for managing database connections and operations.
+ * It provides methods to connect to the database, save user statistics, and manage user accounts.
+ */
 public class DatabaseManager {
 
     private static final String URL = "jdbc:mysql://db.michaelrwood.com:3306/wordle";
@@ -31,6 +35,13 @@ public class DatabaseManager {
         }
     }
 
+    /**
+     * Saves the game statistics to the database
+     *
+     * @param username the username of the user
+     * @param word     the word that was guessed
+     * @param guesses  the guesses made by the user
+     */
     public static void saveStats(String username, String word, String[] guesses) {
         EXECUTOR.submit(() -> {
             int userId = getUserId(username);
@@ -52,7 +63,9 @@ public class DatabaseManager {
             for (String guess : guesses) {
                 if (guess != null && !guess.isEmpty()) {
                     for (char letter : guess.toCharArray()) {
-                        insertLetter(String.valueOf(letter));
+                        int letterId = insertLetter(String.valueOf(letter));
+                        insertUserLetter(userId, letterId);
+                        insertWordLetter(wordId, letterId);
                     }
                 }
             }
@@ -211,7 +224,6 @@ public class DatabaseManager {
         }
     }
 
-
     /**
      * Inserts a new game into the database
      *
@@ -298,7 +310,7 @@ public class DatabaseManager {
             preparedUpdateStatement.setInt(1, id);
             preparedUpdateStatement.executeUpdate();
         } catch (SQLException e) {
-            System.out.println("There was an error inserting the word: " + e.getMessage());
+            System.out.println("There was an error inserting the letter: " + e.getMessage());
         }
         return id;
     }
@@ -320,16 +332,72 @@ public class DatabaseManager {
                 id = resultSet.getInt("letter_id");
             }
         } catch (SQLException e) {
-            System.out.println("There was an error getting the word ID: " + e.getMessage());
+            System.out.println("There was an error getting the letter ID: " + e.getMessage());
         }
         return id;
     }
 
-    private static void insertUserLetter() {
+    /**
+     * Inserts a new user-letter pair into the database
+     *
+     * @param userId   the ID of the user
+     * @param letterId the ID of the letter
+     */
+    private static void insertUserLetter(int userId, int letterId) {
+        try (Connection connection = connect()) {
+            String selectQuery = "SELECT * FROM user_letters WHERE user_id = ? AND letter_id = ?";
+            var preparedSelectStatement = connection.prepareStatement(selectQuery);
+            preparedSelectStatement.setInt(1, userId);
+            preparedSelectStatement.setInt(2, letterId);
+            var resultSet = preparedSelectStatement.executeQuery();
 
+            if (!resultSet.next()) { // Make sure the user-letter pair doesn't already exist
+                String insertQuery = "INSERT INTO user_letters (user_id, letter_id) VALUES (?, ?)";
+                var preparedInsertStatement = connection.prepareStatement(insertQuery);
+                preparedInsertStatement.setInt(1, userId);
+                preparedInsertStatement.setInt(2, letterId);
+                preparedInsertStatement.executeUpdate();
+            }
+
+            String updateQuery = "UPDATE user_letters SET times_used = times_used + 1 WHERE user_id = ? AND letter_id = ?";
+            var preparedUpdateStatement = connection.prepareStatement(updateQuery);
+            preparedUpdateStatement.setInt(1, userId);
+            preparedUpdateStatement.setInt(2, letterId);
+            preparedUpdateStatement.executeUpdate();
+        } catch (SQLException e) {
+            System.out.println("There was an error inserting the user letter: " + e.getMessage());
+        }
     }
 
-    private static void insertWordLetter() {
+    /**
+     * Inserts a new word-letter pair into the database
+     *
+     * @param wordId   the ID of the word
+     * @param letterId the ID of the letter
+     */
+    private static void insertWordLetter(int wordId, int letterId) {
+        try (Connection connection = connect()) {
+            String selectQuery = "SELECT * FROM word_letters WHERE word_id = ? AND letter_id = ?";
+            var preparedSelectStatement = connection.prepareStatement(selectQuery);
+            preparedSelectStatement.setInt(1, wordId);
+            preparedSelectStatement.setInt(2, letterId);
+            var resultSet = preparedSelectStatement.executeQuery();
 
+            if (!resultSet.next()) { // Make sure the word-letter pair doesn't already exist
+                String insertQuery = "INSERT INTO word_letters (word_id, letter_id) VALUES (?, ?)";
+                var preparedInsertStatement = connection.prepareStatement(insertQuery);
+                preparedInsertStatement.setInt(1, wordId);
+                preparedInsertStatement.setInt(2, letterId);
+                preparedInsertStatement.executeUpdate();
+            }
+
+            String updateQuery = "UPDATE word_letters SET times_used = times_used + 1 WHERE word_id = ? AND letter_id = ?";
+            var preparedUpdateStatement = connection.prepareStatement(updateQuery);
+            preparedUpdateStatement.setInt(1, wordId);
+            preparedUpdateStatement.setInt(2, letterId);
+            preparedUpdateStatement.executeUpdate();
+        } catch (SQLException e) {
+            System.out.println("There was an error inserting the word letter: " + e.getMessage());
+        }
     }
 }

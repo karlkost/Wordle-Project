@@ -93,7 +93,7 @@ public class WordleController {
 
         // Recreate word games and add new one so they are synced
         for (int i = 0; i < gameCount; i++) {
-            WordleGame game = new WordleGame(maxGuesses, wordLength, wordFile, keyboard);
+            WordleGame game = new WordleGame(maxGuesses, wordLength, wordFile, username, keyboard);
             games.add(game);
 
             int row = i / 2;
@@ -159,6 +159,7 @@ public class WordleController {
         loginButton.setText(username);
         loginButton.setDisable(false);
         statsButton.setDisable(false);
+        addWordleGame(0);
     }
 
     @FXML

@@ -39,6 +39,7 @@ public class LoginController {
 
     /**
      * method for responding to mouse events
+     *
      * @param mouseEvent the mouse event
      */
     @FXML
@@ -53,6 +54,7 @@ public class LoginController {
 
     /**
      * method for entering the password and username
+     *
      * @param keyEvent
      */
     @FXML
@@ -91,7 +93,7 @@ public class LoginController {
         boolean confirmNoSpaceSemiColon = noSemiColonSpaceCheck(password);
 
         if (mode.equals("Login")) {
-            if(DatabaseManager.validateLogin(username, password)) {
+            if (DatabaseManager.validateLogin(username, password)) {
                 loginStage.close();
                 wordleController.login(username);
             } else {
@@ -99,35 +101,35 @@ public class LoginController {
             }
         } else if (mode.equals("Sign Up")) {
             // checks if the password is the correct length
-            if(!confirmLength) {
+            if (!confirmLength) {
                 errorField.setText("Password needs to be 8 to 255 characters long");
                 return;
             }
 
             // checks if the password has the right characters
-            if(!confirmCharacter) {
+            if (!confirmCharacter) {
                 errorField.setText("Password needs to have special characters");
                 return;
             }
 
             // checks if password has the right number of numbers
-            if(!confirmNumerical) {
+            if (!confirmNumerical) {
                 errorField.setText("Password needs to have 1 to 3 numbers");
                 return;
             }
 
             // checks if username has the right amount of characters
-            if(!confirmUsername) {
+            if (!confirmUsername) {
                 errorField.setText("Username needs to have 1 to 255 characters");
                 return;
             }
 
             // checks if password has no semicolon or spaces
-            if(!confirmNoSpaceSemiColon) {
+            if (!confirmNoSpaceSemiColon) {
                 errorField.setText("Password can't have any ; or spaces");
                 return;
             }
-        }
+
             if (DatabaseManager.insertUser(username, password)) {
                 loginStage.close();
                 wordleController.login(username);
@@ -139,6 +141,7 @@ public class LoginController {
 
     /**
      * method for checking length of password
+     *
      * @param password the user's password
      * @return a boolean value
      */
@@ -146,7 +149,7 @@ public class LoginController {
 
         // checking if password is between 8 to 255 characters
         boolean isValid = false;
-        if(password.length() >= 8 && password.length() <= 255) {
+        if (password.length() >= 8 && password.length() <= 255) {
             isValid = true;
         }
 
@@ -157,6 +160,7 @@ public class LoginController {
 
     /**
      * method for checking if the username is correct
+     *
      * @param username the user's username
      * @return a boolean value
      */
@@ -164,7 +168,7 @@ public class LoginController {
 
         // checking if username is upto 255 characters
         boolean isValid = false;
-        if(username.length() >= 3 && username.length() <= 50) {
+        if (username.length() >= 3 && username.length() <= 50) {
             isValid = true;
         }
 
@@ -176,6 +180,7 @@ public class LoginController {
 
     /**
      * method for checking for any ; and any spaces
+     *
      * @param password the password entered by the user
      * @return the boolean decision
      */
@@ -183,7 +188,7 @@ public class LoginController {
 
         // checking if password had no ; or space
         boolean isValid = false;
-        if(!password.contains(";") && !password.contains(" ")) {
+        if (!password.contains(";") && !password.contains(" ")) {
             isValid = true;
         }
 
@@ -193,6 +198,7 @@ public class LoginController {
 
     /**
      * method for checking special characters in a password
+     *
      * @param password the user's password
      * @return a boolean value
      */
@@ -200,7 +206,7 @@ public class LoginController {
 
         // checking if password contains any special characters
         boolean isValid = false;
-        if(password.matches(".*[^a-zA-Z0-9].*")) {
+        if (password.matches(".*[^a-zA-Z0-9].*")) {
             isValid = true;
         }
 
@@ -211,6 +217,7 @@ public class LoginController {
 
     /**
      * method for verifying if the numerical requirements are met
+     *
      * @param password the password from the user
      * @return a boolean value
      */
@@ -221,14 +228,14 @@ public class LoginController {
         int numCount = 0;
 
         // using a for loop to count for number of numerical characters
-        for(int i = 0; i < password.length(); i++) {
-            if(Character.isDigit(password.charAt(i))) {
+        for (int i = 0; i < password.length(); i++) {
+            if (Character.isDigit(password.charAt(i))) {
                 numCount++;
             }
         }
 
         // checking if number of numerical characters is between 1 to 3
-        if(numCount >= 1 && numCount <= 3) {
+        if (numCount >= 1 && numCount <= 3) {
             isValid = true;
         }
 

@@ -189,7 +189,7 @@ public class WordleController {
             // creating a login stage
             Stage loginStage = new Stage();
             try {
-                FXMLLoader loader = new FXMLLoader(getClass().getResource("/login.fxml"));
+                FXMLLoader loader = new FXMLLoader(getClass().getResource("/wordle/gui/login.fxml"));
                 Parent pane = loader.load();
 
                 // retrieving the controller class for login controller
@@ -217,17 +217,68 @@ public class WordleController {
                 System.out.println("There was an error reading the Login FXML file, please try again");
                 loginButton.setDisable(false);
             }
-        } else {
-            loggedIn = false;
-            username = null;
-            loginButton.setText("Login");
-            statsButton.setDisable(true);
         }
+    }
+
+    @FXML
+    private void onLogoutClick() {
+        loggedIn = false;
+        username = null;
+        loginButton.setText("Login");
+        statsButton.setDisable(true);
+        logoutButton.setVisible(false);
+
     }
 
     @FXML
     private void openStatsMenu() {
         // TODO
+    }
+
+    /**
+     * the operations behind the admin button
+     */
+    @FXML
+    private void openAdminMenu() {
+
+        // creating a new stage object
+        Stage adminStage = new Stage();
+
+        try {
+            // loading up the .fxml file
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/wordle/gui/admin.fxml"));
+
+            // loaidng up the .fxml file
+            Parent parent = loader.load();
+
+
+            // creating a admin controller class
+            AdminController controller = loader.getController();
+
+            System.out.println("Controller instance: " + controller);
+
+
+            // Passing the WordleController reference to AdminController (if needed)
+            controller.setWordleController(this);
+
+            // Passing the newly created stage to AdminController
+            controller.setAdminStage(adminStage);
+
+            // setting the stage with the .fxml file
+            adminStage.setScene(new Scene(parent));
+
+            // setting the title of the window
+            adminStage.setTitle("Administrator View");
+
+            // displaying the administrator window
+            adminStage.show();
+
+        } catch(IOException exception) {
+
+            // printing out an error message in case things go wrong
+            System.out.println("Error Opening the Window!");
+            exception.printStackTrace();
+        }
     }
 
     @FXML

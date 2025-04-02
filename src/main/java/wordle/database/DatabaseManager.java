@@ -22,16 +22,33 @@ public class DatabaseManager {
         return DriverManager.getConnection(URL, USER, PASSWORD);
     }
 
+    public static void main(String[] args) {
+        // Test the database connection
+        try (Connection connection = connect()) {
+            System.out.println("Connected to the database!");
+        } catch (SQLException e) {
+            System.out.println("Failed to connect to the database: " + e.getMessage());
+        }
+    }
+
     public static void saveStats(String username, String word, String[] guesses) {
         EXECUTOR.submit(() -> {
             System.out.println("SAVING....");
+            int userId = getUserId(username);
             int wordId = insertWord(word);
 
             if (username != null) {
-                insertUserWord(getUserId(username), wordId);
+                insertUserWord(userId, wordId);
             }
 
-            int gameId = insertGame(getUserId(username), wordId, word, guesses);
+            int gameId = insertGame(userId, wordId, word, guesses);
+
+            for (int guessPosition = 0; guessPosition < guesses.length; guessPosition++) {
+                String guess = guesses[guessPosition];
+                if (guess != null && !guess.isEmpty()) {
+                    insertGuess(gameId, userId, wordId, guess, guessPosition + 1);
+                }
+            }
         });
     }
 
@@ -186,6 +203,16 @@ public class DatabaseManager {
         }
     }
 
+
+    /**
+     * Inserts a new game into the database
+     *
+     * @param userId the ID of the user
+     * @param wordId the ID of the word
+     * @param word   the word to guess
+     * @param guesses the guesses made by the user
+     * @return the game ID of the inserted game
+     */
     private static int insertGame(int userId, int wordId, String word, String[] guesses) {
         int gameId = -1;
         try (Connection connection = connect()) {
@@ -198,13 +225,11 @@ public class DatabaseManager {
 
             int guessesMade = 0;
             for (String guess : guesses) {
-                if (!guess.isEmpty()) {
+                if (guess != null && !guess.isEmpty()) {
                     guessesMade++;
                 }
             }
             preparedStatement.setInt(5, guessesMade);
-            System.out.println(guesses[guessesMade]);
-            System.out.println(word);
             preparedStatement.setBoolean(6, guesses[guessesMade - 1].equals(word));
             preparedStatement.executeUpdate();
 
@@ -212,20 +237,34 @@ public class DatabaseManager {
             if (resultSet.next()) {
                 gameId = resultSet.getInt(1);
             }
-            for (int guessPosition = 0; guessPosition < guesses.length; guessPosition++) {
-                String guess = guesses[guessPosition];
-                if (!guess.isEmpty()) {
-                    insertGuess(gameId, userId, wordId, guess, guessPosition);
-                }
-            }
         } catch (SQLException e) {
             System.out.println("There was an error inserting the game: " + e.getMessage());
         }
         return gameId;
     }
 
+    /**
+     * Inserts a new guess into the database
+     *
+     * @param gameId        the ID of the game
+     * @param userId        the ID of the user
+     * @param wordId        the ID of the word
+     * @param guess         the guess made by the user
+     * @param guessPosition the position of the guess in the game
+     */
     private static void insertGuess(int gameId, int userId, int wordId, String guess, int guessPosition) {
-
+        try (Connection connection = connect()) { // TODO FIX TIMESTAMP TO BE WHEN GUESS WAS MADE
+            String insertQuery = "INSERT INTO guesses (game_id, user_id, word_id, guess, guess_position) VALUES (?, ?, ?, ?, ?)";
+            var preparedStatement = connection.prepareStatement(insertQuery);
+            preparedStatement.setInt(1, gameId);
+            preparedStatement.setInt(2, userId);
+            preparedStatement.setInt(3, wordId);
+            preparedStatement.setString(4, guess);
+            preparedStatement.setInt(5, guessPosition);
+            preparedStatement.executeUpdate();
+        } catch (SQLException e) {
+            System.out.println("There was an error inserting the guess: " + e.getMessage());
+        }
     }
 
     private static void insertLetter() {

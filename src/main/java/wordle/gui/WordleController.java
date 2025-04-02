@@ -424,14 +424,17 @@ public class WordleController {
         int randomGame = rand.nextInt(games.size());
         WordleGame game = games.get(randomGame);
         String letterAndPosition = game.getHint(randomGame);
-        String letter = letterAndPosition.substring(0, letterAndPosition.length()-1);
-        int position = Integer.parseInt(letterAndPosition
-                .substring(letterAndPosition.length()-1));
 
-        for (int i = 0; i < games.size(); i++) {
-            if (i != randomGame) {
-                game = games.get(i);
-                game.addLetterAtPosition(letter, position);
+        if (!letterAndPosition.isEmpty()) {
+            String letter = letterAndPosition.substring(0, letterAndPosition.length() - 1);
+            int position = Integer.parseInt(letterAndPosition
+                    .substring(letterAndPosition.length() - 1));
+
+            for (int i = 0; i < games.size(); i++) {
+                if (i != randomGame) {
+                    game = games.get(i);
+                    game.addLetterAtPosition(letter, position);
+                }
             }
         }
     }

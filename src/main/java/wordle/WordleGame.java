@@ -40,7 +40,7 @@ public class WordleGame {
     private int guessPos = 0;
 
     private int numHints = 3;
-    HashMap<Integer, String> referenceWordHints;
+    private HashMap<Integer, String> referenceWordHints;
 
     private final WordValidator wordValidator;
     private final WordDatabase wordDatabase;
@@ -168,7 +168,7 @@ public class WordleGame {
     }
 
     public String getHint(int gameIndex) {
-        if (numHints <= 0) {
+        if (numHints <= 0 || referenceWordHints.size() == 0) {
             System.out.println("Out of hints");
             return "";
         }
@@ -211,6 +211,7 @@ public class WordleGame {
                 state = TileState.MISPLACED;
             } else {
                 state = TileState.CORRECT;
+                referenceWordHints.remove(col);
             }
             wordleGrid.setTileState(guessPos, col, state);
 

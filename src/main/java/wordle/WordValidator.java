@@ -7,6 +7,10 @@
  */
 package wordle;
 
+import wordle.gui.TileState;
+
+import java.util.HashMap;
+
 /**
  * Course SWE2710-141
  * Spring 2024-2025
@@ -24,21 +28,64 @@ public class WordValidator {
      *
      * @param userLetter - letter which the user guessed as part of a word
      * @param letterPosition - position of the letter in the user's word
-     * @return 2 if the letter is in the correct position for the reference word;
-     *         1 if the letter is in the wrong position but exists in the reference word;
-     *         0 if the letter is not in the reference word
+     * @return a TileState value which indicates if the letter was guessed correctly
      */
-    private int checkLetterPosition(char userLetter, int letterPosition) {
+    private TileState checkLetterPosition(char userLetter, int letterPosition) {
         if (referenceWord.charAt(letterPosition) == userLetter) {
             //user guessed the correct letter at the correct position
-            return 2;
+            return TileState.CORRECT;
         } else if (referenceWord.indexOf(userLetter) > -1) {
             //user guessed a correct letter but not in the correct position
-            return 1;
+            return TileState.MISPLACED;
         } else {
             //user guessed letter was not found in reference word
-            return 0;
+            return TileState.INCORRECT;
         }
+    }
+
+    /**
+     * Removes coloring of duplicate letters if only one occurrence is found in the reference word
+     *
+     * @param userWord - word user guessed
+     * @param originalStates - Array of states for each letter in the word
+     * @return corrected states for each letter in the word
+     */
+    private TileState[] checkDuplicates(String userWord, TileState[] originalStates) {
+        HashMap<Character, Integer> letterCounts = new HashMap<>();
+        for (char c : referenceWord.toCharArray()) {
+            if (letterCounts.containsKey(c)) {
+                letterCounts.put(c, letterCounts.get(c) + 1);
+            } else {
+                letterCounts.put(c, 1);
+            }
+        }
+
+        TileState[] correctedStates = new TileState[originalStates.length];
+        for (int i = 0; i < referenceWord.length(); i++) {
+            char c = userWord.charAt(i);
+            TileState state = originalStates[i];
+
+            if (state == TileState.CORRECT) {
+                letterCounts.put(c, letterCounts.get(c)-1);
+                correctedStates[i] = TileState.CORRECT;
+            } else {
+                correctedStates[i] = TileState.INCORRECT;
+            }
+        }
+
+        for (int i = 0; i < referenceWord.length(); i++) {
+            char c = userWord.charAt(i);
+            TileState state = originalStates[i];
+
+            if (state == TileState.MISPLACED && letterCounts.get(c) > 0) {
+                letterCounts.put(c, letterCounts.get(c)-1);
+                correctedStates[i] = TileState.MISPLACED;
+            } else if(state != TileState.CORRECT) {
+                correctedStates[i] = TileState.INCORRECT;
+            }
+        }
+
+        return correctedStates;
     }
 
     /**
@@ -54,25 +101,22 @@ public class WordValidator {
      * Compares each letter of the user guessed word to the reference word and returns numbers
      *
      * @param userWord - the users guess for reference word
-     * @return a String comprised of numbers from checkLetterPosition for the controller to parse
-     *         and display how close the guessed word was
+     * @return an array of TileState values which indicate if the letter was guessed correctly
      */
-    public String validateWord(String userWord) {
+    public TileState[] validateWord(String userWord) {
         userWord = userWord.toLowerCase();
-        StringBuilder userGuess = new StringBuilder();
+        TileState[] states = new TileState[userWord.length()];
         //goes through each letter in word
         for (int i = 0; i < userWord.length(); i++) {
             char c = userWord.charAt(i);
             //gets a numerical value for each letter based on reference word
-            int guess = checkLetterPosition(c, i);
+            TileState state = checkLetterPosition(c, i);
 
-            //adds numerical value
-            //StringBuilder is faster for appending since Strings are immutable
-            userGuess.append(guess);
+            states[i] = state;
         }
 
-        //returns string of values which should be the same length as input word
-        return userGuess.toString();
+        //returns an array of TileStates which should be the same length as input word
+        return checkDuplicates(userWord, states);
     }
 
     public String getReferenceWord() {

@@ -1,4 +1,4 @@
-package wordle;
+package wordle.database;
 
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -12,7 +12,7 @@ public class WordDatabase {
     private List<String> words;
 
     public WordDatabase() {
-        this("wordle-full.txt");
+        this("wordle-official.txt");
     }
 
     public WordDatabase(String fileName) {
@@ -25,7 +25,6 @@ public class WordDatabase {
             while (reader.hasNext()) {
                 words.add(reader.next());
             }
-            System.out.println("File has been loaded.");
         } catch (FileNotFoundException e) {
             System.err.println("File was not valid");
         }

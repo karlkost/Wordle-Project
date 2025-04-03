@@ -154,6 +154,10 @@ public class WordleGame {
         if (position < wordLength && guessPos < maxGuesses && !gameWon) {
             wordleGrid.setLetter(guessPos, position, letter);
             wordleGrid.setTileState(guessPos, position, TileState.EMPTY);
+
+            if (position == letterPos) {
+                letterPos++;
+            }
         }
     }
 

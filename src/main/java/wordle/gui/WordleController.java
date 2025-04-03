@@ -44,8 +44,6 @@ public class WordleController {
     @FXML
     private Button logoutButton;
 
-    private Stage mainStage;
-
     /**
      * How many letters the word is
      */
@@ -82,10 +80,6 @@ public class WordleController {
     private void initialize() {
         gameGrid.setFocusTraversable(true);
         addWordleGame(1);
-    }
-
-    public void setStage(Stage stage) {
-        this.mainStage = stage;
     }
 
     public void addWordleGame(int count) {

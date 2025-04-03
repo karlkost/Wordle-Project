@@ -153,6 +153,7 @@ public class WordleGame {
     public void addLetterAtPosition(String letter, int position) {
         if (position < wordLength && guessPos < maxGuesses && !gameWon) {
             wordleGrid.setLetter(guessPos, position, letter);
+            wordleGrid.setTileState(guessPos, position, TileState.EMPTY);
         }
     }
 

@@ -126,15 +126,20 @@ public class WordleGame {
     public void addLetter(String letter) {
         if (!wordleGrid.getLetter(guessPos, letterPos).equals("") && letterPos <= wordLength - 1 && !gameWon) {
             //checks to see if there are any more letters already entered
-            while (!wordleGrid.getLetter(guessPos, letterPos).equals("")) {
-                letterPos++;
-            }
+            checkTypedLetters();
             //enters the next letter the user entered to not overwrite and letters from hints
             wordleGrid.setLetter(guessPos, letterPos, letter);
             //goes to next position for user
             letterPos++;
         } else if (letterPos < wordLength && guessPos < maxGuesses && !gameWon) {
             wordleGrid.setLetter(guessPos, letterPos, letter);
+            letterPos++;
+            checkTypedLetters();
+        }
+    }
+
+    private void checkTypedLetters() {
+        while (!wordleGrid.getLetter(guessPos, letterPos).equals("")) {
             letterPos++;
         }
     }
@@ -171,7 +176,6 @@ public class WordleGame {
             }
             if (guessPos == maxGuesses || gameWon) {
                 DatabaseManager.saveStats(null, wordValidator.getReferenceWord(), wordleGrid.getGuesses());
-                //newGameButton.setVisible(true);
             }
         }
     }

@@ -1,4 +1,4 @@
-package wordle;
+package wordle.database;
 
 import java.io.File;
 import java.io.FileNotFoundException;

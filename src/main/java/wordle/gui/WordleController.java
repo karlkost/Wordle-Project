@@ -43,7 +43,6 @@ public class WordleController {
     private Button getHintButton;
     @FXML
     private Button newGameButton;
-
     @FXML
     private Button logoutButton;
 
@@ -277,9 +276,6 @@ public class WordleController {
 
             // creating a admin controller class
             AdminController controller = loader.getController();
-
-            System.out.println("Controller instance: " + controller);
-
 
             // Passing the WordleController reference to AdminController (if needed)
             controller.setWordleController(this);

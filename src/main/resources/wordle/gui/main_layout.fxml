@@ -11,7 +11,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<VBox focusTraversable="true" minHeight="-Infinity" minWidth="-Infinity" onKeyPressed="#onKeyPressed" prefHeight="500.0" prefWidth="500.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="wordle.gui.WordleController">
+<VBox focusTraversable="true" minHeight="-Infinity" minWidth="-Infinity" onKeyPressed="#onKeyPressed" prefHeight="510.0" prefWidth="500.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="wordle.gui.WordleController">
    <children>
       <VBox>
          <children>
@@ -20,8 +20,8 @@
                   <Button fx:id="loginButton" focusTraversable="false" mnemonicParsing="false" onMouseClicked="#openLoginMenu" text="Login" />
                   <Button fx:id="statsButton" disable="true" focusTraversable="false" mnemonicParsing="false" onAction="#openStatsMenu" text="Stats" />
                   <Button fx:id="settingsButton" focusTraversable="false" mnemonicParsing="false" onAction="#openSettingsMenu" text="Settings" />
-                  <Button fx:id="adminButton" focusTraversable="false" mnemonicParsing="false" onMouseClicked="#openAdminMenu" text="Admin" />
                   <Button fx:id="logoutButton" mnemonicParsing="false" onAction="#onLogoutClick" text="Logout" visible="false" />
+                  <Button fx:id="adminButton" disable="true" focusTraversable="false" mnemonicParsing="false" onMouseClicked="#openAdminMenu" text="Admin" visible="false" />
                </children>
             </HBox>
             <HBox alignment="TOP_CENTER" prefHeight="45.0" prefWidth="500.0">
@@ -52,7 +52,7 @@
          </content>
       </ScrollPane>
       <VBox fx:id="keyBox" alignment="BOTTOM_CENTER" prefHeight="149.0" prefWidth="500.0" />
-      <HBox alignment="CENTER" prefHeight="40.0" prefWidth="500.0">
+      <HBox alignment="CENTER" prefHeight="50.0" prefWidth="500.0">
          <children>
             <Button fx:id="getHintButton" alignment="CENTER" contentDisplay="CENTER" mnemonicParsing="false" onAction="#getHint" prefHeight="39.0" prefWidth="112.0" text="Get Hint">
                <font>

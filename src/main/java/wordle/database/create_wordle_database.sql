@@ -76,3 +76,12 @@ CREATE TABLE word_letters (
     times_used INT DEFAULT 0,
     PRIMARY KEY (word_id, letter_id)
 );
+
+-- TODO
+DROP TABLE IF EXISTS excluded_words;
+CREATE TABLE excluded_words (
+    word VARCHAR(8) PRIMARY KEY
+);
+
+-- could maybe do daily wordle with events in sql where at midnight it will add a new word to table
+-- and the when users go to play it they will get that word

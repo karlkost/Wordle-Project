@@ -22,6 +22,7 @@ public class DatabaseManager {
     private static final String PASSWORD = "wordle_password";
 
     private static final ExecutorService EXECUTOR = Executors.newFixedThreadPool(5);
+    // Todo possible error with 2 threads saving 2 stats at same time same primary key
 
     private static Connection connect() throws SQLException {
         return DriverManager.getConnection(URL, USER, PASSWORD);
@@ -60,30 +61,33 @@ public class DatabaseManager {
      */
     public static void saveStats(String username, String word, String[] guesses) {
         EXECUTOR.submit(() -> {
-            int userId = getUserId(username);
+            try (Connection connection = connect()) {
+                int userId = getUserId(connection, username);
 
-            int wordId = insertWord(word);
+                int wordId = insertWord(connection, word);
 
-            insertUserWord(userId, wordId);
+                insertUserWord(connection, userId, wordId);
 
+                int gameId = insertGame(connection, userId, wordId, word, guesses);
 
-            int gameId = insertGame(userId, wordId, word, guesses);
-
-            for (int guessPosition = 0; guessPosition < guesses.length; guessPosition++) {
-                String guess = guesses[guessPosition];
-                if (guess != null && !guess.isEmpty()) {
-                    insertGuess(gameId, userId, wordId, guess, guessPosition + 1);
-                }
-            }
-
-            for (String guess : guesses) {
-                if (guess != null && !guess.isEmpty()) {
-                    for (char letter : guess.toCharArray()) {
-                        int letterId = insertLetter(String.valueOf(letter));
-                        insertUserLetter(userId, letterId);
-                        insertWordLetter(wordId, letterId);
+                for (int guessPosition = 0; guessPosition < guesses.length; guessPosition++) {
+                    String guess = guesses[guessPosition];
+                    if (guess != null && !guess.isEmpty()) {
+                        insertGuess(connection, gameId, userId, wordId, guess, guessPosition + 1);
                     }
                 }
+
+                for (String guess : guesses) {
+                    if (guess != null && !guess.isEmpty()) {
+                        for (char letter : guess.toCharArray()) {
+                            int letterId = insertLetter(connection, String.valueOf(letter));
+                            insertUserLetter(connection, userId, letterId);
+                            insertWordLetter(connection, wordId, letterId);
+                        }
+                    }
+                }
+            } catch (SQLException e) {
+                System.out.println("Failed to connect to the database: " + e.getMessage());
             }
         });
     }
@@ -96,31 +100,31 @@ public class DatabaseManager {
      * @return true if the user was inserted successfully, false if the username already exists
      */
     public static boolean insertUser(String username, String password) {
-        if (getUserId(username) != -1) {
-            return false; // username already exists
-        } else {
-            try (Connection connection = connect()) {
-                String query = "INSERT INTO users (username, password) VALUES (?, ?)";
-                var preparedStatement = connection.prepareStatement(query);
-                preparedStatement.setString(1, username);
-                preparedStatement.setString(2, password);
-                preparedStatement.executeUpdate();
-            } catch (SQLException e) {
-                System.out.println("There was an error saving the user to the database: " + e.getMessage());
+        try (Connection connection = connect()) {
+            if (getUserId(connection, username) != -1) {
+                return false; // username already exists
             }
-            return true;
+            String query = "INSERT INTO users (username, password) VALUES (?, ?)";
+            var preparedStatement = connection.prepareStatement(query);
+            preparedStatement.setString(1, username);
+            preparedStatement.setString(2, password);
+            preparedStatement.executeUpdate();
+        } catch (SQLException e) {
+            System.out.println("There was an error saving the user to the database: " + e.getMessage());
         }
+        return true;
     }
 
     /**
      * Gets the user ID of the given username
      *
+     * @param connection the database connection
      * @param username the username to get the ID of
      * @return the user ID of the given username, or -1 if it doesn't exist
      */
-    private static int getUserId(String username) {
+    private static int getUserId(Connection connection, String username) {
         int id = -1;
-        try (Connection connection = connect()) {
+        try {
             String query = "SELECT user_id FROM users WHERE username = ?";
             var preparedStatement = connection.prepareStatement(query);
             preparedStatement.setString(1, username);
@@ -160,19 +164,20 @@ public class DatabaseManager {
     /**
      * Inserts a new word into the database
      *
+     * @param connection the database connection
      * @param word the word to insert
      * @return the word ID of the inserted word
      */
-    private static int insertWord(String word) {
-        int id = getWordId(word);
-        try (Connection connection = connect()) {
+    private static int insertWord(Connection connection, String word) {
+        int id = getWordId(connection, word);
+        try {
             if (id == -1) {
                 String insertQuery = "INSERT INTO words (word) VALUES (?)";
                 var preparedInsertStatement = connection.prepareStatement(insertQuery);
                 preparedInsertStatement.setString(1, word);
                 preparedInsertStatement.executeUpdate();
 
-                id = getWordId(word);
+                id = getWordId(connection, word);
             }
 
             String updateQuery = "UPDATE words SET times_played = times_played + 1 WHERE word_id = ?";
@@ -188,12 +193,13 @@ public class DatabaseManager {
     /**
      * Gets the word ID of the given word
      *
+     * @param connection the database connection
      * @param word the word to get the ID of
      * @return the word ID of the given word, or -1 if it doesn't exist
      */
-    private static int getWordId(String word) {
+    private static int getWordId(Connection connection, String word) {
         int id = -1;
-        try (Connection connection = connect()) {
+        try {
             String query = "SELECT word_id FROM words WHERE word = ?";
             var preparedStatement = connection.prepareStatement(query);
             preparedStatement.setString(1, word);
@@ -210,11 +216,12 @@ public class DatabaseManager {
     /**
      * Inserts a new user-word pair into the database
      *
+     * @param connection the database connection
      * @param userId the ID of the user
      * @param wordId the ID of the word
      */
-    private static void insertUserWord(int userId, int wordId) {
-        try (Connection connection = connect()) {
+    private static void insertUserWord(Connection connection, int userId, int wordId) {
+        try {
             String selectQuery = "SELECT * FROM user_words WHERE user_id = ? AND word_id = ?";
             var preparedSelectStatement = connection.prepareStatement(selectQuery);
             preparedSelectStatement.setInt(1, userId);
@@ -242,15 +249,16 @@ public class DatabaseManager {
     /**
      * Inserts a new game into the database
      *
-     * @param userId the ID of the user
-     * @param wordId the ID of the word
-     * @param word   the word to guess
+     * @param connection the database connection
+     * @param userId  the ID of the user
+     * @param wordId  the ID of the word
+     * @param word    the word to guess
      * @param guesses the guesses made by the user
      * @return the game ID of the inserted game
      */
-    private static int insertGame(int userId, int wordId, String word, String[] guesses) {
+    private static int insertGame(Connection connection, int userId, int wordId, String word, String[] guesses) {
         int gameId = -1;
-        try (Connection connection = connect()) {
+        try {
             String insertQuery = "INSERT INTO games (user_id, word_id, word_length, max_guesses, guesses_made, game_won) VALUES (?, ?, ?, ?, ?, ?)";
             var preparedStatement = connection.prepareStatement(insertQuery, Statement.RETURN_GENERATED_KEYS);
             preparedStatement.setInt(1, userId);
@@ -281,14 +289,15 @@ public class DatabaseManager {
     /**
      * Inserts a new guess into the database
      *
+     * @param connection the database connection
      * @param gameId        the ID of the game
      * @param userId        the ID of the user
      * @param wordId        the ID of the word
      * @param guess         the guess made by the user
      * @param guessPosition the position of the guess in the game
      */
-    private static void insertGuess(int gameId, int userId, int wordId, String guess, int guessPosition) {
-        try (Connection connection = connect()) { // TODO FIX TIMESTAMP TO BE WHEN GUESS WAS MADE
+    private static void insertGuess(Connection connection, int gameId, int userId, int wordId, String guess, int guessPosition) {
+        try { // TODO FIX TIMESTAMP TO BE WHEN GUESS WAS MADE
             String insertQuery = "INSERT INTO guesses (game_id, user_id, word_id, guess, guess_position) VALUES (?, ?, ?, ?, ?)";
             var preparedStatement = connection.prepareStatement(insertQuery);
             preparedStatement.setInt(1, gameId);
@@ -305,19 +314,20 @@ public class DatabaseManager {
     /**
      * Inserts a new letter into the database
      *
+     * @param connection the database connection
      * @param letter the letter to insert
      * @return the letter ID of the inserted letter
      */
-    private static int insertLetter(String letter) {
-        int id = getLetterId(letter);
-        try (Connection connection = connect()) {
+    private static int insertLetter(Connection connection, String letter) {
+        int id = getLetterId(connection, letter);
+        try {
             if (id == -1) {
                 String insertQuery = "INSERT INTO letters (letter) VALUES (?)";
                 var preparedInsertStatement = connection.prepareStatement(insertQuery);
                 preparedInsertStatement.setString(1, letter);
                 preparedInsertStatement.executeUpdate();
 
-                id = getLetterId(letter);
+                id = getLetterId(connection, letter);
             }
 
             String updateQuery = "UPDATE letters SET times_used = times_used + 1 WHERE letter_id = ?";
@@ -333,12 +343,13 @@ public class DatabaseManager {
     /**
      * Gets the letter ID of the given letter
      *
+     * @param connection the database connection
      * @param letter the letter to get the ID of
      * @return the letter ID of the given letter, or -1 if it doesn't exist
      */
-    private static int getLetterId(String letter) {
+    private static int getLetterId(Connection connection, String letter) {
         int id = -1;
-        try (Connection connection = connect()) {
+        try {
             String query = "SELECT letter_id FROM letters WHERE letter = ?";
             var preparedStatement = connection.prepareStatement(query);
             preparedStatement.setString(1, letter);
@@ -355,11 +366,12 @@ public class DatabaseManager {
     /**
      * Inserts a new user-letter pair into the database
      *
+     * @param connection the database connection
      * @param userId   the ID of the user
      * @param letterId the ID of the letter
      */
-    private static void insertUserLetter(int userId, int letterId) {
-        try (Connection connection = connect()) {
+    private static void insertUserLetter(Connection connection, int userId, int letterId) {
+        try {
             String selectQuery = "SELECT * FROM user_letters WHERE user_id = ? AND letter_id = ?";
             var preparedSelectStatement = connection.prepareStatement(selectQuery);
             preparedSelectStatement.setInt(1, userId);
@@ -387,11 +399,12 @@ public class DatabaseManager {
     /**
      * Inserts a new word-letter pair into the database
      *
+     * @param connection the database connection
      * @param wordId   the ID of the word
      * @param letterId the ID of the letter
      */
-    private static void insertWordLetter(int wordId, int letterId) {
-        try (Connection connection = connect()) {
+    private static void insertWordLetter(Connection connection, int wordId, int letterId) {
+        try {
             String selectQuery = "SELECT * FROM word_letters WHERE word_id = ? AND letter_id = ?";
             var preparedSelectStatement = connection.prepareStatement(selectQuery);
             preparedSelectStatement.setInt(1, wordId);

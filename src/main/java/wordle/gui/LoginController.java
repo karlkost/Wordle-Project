@@ -69,7 +69,7 @@ public class LoginController {
     }
 
     /**
-     * checking if the log in details are valid
+     * checking if the login details are valid
      */
     @FXML
     private void onLoginClicked() {

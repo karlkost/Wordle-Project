@@ -40,6 +40,8 @@ public class WordleController {
     @FXML
     private Button settingsButton;
     @FXML
+    private Button getHintButton;
+    @FXML
     private Button newGameButton;
 
     @FXML
@@ -130,19 +132,30 @@ public class WordleController {
     @FXML
     private void onKeyPressed(KeyEvent keyEvent) {
         KeyCode code = keyEvent.getCode();
+        int gameFinished = 0;
         for (int gameIndex = 0; gameIndex < games.size(); gameIndex++) {
             WordleGame game = games.get(gameIndex);
             if (code.isLetterKey()) {
                 game.addLetter(code.toString());
             } else if (code == KeyCode.ENTER) {
                 game.enter(gameIndex);
+
+                if (game.getGameState()) {
+                    gameFinished++;
+                }
             } else if (code == KeyCode.BACK_SPACE) {
                 game.backspace();
             }
         }
 
+        //focuses the game so when you press enter it doesn't press the hint button again
         gameGrid.requestFocus();
+        if (gameFinished == games.size()) {
+            newGameButton.setDisable(false);
+            getHintButton.setDisable(true);
+        }
     }
+
     /**
      * the button method for mouse events
      * @param mouseEvent the mouse click from the user
@@ -150,15 +163,25 @@ public class WordleController {
     @FXML
     private void onMouseClicked(MouseEvent mouseEvent) {
         String letter = ((KeyboardTile) mouseEvent.getSource()).getLetter();
+        int gameFinished = 0;
         for (int gameIndex = 0; gameIndex < games.size(); gameIndex++) {
             WordleGame game = games.get(gameIndex);
             if (letter.length() == 1 && Character.isLetter(letter.charAt(0))) {
                 game.addLetter(letter);
             } else if (letter.equals("ENTER")) {
                 game.enter(gameIndex);
+
+                if (game.getGameState()) {
+                    gameFinished++;
+                }
             } else if (letter.equals("BACK")) {
                 game.backspace();
             }
+        }
+
+        if (gameFinished == games.size()) {
+            newGameButton.setDisable(false);
+
         }
     }
 
@@ -327,14 +350,26 @@ public class WordleController {
     public void getHint() {
         int randomGame = new Random().nextInt(games.size());
         WordleGame game = games.get(randomGame);
+
+        //if there is multiple games, get a random game that is not already won
+        while (game.getGameState()) {
+            randomGame = new Random().nextInt(games.size());
+            game = games.get(randomGame);
+        }
+
         String letterAndPosition = game.getHint(randomGame);
 
+        //makes sure that the user has hints remaining
         if (!letterAndPosition.isEmpty()) {
+            //gets the letter hint
             String letter = letterAndPosition.substring(0, letterAndPosition.length() - 1);
+            //gets the location of the letter
             int position = Integer.parseInt(letterAndPosition
                     .substring(letterAndPosition.length() - 1));
 
+            //displays the letter to all games
             for (int i = 0; i < games.size(); i++) {
+                //letter will already be displayed in given game
                 if (i != randomGame) {
                     game = games.get(i);
                     game.addLetterAtPosition(letter, position);
@@ -348,9 +383,9 @@ public class WordleController {
 
     @FXML
     private void newGame() {
-        for (WordleGame game : games) {
-            game.resetGame();
-        } // TODO make the button show up again
+        addWordleGame(0);
+        getHintButton.setDisable(false);
+        newGameButton.setDisable(true);
     }
 
     public void toggleChallenge() {

@@ -78,12 +78,7 @@ public class WordleGame {
 
         //creating hints
         referenceWordHints = new HashMap<>();
-
-        int randomWordLength = randomWord.length();
-        for (int i = 0; i < randomWordLength; i++) {
-            String letter = randomWord.substring(i, i+1);
-            referenceWordHints.put(i, letter);
-        }
+        createHints(randomWord);
     }
 
     /**
@@ -116,6 +111,9 @@ public class WordleGame {
         if (keyboard != null) {
             keyboard.clearKeyboard();
         }
+
+        referenceWordHints.clear();
+        createHints(randomWord);
     }
 
     /**
@@ -125,18 +123,30 @@ public class WordleGame {
      * @param letter The letter to add to the current guess.
      */
     public void addLetter(String letter) {
-        if (letterPos < wordLength && guessPos < maxGuesses) {
+        if (!wordleGrid.getLetter(guessPos, letterPos).equals("") && letterPos <= wordLength - 1 && !gameWon) {
+            //checks to see if there are any more letters already entered
+            while (!wordleGrid.getLetter(guessPos, letterPos).equals("")) {
+                letterPos++;
+            }
+            //enters the next letter the user entered to not overwrite and letters from hints
+            wordleGrid.setLetter(guessPos, letterPos, letter);
+            //goes to next position for user
+            letterPos++;
+        } else if (letterPos < wordLength && guessPos < maxGuesses && !gameWon) {
             wordleGrid.setLetter(guessPos, letterPos, letter);
             letterPos++;
         }
     }
 
+    /**
+     * Adds a letter to the current guess at a specified position
+     *
+     * @param letter - letter being added
+     * @param position - position of the letter being added
+     */
     public void addLetterAtPosition(String letter, int position) {
-        if (position < wordLength && guessPos < maxGuesses) {
+        if (position < wordLength && guessPos < maxGuesses && !gameWon) {
             wordleGrid.setLetter(guessPos, position, letter);
-            if (letterPos < wordLength-1) {
-                letterPos++;
-            }
         }
     }
 
@@ -202,6 +212,21 @@ public class WordleGame {
         return hintLetter + hintPosition;
     }
 
+    public boolean getGameState() {
+        return gameWon || guessPos == maxGuesses;
+    }
+
+    /**
+     * Stores the hints in a hashmap as (position, letter)
+     *
+     * @param word - reference word to create the hints
+     */
+    private void createHints(String word) {
+        for (int i = 0; i < word.length(); i++) {
+            String letter = word.substring(i, i+1);
+            referenceWordHints.put(i, letter);
+        }
+    }
 
     /**
      * Checks a guessed word against the correct word and updates tile states accordingly.

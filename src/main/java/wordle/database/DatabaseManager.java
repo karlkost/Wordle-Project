@@ -9,6 +9,7 @@ package wordle.database;
 import java.sql.*;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 /**
  * DatabaseManager is a utility class for managing database connections and operations.
@@ -24,6 +25,21 @@ public class DatabaseManager {
 
     private static Connection connect() throws SQLException {
         return DriverManager.getConnection(URL, USER, PASSWORD);
+    }
+
+    /**
+     * Closes the database connection and shuts down the executor service.
+     */
+    public static void shutdown() {
+        EXECUTOR.shutdown(); // Stop accepting new tasks
+        try {
+            if (!EXECUTOR.awaitTermination(60, TimeUnit.SECONDS)) {
+                EXECUTOR.shutdownNow(); // Force shutdown if tasks are taking too long
+            }
+        } catch (InterruptedException e) {
+            EXECUTOR.shutdownNow();
+            Thread.currentThread().interrupt(); // Preserve interruption status
+        }
     }
 
     public static void main(String[] args) {
@@ -70,7 +86,6 @@ public class DatabaseManager {
                 }
             }
         });
-        EXECUTOR.shutdown();
     }
 
     /**

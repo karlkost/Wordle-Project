@@ -41,9 +41,10 @@ public class WordleController {
     private Button settingsButton;
     @FXML
     private Button newGameButton;
-
     @FXML
     private Button logoutButton;
+
+    private Stage mainStage;
 
     /**
      * How many letters the word is
@@ -81,6 +82,10 @@ public class WordleController {
     private void initialize() {
         gameGrid.setFocusTraversable(true);
         addWordleGame(1);
+    }
+
+    public void setStage(Stage stage) {
+        this.mainStage = stage;
     }
 
     public void addWordleGame(int count) {
@@ -254,9 +259,6 @@ public class WordleController {
 
             // creating a admin controller class
             AdminController controller = loader.getController();
-
-            System.out.println("Controller instance: " + controller);
-
 
             // Passing the WordleController reference to AdminController (if needed)
             controller.setWordleController(this);

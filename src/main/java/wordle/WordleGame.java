@@ -42,7 +42,7 @@ public class WordleGame {
     private int guessPos = 0;
 
     private int numHints = 3;
-    private HashMap<Integer, String> referenceWordHints;
+    private final HashMap<Integer, String> referenceWordHints;
 
     private final WordValidator wordValidator;
     private final WordDatabase wordDatabase;
@@ -51,7 +51,7 @@ public class WordleGame {
     private boolean gameWon = false;
 
     // TODO: TURN ON IF YOU WANT TO PRINT THE WORD
-    private boolean DEBUG = true;
+    private final boolean DEBUG = true;
 
     /**
      * Constructs a new Wordle game with a specified grid size and keyboard.
@@ -124,7 +124,7 @@ public class WordleGame {
      * @param letter The letter to add to the current guess.
      */
     public void addLetter(String letter) {
-        if (!wordleGrid.getLetter(guessPos, letterPos).equals("") && letterPos <= wordLength - 1 && !gameWon) {
+        if (!wordleGrid.getLetter(guessPos, letterPos).isEmpty() && letterPos <= wordLength - 1 && !gameWon) {
             //checks to see if there are any more letters already entered
             checkTypedLetters();
             //enters the next letter the user entered to not overwrite and letters from hints
@@ -139,7 +139,7 @@ public class WordleGame {
     }
 
     private void checkTypedLetters() {
-        while (!wordleGrid.getLetter(guessPos, letterPos).equals("")) {
+        while (!wordleGrid.getLetter(guessPos, letterPos).isEmpty()) {
             letterPos++;
         }
     }
@@ -193,7 +193,7 @@ public class WordleGame {
     }
 
     public String getHint(int gameIndex) {
-        if (numHints <= 0 || referenceWordHints.size() == 0) {
+        if (numHints <= 0 || referenceWordHints.isEmpty()) {
             System.out.println("Out of hints");
             return "";
         }

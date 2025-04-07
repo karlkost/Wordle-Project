@@ -453,4 +453,6 @@ public class DatabaseManager {
             System.out.println("There was an error inserting the word letter: " + e.getMessage());
         }
     }
+
+
 }

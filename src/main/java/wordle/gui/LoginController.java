@@ -81,6 +81,7 @@ public class LoginController {
      */
     private void validateLogin() {
 
+        // TODO PASSWORD FIELD IN LOGIN MENU
         // retrieving the password and the username
         String username = usernameField.getText();
         String password = passwordField.getText();

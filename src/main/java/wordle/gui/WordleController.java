@@ -296,7 +296,6 @@ public class WordleController {
 
             // printing out an error message in case things go wrong
             System.out.println("Error Opening the Window!");
-            exception.printStackTrace();
         }
     }
 

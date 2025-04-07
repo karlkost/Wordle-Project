@@ -1,18 +1,47 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.scene.control.Label?>
-<?import javafx.scene.layout.Pane?>
-<?import javafx.scene.text.Text?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
 
-<Pane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="wordle.gui.AdminController">
+
+<VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="600.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="wordle.gui.AdminController">
    <children>
-      <Text layoutX="131.0" layoutY="154.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Most Common Guessed Word:" wrappingWidth="186.251953125" />
-      <Text layoutX="131.0" layoutY="196.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Least Common Guessed Word:" wrappingWidth="186.251953125" />
-      <Label fx:id="mostCommon" layoutX="327.0" layoutY="141.0" prefHeight="17.0" prefWidth="102.0" text="Not Available" />
-      <Label fx:id="leastCommon" layoutX="327.0" layoutY="183.0" prefHeight="17.0" prefWidth="102.0" text="Not Available" />
-      <Text layoutX="131.0" layoutY="171.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Most Common Guessed Letter:" wrappingWidth="186.251953125" />
-      <Label fx:id="mostCommonLetter" layoutX="327.0" layoutY="158.0" prefHeight="17.0" prefWidth="102.0" text="Not Available" />
-      <Text layoutX="131.0" layoutY="213.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Least Common Guessed Letter:" wrappingWidth="186.251953125" />
-      <Label fx:id="leastCommonLetter" layoutX="327.0" layoutY="200.0" prefHeight="17.0" prefWidth="102.0" text="Not Available" />
+      <VBox prefHeight="150.0" prefWidth="600.0">
+         <children>
+            <Label text="Additional word list here {issue 30}" />
+            <Label text="Excluded word list here {issue 34}" />
+            <Label text="manually selecting word here {issue 35 + 27} " />
+            <Label text="user view switch here {issue 38}" />
+            <Label text="view keylogging {issue 29}" />
+            <Label text="AI solution {issue 14}" />
+         </children>
+      </VBox>
+      <HBox prefHeight="200.0" prefWidth="600.0">
+         <children>
+            <ScrollPane hbarPolicy="NEVER" prefHeight="200.0" prefWidth="150.0">
+               <content>
+                  <ListView fx:id="wordsView" prefHeight="200.0" prefWidth="150.0" />
+               </content>
+            </ScrollPane>
+            <ScrollPane hbarPolicy="NEVER" prefHeight="200.0" prefWidth="150.0">
+               <content>
+                  <ListView fx:id="lettersView" prefHeight="200.0" prefWidth="150.0" />
+               </content>
+            </ScrollPane>
+            <ScrollPane hbarPolicy="NEVER" prefHeight="200.0" prefWidth="150.0">
+               <content>
+                  <ListView prefHeight="200.0" prefWidth="150.0" />
+               </content>
+            </ScrollPane>
+            <ScrollPane hbarPolicy="NEVER" prefHeight="200.0" prefWidth="150.0">
+               <content>
+                  <ListView prefHeight="200.0" prefWidth="150.0" />
+               </content>
+            </ScrollPane>
+         </children>
+      </HBox>
    </children>
-</Pane>
+</VBox>

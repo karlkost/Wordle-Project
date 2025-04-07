@@ -48,6 +48,8 @@ public class WordleGame {
     private final WordDatabase wordDatabase;
     private final WordleKeyboard keyboard;
 
+    private final String username;
+
     private boolean gameWon = false;
 
     // TODO: TURN ON IF YOU WANT TO PRINT THE WORD
@@ -65,6 +67,7 @@ public class WordleGame {
     public WordleGame(int maxGuesses, int wordLength, String wordFile, String username, WordleKeyboard keyboard) {
         this.maxGuesses = maxGuesses;
         this.wordLength = wordLength;
+        this.username = username;
         wordleGrid = new WordleGrid(maxGuesses, wordLength);
         this.keyboard = keyboard;
 
@@ -180,7 +183,7 @@ public class WordleGame {
                 }
             }
             if (guessPos == maxGuesses || gameWon) {
-                DatabaseManager.saveStats(null, wordValidator.getReferenceWord(), wordleGrid.getGuesses());
+                DatabaseManager.saveStats(username, wordValidator.getReferenceWord(), wordleGrid.getGuesses());
             }
         }
     }

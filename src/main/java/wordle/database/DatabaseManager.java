@@ -64,26 +64,30 @@ public class DatabaseManager {
             try (Connection connection = connect()) {
                 int userId = getUserId(connection, username);
 
+                int guessesMade = 0;
+                for (String guess : guesses) {
+                    if (guess != null && !guess.isEmpty()) {
+                        guessesMade++;
+                    }
+                }
+                updateUserStats(connection, userId, guessesMade, guesses[guessesMade - 1].equals(word));
+
                 int wordId = insertWord(connection, word);
 
                 insertUserWord(connection, userId, wordId);
 
                 int gameId = insertGame(connection, userId, wordId, word, guesses);
 
-                for (int guessPosition = 0; guessPosition < guesses.length; guessPosition++) {
+                for (int guessPosition = 0; guessPosition < guessesMade; guessPosition++) {
                     String guess = guesses[guessPosition];
-                    if (guess != null && !guess.isEmpty()) {
-                        insertGuess(connection, gameId, userId, wordId, guess, guessPosition + 1);
-                    }
+                    insertGuess(connection, gameId, userId, wordId, guess, guessPosition + 1);
                 }
 
-                for (String guess : guesses) {
-                    if (guess != null && !guess.isEmpty()) {
-                        for (char letter : guess.toCharArray()) {
-                            int letterId = insertLetter(connection, String.valueOf(letter));
-                            insertUserLetter(connection, userId, letterId);
-                            insertWordLetter(connection, wordId, letterId);
-                        }
+                for (int guessPosition = 0; guessPosition < guessesMade; guessPosition++) {
+                    for (char letter : guesses[guessPosition].toCharArray()) {
+                        int letterId = insertLetter(connection, String.valueOf(letter));
+                        insertUserLetter(connection, userId, letterId);
+                        insertWordLetter(connection, wordId, letterId);
                     }
                 }
             } catch (SQLException e) {
@@ -119,7 +123,7 @@ public class DatabaseManager {
      * Gets the user ID of the given username
      *
      * @param connection the database connection
-     * @param username the username to get the ID of
+     * @param username   the username to get the ID of
      * @return the user ID of the given username, or -1 if it doesn't exist
      */
     private static int getUserId(Connection connection, String username) {
@@ -136,6 +140,19 @@ public class DatabaseManager {
             System.out.println("There was an error getting the user ID: " + e.getMessage());
         }
         return id;
+    }
+
+    private static void updateUserStats(Connection connection, int userId, int totalGuesses, boolean gameWon) {
+        try {
+            String query = "UPDATE users SET total_games_played = total_games_played + 1, total_guesses_made = total_guesses_made + ?, total_wins = total_wins + ? WHERE user_id = ?";
+            var preparedStatement = connection.prepareStatement(query);
+            preparedStatement.setInt(1, totalGuesses);
+            preparedStatement.setInt(2, gameWon ? 1 : 0);
+            preparedStatement.setInt(3, userId);
+            preparedStatement.executeUpdate();
+        } catch (SQLException e) {
+            System.out.println("There was an error updating the user stats: " + e.getMessage());
+        }
     }
 
     /**
@@ -165,7 +182,7 @@ public class DatabaseManager {
      * Inserts a new word into the database
      *
      * @param connection the database connection
-     * @param word the word to insert
+     * @param word       the word to insert
      * @return the word ID of the inserted word
      */
     private static int insertWord(Connection connection, String word) {
@@ -194,7 +211,7 @@ public class DatabaseManager {
      * Gets the word ID of the given word
      *
      * @param connection the database connection
-     * @param word the word to get the ID of
+     * @param word       the word to get the ID of
      * @return the word ID of the given word, or -1 if it doesn't exist
      */
     private static int getWordId(Connection connection, String word) {
@@ -217,8 +234,8 @@ public class DatabaseManager {
      * Inserts a new user-word pair into the database
      *
      * @param connection the database connection
-     * @param userId the ID of the user
-     * @param wordId the ID of the word
+     * @param userId     the ID of the user
+     * @param wordId     the ID of the word
      */
     private static void insertUserWord(Connection connection, int userId, int wordId) {
         try {
@@ -250,10 +267,10 @@ public class DatabaseManager {
      * Inserts a new game into the database
      *
      * @param connection the database connection
-     * @param userId  the ID of the user
-     * @param wordId  the ID of the word
-     * @param word    the word to guess
-     * @param guesses the guesses made by the user
+     * @param userId     the ID of the user
+     * @param wordId     the ID of the word
+     * @param word       the word to guess
+     * @param guesses    the guesses made by the user
      * @return the game ID of the inserted game
      */
     private static int insertGame(Connection connection, int userId, int wordId, String word, String[] guesses) {
@@ -289,7 +306,7 @@ public class DatabaseManager {
     /**
      * Inserts a new guess into the database
      *
-     * @param connection the database connection
+     * @param connection    the database connection
      * @param gameId        the ID of the game
      * @param userId        the ID of the user
      * @param wordId        the ID of the word
@@ -315,7 +332,7 @@ public class DatabaseManager {
      * Inserts a new letter into the database
      *
      * @param connection the database connection
-     * @param letter the letter to insert
+     * @param letter     the letter to insert
      * @return the letter ID of the inserted letter
      */
     private static int insertLetter(Connection connection, String letter) {
@@ -344,7 +361,7 @@ public class DatabaseManager {
      * Gets the letter ID of the given letter
      *
      * @param connection the database connection
-     * @param letter the letter to get the ID of
+     * @param letter     the letter to get the ID of
      * @return the letter ID of the given letter, or -1 if it doesn't exist
      */
     private static int getLetterId(Connection connection, String letter) {
@@ -367,8 +384,8 @@ public class DatabaseManager {
      * Inserts a new user-letter pair into the database
      *
      * @param connection the database connection
-     * @param userId   the ID of the user
-     * @param letterId the ID of the letter
+     * @param userId     the ID of the user
+     * @param letterId   the ID of the letter
      */
     private static void insertUserLetter(Connection connection, int userId, int letterId) {
         try {
@@ -400,8 +417,8 @@ public class DatabaseManager {
      * Inserts a new word-letter pair into the database
      *
      * @param connection the database connection
-     * @param wordId   the ID of the word
-     * @param letterId the ID of the letter
+     * @param wordId     the ID of the word
+     * @param letterId   the ID of the letter
      */
     private static void insertWordLetter(Connection connection, int wordId, int letterId) {
         try {

@@ -142,6 +142,14 @@ public class DatabaseManager {
         return id;
     }
 
+    /**
+     * Updates the user statistics in the database
+     *
+     * @param connection   the database connection
+     * @param userId       the ID of the user
+     * @param totalGuesses the total number of guesses made by the user
+     * @param gameWon      whether the game was won or not
+     */
     private static void updateUserStats(Connection connection, int userId, int totalGuesses, boolean gameWon) {
         try {
             String query = "UPDATE users SET total_games_played = total_games_played + 1, total_guesses_made = total_guesses_made + ?, total_wins = total_wins + ? WHERE user_id = ?";

@@ -487,4 +487,46 @@ public class DatabaseManager {
         }
         return letters;
     }
+
+    public static List<GuessStat> getMostCommonGuesses(int limit) {
+        List<GuessStat> guessStats = new ArrayList<>();
+        String query = "SELECT guess, COUNT(*) AS timesUsed, AVG(guess_position) AS avgPosition " +
+                "FROM guesses GROUP BY guess ORDER BY timesUsed DESC LIMIT ?";
+        try (Connection connection = connect()) {
+            var preparedStatement = connection.prepareStatement(query);
+            preparedStatement.setInt(1, limit);
+            var resultSet = preparedStatement.executeQuery();
+            while (resultSet.next()) {
+                String guess = resultSet.getString("guess");
+                int timesUsed = resultSet.getInt("timesUsed");
+                double avgPosition = resultSet.getDouble("avgPosition");
+                guessStats.add(new GuessStat(guess, timesUsed, avgPosition));
+            }
+        } catch (SQLException e) {
+            System.out.println("Error retrieving most common guesses: " + e.getMessage());
+        }
+        return guessStats;
+    }
+
+    public static List<UserStat> getMostCommonUsers(int limit) {
+        List<UserStat> topUsers = new ArrayList<>();
+        String query = "SELECT username, total_games_played, total_guesses_made, total_wins " +
+                "FROM users " +
+                "ORDER BY total_games_played DESC, total_wins DESC LIMIT ?";
+        try (Connection connection = connect()) {
+            var preparedStatement = connection.prepareStatement(query);
+            preparedStatement.setInt(1, limit);
+            var resultSet = preparedStatement.executeQuery();
+            while (resultSet.next()) {
+                String username = resultSet.getString("username");
+                int totalGames = resultSet.getInt("total_games_played");
+                int totalGuesses = resultSet.getInt("total_guesses_made");
+                int totalWins = resultSet.getInt("total_wins");
+                topUsers.add(new UserStat(username, totalGames, totalGuesses, totalWins));
+            }
+        } catch (SQLException e) {
+            System.out.println("Error retrieving top users: " + e.getMessage());
+        }
+        return topUsers;
+    }
 }

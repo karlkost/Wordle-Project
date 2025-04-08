@@ -1,7 +1,7 @@
 /**
  *
  */
-package wordle.gui;
+package wordle.gui.controller;
 
 import javafx.application.Platform;
 import javafx.fxml.FXML;
@@ -23,6 +23,8 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import wordle.WordleGame;
+import wordle.gui.ui.KeyboardTile;
+import wordle.gui.ui.WordleKeyboard;
 
 
 public class WordleController {
@@ -288,6 +290,7 @@ public class WordleController {
      */
     @FXML
     private void openAdminMenu() {
+        // Todo make sure admin menu is only allowed for admins
 
         // creating a new stage object
         Stage adminStage = new Stage();
@@ -373,6 +376,7 @@ public class WordleController {
     }
 
     public void getHint() {
+        // TODO hint button should be disabled once they are out of hints
         int randomGame = new Random().nextInt(games.size());
         WordleGame game = games.get(randomGame);
 

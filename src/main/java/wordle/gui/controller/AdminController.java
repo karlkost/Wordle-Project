@@ -4,7 +4,7 @@
  * @author Michael Wood
  * Created: 4/7/2025
  */
-package wordle.gui;
+package wordle.gui.controller;
 
 import javafx.application.Platform;
 import javafx.fxml.FXML;
@@ -16,6 +16,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import wordle.database.*;
+import wordle.database.records.*;
 
 import java.util.ArrayList;
 import java.util.List;

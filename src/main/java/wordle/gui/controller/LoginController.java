@@ -1,4 +1,4 @@
-package wordle.gui;
+package wordle.gui.controller;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -92,6 +92,7 @@ public class LoginController {
         boolean confirmNumerical = verifyNumericalPassword(password);
         boolean confirmUsername = verifyUsernameLength(username);
         boolean confirmNoSpaceSemiColon = noSemiColonSpaceCheck(password);
+        boolean confirmCharacterPresence = verifyCharacterPresence(password);
 
         if (mode.equals("Login")) {
             if (DatabaseManager.validateLogin(username, password)) {
@@ -101,9 +102,16 @@ public class LoginController {
                 errorField.setText("Invalid username or password");
             }
         } else if (mode.equals("Sign Up")) {
+
+            // checks if there are atleast more than 2 characters
+            if(!confirmCharacterPresence) {
+                errorField.setText("Password needs to atleast 2 characters");
+                return;
+            }
+
             // checks if the password is the correct length
             if (!confirmLength) {
-                errorField.setText("Password needs to be 8 to 255 characters long");
+                errorField.setText("Password has to be 8 to 255 characters");
                 return;
             }
 
@@ -236,12 +244,39 @@ public class LoginController {
         }
 
         // checking if number of numerical characters is between 1 to 3
-        if (numCount >= 1 && numCount <= 3) {
+        if (numCount >= 3) {
             isValid = true;
         }
 
         // return the boolean decision
         return isValid;
+    }
+
+
+    /**
+     * method for verifying if there are two or more characters in 
+     * 
+     * @param password the password being entered
+     * @return the boolean decision
+     */
+    public static boolean verifyCharacterPresence(String password) {
+
+        boolean isValid = false;
+        int numCount = 0;
+
+        for(int i =0; i < password.length(); i++) {
+            if(Character.isLetter(password.charAt(i))) {
+                numCount++;
+            }
+        }
+
+        if(numCount >= 2) {
+            isValid = true;
+        }
+
+        // return the boolean
+        return isValid;
+
     }
 
 }

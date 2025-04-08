@@ -93,11 +93,8 @@ public class WordleController {
 
         //if the referenceWordQueue is not empty
         if (!referenceWordQueue.isEmpty()) {
-            //get the first entry of a list of reference words
-            for (String word : referenceWordQueue.remove(0)) {
-                //add them to the current word list
-                referenceWordList.add(word);
-            }
+            //add them to the current word list
+            referenceWordList.addAll(referenceWordQueue.remove(0));
         }
 
         if (games.size() + count < 1) {
@@ -109,6 +106,11 @@ public class WordleController {
 
         gameGrid.getChildren().clear();
         int gameCount = games.size() + count;
+
+        if (games.size() != gameCount) {
+            referenceWordQueue.clear();
+        }
+
         games.clear();
 
         // Recreate word games and add new one so they are synced
@@ -346,6 +348,10 @@ public class WordleController {
         }
     }
 
+    public void addReferenceWordList(List<String> newReferenceWordList) {
+        referenceWordQueue.add(newReferenceWordList);
+    }
+
     public void setWordDatabase(String fileName) {
         wordFile = fileName;
         addWordleGame(0); // Reloads the games with the new word file
@@ -353,6 +359,7 @@ public class WordleController {
 
     public void setWordLength(int wordLength) {
         this.wordLength = wordLength;
+        referenceWordQueue.clear();
         addWordleGame(0); // Reloads the games with the new word length
     }
 
@@ -412,5 +419,13 @@ public class WordleController {
 
     public void updateStats() {
         // TODO
+    }
+
+    public int getWordLength() {
+        return wordLength;
+    }
+
+    public int getGameCount() {
+        return games.size();
     }
 }

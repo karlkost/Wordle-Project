@@ -8,9 +8,17 @@ package wordle.gui;
 
 import javafx.application.Platform;
 import javafx.fxml.FXML;
+import javafx.scene.Scene;
+import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
+import javafx.scene.control.TextArea;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import wordle.database.*;
+
+import java.util.ArrayList;
+import java.util.List;
 
 
 public class AdminController {
@@ -61,6 +69,32 @@ public class AdminController {
      */
     public void setAdminStage(Stage adminStage) {
         this.adminStage = adminStage;
+    }
+
+    @FXML
+    public void getNewReferenceWords() {
+        //getting information to process input words from controller
+        int wordLength = wordleController.getWordLength();
+        int gameCount  = wordleController.getGameCount();
+        List<TextArea> textBoxes = new ArrayList<>();
+
+        Stage wordInput = new Stage();
+        VBox vBox = new VBox();
+
+        for (int i = 0; i < gameCount; i++) {
+            Label boxLabel = new Label("Game " + (i + 1));
+            TextArea textArea = new TextArea();
+            textBoxes.add(textArea);
+
+            vBox.getChildren().addAll(new HBox(boxLabel, textArea));
+        }
+        Label errorLabel = new Label("");
+        vBox.getChildren().add(new HBox(errorLabel));
+
+        wordInput.setScene(new Scene(vBox, 300, 300));
+        wordInput.show();
+
+
     }
 
 }

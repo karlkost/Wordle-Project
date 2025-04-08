@@ -52,7 +52,7 @@ public class AdminController {
         wordsView.getItems().setAll(stats.getWords());
         lettersView.getItems().setAll(stats.getLetters());
         guessesView.getItems().setAll(stats.getGuesses());
-        usersView.getItems().setAll(stats.getUsers());
+        usersView.getItems().setAll(stats.getUsers()); // TODO feature to click on user in list to open their individual stats
     }
 
     private void loadGameStats(AdminStats stats) {

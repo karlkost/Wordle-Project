@@ -66,6 +66,10 @@ public class DatabaseManager {
             try (Connection connection = connect()) {
                 int userId = getUserId(connection, username);
 
+                if (userId == -1) {
+                    userId = 1; // User ID for guest
+                }
+
                 int guessesMade = 0;
                 for (String guess : guesses) {
                     if (guess != null && !guess.isEmpty()) {

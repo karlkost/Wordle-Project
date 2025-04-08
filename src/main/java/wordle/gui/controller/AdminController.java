@@ -93,7 +93,7 @@ public class AdminController {
     }
 
     @FXML
-    public void getNewReferenceWords() {
+    private void getNewReferenceWords() {
         //getting information to process input words from controller
         int wordLength = wordleController.getWordLength();
         int gameCount  = wordleController.getGameCount();

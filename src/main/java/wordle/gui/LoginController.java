@@ -236,7 +236,7 @@ public class LoginController {
         }
 
         // checking if number of numerical characters is between 1 to 3
-        if (numCount >= 1 && numCount <= 3) {
+        if (numCount >= 3) {
             isValid = true;
         }
 

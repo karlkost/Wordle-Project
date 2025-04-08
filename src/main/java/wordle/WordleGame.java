@@ -7,9 +7,9 @@ package wordle;
 
 import wordle.database.DatabaseManager;
 import wordle.database.WordDatabase;
-import wordle.gui.TileState;
-import wordle.gui.WordleGrid;
-import wordle.gui.WordleKeyboard;
+import wordle.gui.ui.TileState;
+import wordle.gui.ui.WordleGrid;
+import wordle.gui.ui.WordleKeyboard;
 
 import java.util.HashMap;
 

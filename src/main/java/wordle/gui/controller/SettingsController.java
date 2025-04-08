@@ -1,4 +1,4 @@
-package wordle.gui;
+package wordle.gui.controller;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.ChoiceBox;

@@ -3,7 +3,7 @@
  * @author Michael Wood
  * Created: 3/26/2025
  */
-package wordle.gui;
+package wordle.gui.ui;
 
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;

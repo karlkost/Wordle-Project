@@ -8,12 +8,18 @@ package wordle.gui.controller;
 
 import javafx.application.Platform;
 import javafx.fxml.FXML;
+import javafx.scene.Scene;
+import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
-import javafx.scene.control.TreeItem;
-import javafx.scene.control.TreeView;
+import javafx.scene.control.TextArea;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import wordle.database.*;
 import wordle.database.records.*;
+
+import java.util.ArrayList;
+import java.util.List;
 
 
 public class AdminController {
@@ -26,8 +32,6 @@ public class AdminController {
     private ListView<GuessStat> guessesView;
     @FXML
     private ListView<UserStat> usersView;
-    @FXML
-    private TreeView<Object> gameTreeView;
 
     private WordleController wordleController;
     private Stage adminStage;
@@ -35,38 +39,18 @@ public class AdminController {
     @FXML
     private void initialize() {
         Platform.runLater(() -> {
-            loadStats();
+            fillLists();
         });
     }
 
-    private void loadStats() {
+    private void fillLists() {
         final int limit = 30;
         AdminStats stats = DatabaseManager.getAdminStats(limit);
         if (stats != null) {
-            fillLists(stats);
-            loadGameStats(stats);
-        }
-    }
-
-    private void fillLists(AdminStats stats) {
-        wordsView.getItems().setAll(stats.getWords());
-        lettersView.getItems().setAll(stats.getLetters());
-        guessesView.getItems().setAll(stats.getGuesses());
-        usersView.getItems().setAll(stats.getUsers()); // TODO feature to click on user in list to open their individual stats
-    }
-
-    private void loadGameStats(AdminStats stats) {
-        TreeItem<Object> rootItem = new TreeItem<>("Games");
-        rootItem.setExpanded(true);
-        gameTreeView.setRoot(rootItem);
-
-        for (GameStat game : stats.getGames()) {
-            TreeItem<Object> gameItem = new TreeItem<>(game);
-            rootItem.getChildren().add(gameItem);
-
-            for (GameGuessStat guess : game.getGuesses()) {
-                gameItem.getChildren().add(new TreeItem<>(guess));
-            }
+            wordsView.getItems().setAll(stats.getWords());
+            lettersView.getItems().setAll(stats.getLetters());
+            guessesView.getItems().setAll(stats.getGuesses());
+            usersView.getItems().setAll(stats.getUsers());
         }
     }
 
@@ -86,6 +70,32 @@ public class AdminController {
      */
     public void setAdminStage(Stage adminStage) {
         this.adminStage = adminStage;
+    }
+
+    @FXML
+    public void getNewReferenceWords() {
+        //getting information to process input words from controller
+        int wordLength = wordleController.getWordLength();
+        int gameCount  = wordleController.getGameCount();
+        List<TextArea> textBoxes = new ArrayList<>();
+
+        Stage wordInput = new Stage();
+        VBox vBox = new VBox();
+
+        for (int i = 0; i < gameCount; i++) {
+            Label boxLabel = new Label("Game " + (i + 1));
+            TextArea textArea = new TextArea();
+            textBoxes.add(textArea);
+
+            vBox.getChildren().addAll(new HBox(boxLabel, textArea));
+        }
+        Label errorLabel = new Label("");
+        vBox.getChildren().add(new HBox(errorLabel));
+
+        wordInput.setScene(new Scene(vBox, 300, 300));
+        wordInput.show();
+
+
     }
 
 }

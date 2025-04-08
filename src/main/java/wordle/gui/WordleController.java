@@ -38,6 +38,8 @@ public class WordleController {
     @FXML
     private Button statsButton;
     @FXML
+    private Button adminButton;
+    @FXML
     private Button settingsButton;
     @FXML
     private Button getHintButton;
@@ -265,16 +267,15 @@ public class WordleController {
 
         // creating a new stage object
         Stage adminStage = new Stage();
+        adminButton.setDisable(true);
 
         try {
-            // loading up the .fxml file
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/wordle/gui/admin.fxml"));
 
-            // loaidng up the .fxml file
+            // loading up the .fxml file
             Parent parent = loader.load();
 
-
-            // creating a admin controller class
+            // creating an admin controller class
             AdminController controller = loader.getController();
 
             // Passing the WordleController reference to AdminController (if needed)
@@ -292,10 +293,10 @@ public class WordleController {
             // displaying the administrator window
             adminStage.show();
 
+            adminStage.setOnCloseRequest(e -> adminButton.setDisable(false));
         } catch(IOException exception) {
-
-            // printing out an error message in case things go wrong
-            System.out.println("Error Opening the Window!");
+            System.out.println("Error Opening the admin menu");
+            adminButton.setDisable(false);
         }
     }
 

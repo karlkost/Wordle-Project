@@ -2,10 +2,8 @@
 
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ListView?>
-<?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
-
 
 <VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="600.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="wordle.gui.AdminController">
    <children>
@@ -21,26 +19,10 @@
       </VBox>
       <HBox prefHeight="200.0" prefWidth="600.0">
          <children>
-            <ScrollPane hbarPolicy="NEVER" prefHeight="200.0" prefWidth="150.0">
-               <content>
-                  <ListView fx:id="wordsView" prefHeight="200.0" prefWidth="150.0" />
-               </content>
-            </ScrollPane>
-            <ScrollPane hbarPolicy="NEVER" prefHeight="200.0" prefWidth="150.0">
-               <content>
-                  <ListView fx:id="lettersView" prefHeight="200.0" prefWidth="150.0" />
-               </content>
-            </ScrollPane>
-            <ScrollPane hbarPolicy="NEVER" prefHeight="200.0" prefWidth="150.0">
-               <content>
-                  <ListView prefHeight="200.0" prefWidth="150.0" />
-               </content>
-            </ScrollPane>
-            <ScrollPane hbarPolicy="NEVER" prefHeight="200.0" prefWidth="150.0">
-               <content>
-                  <ListView prefHeight="200.0" prefWidth="150.0" />
-               </content>
-            </ScrollPane>
+            <ListView fx:id="wordsView" prefHeight="200.0" prefWidth="150.0" />
+            <ListView fx:id="lettersView" prefHeight="200.0" prefWidth="150.0" />
+            <ListView fx:id="guessesView" prefHeight="200.0" prefWidth="150.0" />
+            <ListView fx:id="usersView" prefHeight="200.0" prefWidth="150.0" />
          </children>
       </HBox>
    </children>

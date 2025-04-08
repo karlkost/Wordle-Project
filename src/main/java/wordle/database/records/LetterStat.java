@@ -4,7 +4,7 @@
  * @author Michael Wood
  * Created: 4/7/2025
  */
-package wordle.database;
+package wordle.database.records;
 
 public class LetterStat {
 

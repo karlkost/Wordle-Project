@@ -7,7 +7,7 @@
  */
 package wordle;
 
-import wordle.gui.TileState;
+import wordle.gui.ui.TileState;
 
 import java.util.HashMap;
 

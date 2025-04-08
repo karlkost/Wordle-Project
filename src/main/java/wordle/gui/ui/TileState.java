@@ -3,7 +3,7 @@
  * @author Michael Wood
  * Created: 3/27/2025
  */
-package wordle.gui;
+package wordle.gui.ui;
 
 /**
  * Enum representing the state of a tile in the Wordle game.

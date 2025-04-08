@@ -1,7 +1,7 @@
 /**
  *
  */
-package wordle.gui;
+package wordle.gui.controller;
 
 import javafx.application.Platform;
 import javafx.fxml.FXML;
@@ -23,6 +23,8 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import wordle.WordleGame;
+import wordle.gui.ui.KeyboardTile;
+import wordle.gui.ui.WordleKeyboard;
 
 
 public class WordleController {

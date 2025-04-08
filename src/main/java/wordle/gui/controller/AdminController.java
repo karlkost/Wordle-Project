@@ -4,7 +4,7 @@
  * @author Michael Wood
  * Created: 4/7/2025
  */
-package wordle.gui;
+package wordle.gui.controller;
 
 import javafx.application.Platform;
 import javafx.fxml.FXML;
@@ -13,6 +13,7 @@ import javafx.scene.control.TreeItem;
 import javafx.scene.control.TreeView;
 import javafx.stage.Stage;
 import wordle.database.*;
+import wordle.database.records.*;
 
 
 public class AdminController {

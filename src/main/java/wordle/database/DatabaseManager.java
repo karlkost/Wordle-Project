@@ -6,6 +6,8 @@
  */
 package wordle.database;
 
+import wordle.database.records.*;
+
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
@@ -635,6 +637,13 @@ public class DatabaseManager {
         return games;
     }
 
+    /**
+     * Retrieves the guesses for a specific game from the database
+     *
+     * @param connection the database connection
+     * @param gameId     the ID of the game
+     * @return a list of GameGuessStat objects containing the guesses for the game
+     */
     private static List<GameGuessStat> getGuessesForGame(Connection connection, int gameId) {
         List<GameGuessStat> guesses = new ArrayList<>();
         String sql = "SELECT guess, guess_position, timestamp FROM guesses WHERE game_id = ? ORDER BY guess_position ASC";

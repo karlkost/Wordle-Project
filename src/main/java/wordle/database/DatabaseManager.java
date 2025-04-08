@@ -472,15 +472,18 @@ public class DatabaseManager {
                     CompletableFuture.supplyAsync(() -> getMostCommonGuesses(connection, limit), EXECUTOR);
             CompletableFuture<List<UserStat>> usersFuture =
                     CompletableFuture.supplyAsync(() -> getTopUsers(connection, limit), EXECUTOR);
+            CompletableFuture<List<GameStat>> gamesFuture =
+                    CompletableFuture.supplyAsync(() -> getRecentGames(connection, limit), EXECUTOR);
 
             // Wait for all tasks to complete
-            CompletableFuture.allOf(wordsFuture, lettersFuture, guessesFuture, usersFuture).join();
+            CompletableFuture.allOf(wordsFuture, lettersFuture, guessesFuture, usersFuture, gamesFuture).join();
 
             adminStats = new AdminStats(
                     wordsFuture.get(),
                     lettersFuture.get(),
                     guessesFuture.get(),
-                    usersFuture.get()
+                    usersFuture.get(),
+                    gamesFuture.get()
             );
 
         } catch (InterruptedException | ExecutionException e) {
@@ -592,5 +595,61 @@ public class DatabaseManager {
             System.out.println("Error retrieving top users: " + e.getMessage());
         }
         return topUsers;
+    }
+
+    /**
+     * Retrieves the recent games from the database
+     *
+     * @param connection the database connection
+     * @param limit      the limit for the number of results to retrieve
+     * @return a list of GameStat objects containing the recent games
+     */
+    private static List<GameStat> getRecentGames(Connection connection, int limit) {
+        List<GameStat> games = new ArrayList<>();
+        String sql = "SELECT g.game_id, u.username, w.word, g.game_mode, g.word_length, g.max_guesses, g.game_won, g.game_date " +
+                "FROM games g " +
+                "JOIN users u ON g.user_id = u.user_id " +
+                "JOIN words w ON g.word_id = w.word_id " +
+                "ORDER BY g.game_id DESC LIMIT ?";
+        try {
+            PreparedStatement stmt = connection.prepareStatement(sql);
+            stmt.setInt(1, limit);
+            ResultSet rs = stmt.executeQuery();
+            while (rs.next()) {
+                int gameId = rs.getInt("game_id");
+                String username = rs.getString("username");
+                String word = rs.getString("word");
+                String gameMode = rs.getString("game_mode");
+                int wordLength = rs.getInt("word_length");
+                int maxGuesses = rs.getInt("max_guesses");
+                Boolean gameWon = (Boolean) rs.getObject("game_won");
+                Timestamp gameDate = rs.getTimestamp("game_date");
+
+                List<GameGuessStat> guesses = getGuessesForGame(connection, gameId);
+
+                games.add(new GameStat(username, word, gameMode, wordLength, maxGuesses, gameWon, gameDate, guesses));
+            }
+        } catch (SQLException e) {
+            System.out.println("Error retrieving recent games: " + e.getMessage());
+        }
+        return games;
+    }
+
+    private static List<GameGuessStat> getGuessesForGame(Connection connection, int gameId) {
+        List<GameGuessStat> guesses = new ArrayList<>();
+        String sql = "SELECT guess, guess_position, timestamp FROM guesses WHERE game_id = ? ORDER BY guess_position ASC";
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setInt(1, gameId);
+            ResultSet rs = stmt.executeQuery();
+            while (rs.next()) {
+                String guess = rs.getString("guess");
+                int guessPosition = rs.getInt("guess_position");
+                Timestamp timestamp = rs.getTimestamp("timestamp");
+                guesses.add(new GameGuessStat(guess, guessPosition, timestamp));
+            }
+        } catch (SQLException e) {
+            System.out.println("Error retrieving guesses for game " + gameId + ": " + e.getMessage());
+        }
+        return guesses;
     }
 }

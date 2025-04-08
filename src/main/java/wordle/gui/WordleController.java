@@ -71,6 +71,7 @@ public class WordleController {
     private String wordFile;
 
     private final List<WordleGame> games;
+    private final List<List<String>> referenceWordQueue;
 
     public WordleController() {
         wordLength = 5;
@@ -78,6 +79,7 @@ public class WordleController {
         wordFile = "wordle-official.txt";
         loggedIn = false;
         games = new ArrayList<>();
+        referenceWordQueue = new ArrayList<>();
     }
 
     @FXML
@@ -87,6 +89,17 @@ public class WordleController {
     }
 
     public void addWordleGame(int count) {
+        List<String> referenceWordList = new ArrayList<>();
+
+        //if the referenceWordQueue is not empty
+        if (!referenceWordQueue.isEmpty()) {
+            //get the first entry of a list of reference words
+            for (String word : referenceWordQueue.remove(0)) {
+                //add them to the current word list
+                referenceWordList.add(word);
+            }
+        }
+
         if (games.size() + count < 1) {
             throw new IllegalArgumentException();
         }
@@ -100,7 +113,16 @@ public class WordleController {
 
         // Recreate word games and add new one so they are synced
         for (int i = 0; i < gameCount; i++) {
-            WordleGame game = new WordleGame(maxGuesses, wordLength, wordFile, username, keyboard);
+            //default word - if left blank its random
+            String referenceWord = "";
+
+            //checks for entries of strings
+            if (!referenceWordList.isEmpty()) {
+                //adds each entry to the current game being created
+                referenceWord = referenceWordList.get(i);
+            }
+
+            WordleGame game = new WordleGame(maxGuesses, wordLength, referenceWord, wordFile, username, keyboard);
             games.add(game);
 
             int row = i / 2;

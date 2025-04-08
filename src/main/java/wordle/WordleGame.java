@@ -64,7 +64,7 @@ public class WordleGame {
      * @param username The username of the player (can be null).
      * @param keyboard The keyboard used for input (can be null).
      */
-    public WordleGame(int maxGuesses, int wordLength, String wordFile, String username, WordleKeyboard keyboard) {
+    public WordleGame(int maxGuesses, int wordLength, String referenceWord, String wordFile, String username, WordleKeyboard keyboard) {
         this.maxGuesses = maxGuesses;
         this.wordLength = wordLength;
         this.username = username;
@@ -74,15 +74,25 @@ public class WordleGame {
         wordValidator = new WordValidator();
 
         wordDatabase = new WordDatabase(wordFile);
-        String randomWord = wordDatabase.getNewWord();
-        if (DEBUG) {
-            System.out.println(randomWord);
-        }
-        wordValidator.setReferenceWord(randomWord);
-
-        //creating hints
         referenceWordHints = new HashMap<>();
-        createHints(randomWord);
+
+        if (!referenceWord.isEmpty()) {
+            if (DEBUG) {
+                System.out.println(referenceWord);
+            }
+
+            wordValidator.setReferenceWord(referenceWord);
+            createHints(referenceWord);
+        } else {
+            String randomWord = wordDatabase.getNewWord();
+
+            if (DEBUG) {
+                System.out.println(randomWord);
+            }
+
+            wordValidator.setReferenceWord(randomWord);
+            createHints(randomWord);
+        }
     }
 
     /**
@@ -93,7 +103,7 @@ public class WordleGame {
      * @param wordFile The file containing the list of valid words.
      */
     public WordleGame(int maxGuesses, int wordLength, String wordFile) {
-        this(maxGuesses, wordLength, wordFile, null, null);
+        this(maxGuesses, wordLength, "", wordFile, null, null);
     }
 
     public WordleGrid getWordleGrid() {

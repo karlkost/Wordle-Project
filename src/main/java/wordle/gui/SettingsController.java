@@ -99,5 +99,4 @@ public class SettingsController {
             wordleController.setWordDatabase(currentFile);
         }
     }
-
 }

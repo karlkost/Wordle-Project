@@ -23,4 +23,9 @@ public class LetterStat {
     public int getTimesUsed() {
         return timesUsed;
     }
+
+    @Override
+    public String toString() {
+        return letter + " : " + timesUsed;
+    }
 }

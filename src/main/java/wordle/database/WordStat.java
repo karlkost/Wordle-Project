@@ -23,4 +23,9 @@ public class WordStat {
     public int getTimesPlayed() {
         return timesPlayed;
     }
+
+    @Override
+    public String toString() {
+        return word + " : " + timesPlayed;
+    }
 }

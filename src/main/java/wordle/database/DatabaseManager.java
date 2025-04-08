@@ -7,6 +7,8 @@
 package wordle.database;
 
 import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
@@ -454,5 +456,35 @@ public class DatabaseManager {
         }
     }
 
+    public static List<WordStat> getMostCommonWords(int limit) {
+        List<WordStat> words = new ArrayList<>();
+        try (Connection connection = connect()) {
+            String query = "SELECT word, times_played FROM words ORDER BY times_played DESC LIMIT ?";
+            var preparedStatement = connection.prepareStatement(query);
+            preparedStatement.setInt(1, limit);
+            var resultSet = preparedStatement.executeQuery();
+            while (resultSet.next()) {
+                words.add(new WordStat(resultSet.getString("word"), resultSet.getInt("times_played")));
+            }
+        } catch (SQLException e) {
+            System.out.println("There was an error getting the most common words: " + e.getMessage());
+        }
+        return words;
+    }
 
+    public static List<LetterStat> getMostCommonLetters(int limit) {
+        List<LetterStat> letters = new ArrayList<>();
+        try (Connection connection = connect()) {
+            String query = "SELECT letter, times_used FROM letters ORDER BY times_used DESC LIMIT ?";
+            var preparedStatement = connection.prepareStatement(query);
+            preparedStatement.setInt(1, limit);
+            var resultSet = preparedStatement.executeQuery();
+            while (resultSet.next()) {
+                letters.add(new LetterStat(resultSet.getString("letter"), resultSet.getInt("times_used")));
+            }
+        } catch (SQLException e) {
+            System.out.println("There was an error getting the most common letters: " + e.getMessage());
+        }
+        return letters;
+    }
 }

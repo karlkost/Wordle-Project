@@ -13,6 +13,7 @@ import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
@@ -110,7 +111,6 @@ public class AdminController {
         Stage wordInput = new Stage();
         VBox vBox = new VBox();
         GridPane gridPane = new GridPane();
-
         vBox.getChildren().add(gridPane);
 
         for (int i = 0; i < gameCount; i++) {
@@ -130,15 +130,12 @@ public class AdminController {
         HBox hBox = new HBox(errorLabel);
         hBox.setPadding(new Insets(5, 0, 5, 0));
         hBox.setAlignment(Pos.CENTER);
-
         vBox.getChildren().add(hBox);
 
         Button enterBtn = getButton(textBoxes, wordLength, errorLabel);
-
         hBox = new HBox(enterBtn);
         hBox.setPadding(new Insets(0, 0, 10, 0));
         hBox.setAlignment(Pos.CENTER);
-
         vBox.getChildren().add(hBox);
 
         wordInput.setScene(new Scene(vBox));
@@ -146,7 +143,7 @@ public class AdminController {
     }
 
     private Button getButton(List<TextField> textBoxes, int wordLength, Label errorLabel) {
-        Button enterBtn = new Button("Enter Words");
+        Button enterBtn = new Button("Enter Word(s)");
 
         enterBtn.setOnAction(event -> {
             boolean properWords = true;
@@ -161,12 +158,11 @@ public class AdminController {
             }
             //if all words have the proper word length for the game
             if (properWords) {
+                errorLabel.setText("");
                 //add the words to the queue
-                for (String word : inputWords) {
-                    wordleController.addReferenceWordQueue(word);
-                }
-
+                wordleController.addReferenceWordQueue(inputWords);
             } else {
+                //error message
                 errorLabel.setText("Improper Word Inputted");
             }
         });

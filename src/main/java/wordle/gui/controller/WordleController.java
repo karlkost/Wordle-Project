@@ -73,6 +73,7 @@ public class WordleController {
 
     private final List<WordleGame> games;
     private final Queue<String> referenceWordQueue;
+    private boolean queueIsEmpty;
 
     public WordleController() {
         wordLength = 5;
@@ -81,6 +82,7 @@ public class WordleController {
         loggedIn = false;
         games = new ArrayList<>();
         referenceWordQueue = new LinkedList<>();
+        queueIsEmpty = true;
     }
 
     @FXML
@@ -115,6 +117,8 @@ public class WordleController {
             if (!referenceWordQueue.isEmpty()) {
                 //adds each entry to the current game being created
                 referenceWord = referenceWordQueue.poll();
+            } else {
+                queueIsEmpty = true;
             }
 
             WordleGame game = new WordleGame(maxGuesses, wordLength, referenceWord, wordFile, username, keyboard);
@@ -347,8 +351,15 @@ public class WordleController {
         }
     }
 
-    public void addReferenceWordQueue(String word) {
-        referenceWordQueue.offer(word);
+    public void addReferenceWordQueue(List<String> words) {
+        for (String word : words) {
+            referenceWordQueue.offer(word);
+        }
+
+        if (queueIsEmpty) {
+            queueIsEmpty = false;
+            newGame();
+        }
     }
 
     public void setWordDatabase(String fileName) {

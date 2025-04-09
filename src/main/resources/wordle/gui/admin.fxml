@@ -16,13 +16,13 @@
                   <VBox alignment="CENTER" prefHeight="200.0" prefWidth="200.0">
                      <children>
                         <Button mnemonicParsing="false" text="Select Additional Word List" />
-                        <ListView prefHeight="200.0" prefWidth="200.0" />
+                        <ListView fx:id="additionalWordListView" prefHeight="200.0" prefWidth="200.0" />
                      </children>
                   </VBox>
                   <VBox alignment="CENTER" prefHeight="200.0" prefWidth="200.0">
                      <children>
                         <Button mnemonicParsing="false" text="Select Excluded Word List" />
-                        <ListView prefHeight="200.0" prefWidth="150.0" />
+                        <ListView fx:id="excludedWordListView" prefHeight="200.0" prefWidth="150.0" />
                      </children>
                   </VBox>
                   <VBox prefHeight="200.0" prefWidth="200.0">

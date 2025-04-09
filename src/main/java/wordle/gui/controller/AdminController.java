@@ -23,6 +23,10 @@ import java.util.List;
 public class AdminController {
 
     @FXML
+    private ListView<String> additionalWordListView;
+    @FXML
+    private ListView<String> excludedWordListView;
+    @FXML
     private ListView<WordStat> wordsView;
     @FXML
     private ListView<LetterStat> lettersView;

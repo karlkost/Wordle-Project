@@ -15,9 +15,7 @@ import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.GridPane;
 
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Random;
+import java.util.*;
 
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
@@ -73,7 +71,7 @@ public class WordleController {
     private String wordFile;
 
     private final List<WordleGame> games;
-    private final List<List<String>> referenceWordQueue;
+    private final Queue<String> referenceWordQueue;
 
     public WordleController() {
         wordLength = 5;
@@ -81,7 +79,7 @@ public class WordleController {
         wordFile = "wordle-official.txt";
         loggedIn = false;
         games = new ArrayList<>();
-        referenceWordQueue = new ArrayList<>();
+        referenceWordQueue = new LinkedList<>();
     }
 
     @FXML
@@ -91,14 +89,6 @@ public class WordleController {
     }
 
     public void addWordleGame(int count) {
-        List<String> referenceWordList = new ArrayList<>();
-
-        //if the referenceWordQueue is not empty
-        if (!referenceWordQueue.isEmpty()) {
-            //add them to the current word list
-            referenceWordList.addAll(referenceWordQueue.remove(0));
-        }
-
         if (games.size() + count < 1) {
             throw new IllegalArgumentException();
         }
@@ -121,9 +111,9 @@ public class WordleController {
             String referenceWord = "";
 
             //checks for entries of strings
-            if (!referenceWordList.isEmpty()) {
+            if (!referenceWordQueue.isEmpty()) {
                 //adds each entry to the current game being created
-                referenceWord = referenceWordList.get(i);
+                referenceWord = referenceWordQueue.poll();
             }
 
             WordleGame game = new WordleGame(maxGuesses, wordLength, referenceWord, wordFile, username, keyboard);
@@ -351,8 +341,9 @@ public class WordleController {
         }
     }
 
-    public void addReferenceWordList(List<String> newReferenceWordList) {
-        referenceWordQueue.add(newReferenceWordList);
+    public void addReferenceWordQueue(String word) {
+        referenceWordQueue.offer(word);
+        System.out.println(referenceWordQueue);
     }
 
     public void setWordDatabase(String fileName) {

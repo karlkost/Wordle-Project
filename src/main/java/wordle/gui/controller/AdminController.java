@@ -8,8 +8,11 @@ package wordle.gui.controller;
 
 import javafx.application.Platform;
 import javafx.fxml.FXML;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.scene.input.KeyCode;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
@@ -97,25 +100,66 @@ public class AdminController {
         //getting information to process input words from controller
         int wordLength = wordleController.getWordLength();
         int gameCount  = wordleController.getGameCount();
-        List<TextArea> textBoxes = new ArrayList<>();
+        List<TextField> textBoxes = new ArrayList<>();
 
         Stage wordInput = new Stage();
         VBox vBox = new VBox();
 
         for (int i = 0; i < gameCount; i++) {
             Label boxLabel = new Label("Game " + (i + 1));
-            TextArea textArea = new TextArea();
-            textBoxes.add(textArea);
+            boxLabel.setPadding(new Insets(0, 10, 0, 5));
+            TextField textField = new TextField();
+            textField.setPrefSize(200, 15);
+            textField.setPadding(new Insets(0, 0, 10, 0));
+            textBoxes.add(textField);
 
-            vBox.getChildren().addAll(new HBox(boxLabel, textArea));
+            vBox.getChildren().addAll(new HBox(boxLabel, textField));
         }
-        Label errorLabel = new Label("");
-        vBox.getChildren().add(new HBox(errorLabel));
+        Label errorLabel = new Label("test");
+        HBox hBox = new HBox(errorLabel);
+        hBox.setPadding(new Insets(10, 0, 10, 0));
+        hBox.setAlignment(Pos.CENTER);
 
-        wordInput.setScene(new Scene(vBox, 300, 300));
+        vBox.getChildren().add(hBox);
+
+        Button enterBtn = getButton(textBoxes, wordLength, errorLabel);
+
+        hBox = new HBox(enterBtn);
+        hBox.setPadding(new Insets(0, 0, 10, 0));
+        hBox.setAlignment(Pos.CENTER);
+
+        vBox.getChildren().add(hBox);
+
+        wordInput.setScene(new Scene(vBox));
         wordInput.show();
-
-
     }
 
+    private Button getButton(List<TextField> textBoxes, int wordLength, Label errorLabel) {
+        Button enterBtn = new Button("Enter Words");
+
+        enterBtn.setOnAction(event -> {
+            boolean properWords = true;
+            List<String> inputWords = new ArrayList<>();
+            //ensures all words have the proper length
+            for (TextField txtField : textBoxes) {
+                String currentWord = txtField.getText();
+                if (currentWord.length() != wordLength) { // TODO: Check if in WordDatabase
+                    properWords = false;
+                }
+                inputWords.add(txtField.getText());
+            }
+            //if all words have the proper word length for the game
+            if (properWords) {
+                //add the words to the queue
+                for (String word : inputWords) {
+                    wordleController.addReferenceWordQueue(word);
+                }
+
+            } else {
+                errorLabel.setText("Bad Word Inputted");
+            }
+        });
+
+        return enterBtn;
+    }
 }

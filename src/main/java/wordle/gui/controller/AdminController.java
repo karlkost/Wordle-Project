@@ -26,6 +26,10 @@ import java.util.List;
 public class AdminController {
 
     @FXML
+    private ListView<String> additionalWordListView;
+    @FXML
+    private ListView<String> excludedWordListView;
+    @FXML
     private ListView<WordStat> wordsView;
     @FXML
     private ListView<LetterStat> lettersView;
@@ -96,7 +100,7 @@ public class AdminController {
     }
 
     @FXML
-    public void getNewReferenceWords() {
+    private void getNewReferenceWords() {
         //getting information to process input words from controller
         int wordLength = wordleController.getWordLength();
         int gameCount  = wordleController.getGameCount();

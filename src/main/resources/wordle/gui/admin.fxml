@@ -11,17 +11,30 @@
    <children>
       <VBox prefHeight="150.0" prefWidth="600.0">
          <children>
-            <Label text="Additional word list here {issue 30}" />
-            <Label text="Excluded word list here {issue 34}" />
-            <HBox prefHeight="100.0" prefWidth="200.0">
+            <HBox prefWidth="600.0">
                <children>
-                  <Label text="manually selecting word here {issue 35 + 27} " />
-                  <Button mnemonicParsing="false" onAction="#getNewReferenceWords" text="manual button" />
+                  <VBox alignment="CENTER" prefHeight="200.0" prefWidth="200.0">
+                     <children>
+                        <Button mnemonicParsing="false" text="Select Additional Word List" />
+                        <ListView fx:id="additionalWordListView" prefHeight="200.0" prefWidth="200.0" />
+                     </children>
+                  </VBox>
+                  <VBox alignment="CENTER" prefHeight="200.0" prefWidth="200.0">
+                     <children>
+                        <Button mnemonicParsing="false" text="Select Excluded Word List" />
+                        <ListView fx:id="excludedWordListView" prefHeight="200.0" prefWidth="150.0" />
+                     </children>
+                  </VBox>
+                  <VBox prefHeight="200.0" prefWidth="200.0">
+                     <children>
+                        <Button mnemonicParsing="false" onAction="#getNewReferenceWords" text="Queue Reference Words" />
+                        <Button mnemonicParsing="false" text="Switch to User View" />
+                        <Button mnemonicParsing="false" text="View Keylogging" />
+                        <Button mnemonicParsing="false" text="Test AI Solution" />
+                     </children>
+                  </VBox>
                </children>
             </HBox>
-            <Label text="user view switch here {issue 38}" />
-            <Label text="view keylogging {issue 29}" />
-            <Label text="AI solution {issue 14}" />
          </children>
       </VBox>
       <VBox>
@@ -40,6 +53,7 @@
                   <ListView fx:id="usersView" prefHeight="200.0" prefWidth="300.0" />
                </children>
             </HBox>
+            <Label prefHeight="17.0" prefWidth="600.0" text="Username : Word : Game Mode : Word Length : Max Guesses : Won : Timestamp" />
          </children>
       </VBox>
       <TreeView fx:id="gameTreeView" prefHeight="200.0" prefWidth="200.0" />

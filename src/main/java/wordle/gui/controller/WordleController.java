@@ -21,6 +21,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import wordle.WordleGame;
+import wordle.database.DatabaseManager;
 import wordle.gui.ui.KeyboardTile;
 import wordle.gui.ui.WordleKeyboard;
 
@@ -213,6 +214,11 @@ public class WordleController {
         loginButton.setDisable(false);
         statsButton.setDisable(false);
         logoutButton.setVisible(true);
+
+        if (DatabaseManager.isAdmin(username)) {
+            adminButton.setVisible(true);
+        }
+
         addWordleGame(0);
     }
 
@@ -267,7 +273,7 @@ public class WordleController {
         loginButton.setText("Login");
         statsButton.setDisable(true);
         logoutButton.setVisible(false);
-
+        adminButton.setVisible(false);
     }
 
     @FXML

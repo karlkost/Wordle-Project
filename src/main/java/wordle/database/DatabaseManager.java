@@ -193,6 +193,30 @@ public class DatabaseManager {
     }
 
     /**
+     * Checks if the user is an admin
+     *
+     * @param username the username to check
+     * @return true if the user is an admin, false otherwise
+     */
+    public static boolean isAdmin(String username) {
+        try (Connection connection = connect()) {
+            String query = "SELECT account_type FROM users WHERE username = ?";
+            try (PreparedStatement stmt = connection.prepareStatement(query)) {
+                stmt.setString(1, username);
+                try (ResultSet rs = stmt.executeQuery()) {
+                    if (rs.next()) {
+                        String accountType = rs.getString("account_type");
+                        return "admin".equalsIgnoreCase(accountType);
+                    }
+                }
+            }
+        } catch (SQLException e) {
+            System.out.println("Error retrieving admin status: " + e.getMessage());
+        }
+        return false;
+    }
+
+    /**
      * Inserts a new word into the database
      *
      * @param connection the database connection

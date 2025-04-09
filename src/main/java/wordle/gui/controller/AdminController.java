@@ -13,6 +13,7 @@ import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.input.KeyCode;
+import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
@@ -108,20 +109,26 @@ public class AdminController {
 
         Stage wordInput = new Stage();
         VBox vBox = new VBox();
+        GridPane gridPane = new GridPane();
+
+        vBox.getChildren().add(gridPane);
 
         for (int i = 0; i < gameCount; i++) {
-            Label boxLabel = new Label("Game " + (i + 1));
-            boxLabel.setPadding(new Insets(0, 10, 0, 5));
-            TextField textField = new TextField();
-            textField.setPrefSize(200, 15);
-            textField.setPadding(new Insets(0, 0, 10, 0));
-            textBoxes.add(textField);
+            Label gameLabel = new Label("Game " + (i + 1));
+            gameLabel.setPadding(new Insets(0, 10, 0, 5));
+            TextField wordField = new TextField();
+            textBoxes.add(wordField);
+            HBox hBox = new HBox(gameLabel, wordField);
+            hBox.setPadding(new Insets(10, 5, 10, 0));
 
-            vBox.getChildren().addAll(new HBox(boxLabel, textField));
+            int row = i / 2;
+            int col = i % 2;
+            gridPane.add(hBox, col, row);
         }
-        Label errorLabel = new Label("test");
+
+        Label errorLabel = new Label("");
         HBox hBox = new HBox(errorLabel);
-        hBox.setPadding(new Insets(10, 0, 10, 0));
+        hBox.setPadding(new Insets(5, 0, 5, 0));
         hBox.setAlignment(Pos.CENTER);
 
         vBox.getChildren().add(hBox);
@@ -147,7 +154,7 @@ public class AdminController {
             //ensures all words have the proper length
             for (TextField txtField : textBoxes) {
                 String currentWord = txtField.getText();
-                if (currentWord.length() != wordLength) { // TODO: Check if in WordDatabase
+                if (currentWord.length() != wordLength && !currentWord.isEmpty()) { // TODO: Check if in WordDatabase
                     properWords = false;
                 }
                 inputWords.add(txtField.getText());
@@ -160,7 +167,7 @@ public class AdminController {
                 }
 
             } else {
-                errorLabel.setText("Bad Word Inputted");
+                errorLabel.setText("Improper Word Inputted");
             }
         });
 

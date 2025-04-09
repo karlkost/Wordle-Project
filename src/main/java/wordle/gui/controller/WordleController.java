@@ -349,7 +349,6 @@ public class WordleController {
 
     public void addReferenceWordQueue(String word) {
         referenceWordQueue.offer(word);
-        System.out.println(referenceWordQueue);
     }
 
     public void setWordDatabase(String fileName) {

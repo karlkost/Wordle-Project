@@ -52,7 +52,7 @@ public class WordleGame {
 
     private boolean gameWon = false;
 
-    // TODO: TURN ON IF YOU WANT TO PRINT THE WORD
+    //TURN ON IF YOU WANT TO PRINT THE WORD
     private final boolean DEBUG = true;
 
     /**

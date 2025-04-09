@@ -280,4 +280,8 @@ public class WordleGame {
             gameWon = true;
         }
     }
+
+    public String getReferenceWordForGame() {
+        return wordValidator.getReferenceWord();
+    }
 }

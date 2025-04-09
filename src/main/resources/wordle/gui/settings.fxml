@@ -57,7 +57,7 @@
       </HBox>
       <HBox prefHeight="25.0" prefWidth="200.0">
          <children>
-            <CheckBox fx:id="darkMode" mnemonicParsing="false" text="Dark Mode" onAction="#toggleDarkMode">
+            <CheckBox fx:id="darkMode" mnemonicParsing="false" text="Dark Mode">
                <font>
                   <Font size="16.0" />
                </font>

@@ -1,0 +1,692 @@
+/**
+ * DatabaseManager.java
+ *
+ * @author Michael Wood
+ * Created: 3/31/2025
+ */
+package wordle.database;
+
+import wordle.database.records.*;
+
+import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.*;
+
+/**
+ * DatabaseManager is a utility class for managing database connections and operations.
+ * It provides methods to connect to the database, save user statistics, and manage user accounts.
+ */
+public class DatabaseManager {
+
+    private static final String URL = "jdbc:mysql://db.michaelrwood.com:3306/wordle";
+    private static final String USER = "wordle_user";
+    private static final String PASSWORD = "wordle_password";
+
+    private static final ExecutorService EXECUTOR = Executors.newFixedThreadPool(5);
+    // Todo possible error with 2 threads saving 2 stats at same time same primary key
+
+    private static Connection connect() throws SQLException {
+        return DriverManager.getConnection(URL, USER, PASSWORD);
+    }
+
+    /**
+     * Closes the database connection and shuts down the executor service.
+     */
+    public static void shutdown() {
+        EXECUTOR.shutdown(); // Stop accepting new tasks
+        try {
+            if (!EXECUTOR.awaitTermination(60, TimeUnit.SECONDS)) {
+                EXECUTOR.shutdownNow(); // Force shutdown if tasks are taking too long
+            }
+        } catch (InterruptedException e) {
+            EXECUTOR.shutdownNow();
+            Thread.currentThread().interrupt(); // Preserve interruption status
+        }
+    }
+
+    public static void main(String[] args) {
+        // Test the database connection
+        try (Connection connection = connect()) {
+            System.out.println("Connected to the database!");
+        } catch (SQLException e) {
+            System.out.println("Failed to connect to the database: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Saves the game statistics to the database
+     *
+     * @param username the username of the user
+     * @param word     the word that was guessed
+     * @param guesses  the guesses made by the user
+     */
+    public static void saveStats(String username, String word, String[] guesses) {
+        EXECUTOR.submit(() -> { // todo could update to async in between saves
+            try (Connection connection = connect()) {
+                int userId = getUserId(connection, username);
+
+                if (userId == -1) {
+                    userId = 1; // User ID for guest
+                }
+
+                int guessesMade = 0;
+                for (String guess : guesses) {
+                    if (guess != null && !guess.isEmpty()) {
+                        guessesMade++;
+                    }
+                }
+                updateUserStats(connection, userId, guessesMade, guesses[guessesMade - 1].equals(word));
+
+                int wordId = insertWord(connection, word);
+
+                insertUserWord(connection, userId, wordId);
+
+                int gameId = insertGame(connection, userId, wordId, word, guesses);
+
+                for (int guessPosition = 0; guessPosition < guessesMade; guessPosition++) {
+                    String guess = guesses[guessPosition];
+                    insertGuess(connection, gameId, userId, wordId, guess, guessPosition + 1);
+                }
+
+                for (int guessPosition = 0; guessPosition < guessesMade; guessPosition++) {
+                    for (char letter : guesses[guessPosition].toCharArray()) {
+                        int letterId = insertLetter(connection, String.valueOf(letter));
+                        insertUserLetter(connection, userId, letterId);
+                        insertWordLetter(connection, wordId, letterId);
+                    }
+                }
+            } catch (SQLException e) {
+                System.out.println("Failed to connect to the database: " + e.getMessage());
+            }
+        });
+    }
+
+    /**
+     * Inserts a new user into the database
+     *
+     * @param username the username of the new user
+     * @param password the password of the new user
+     * @return true if the user was inserted successfully, false if the username already exists
+     */
+    public static boolean insertUser(String username, String password) {
+        try (Connection connection = connect()) {
+            if (getUserId(connection, username) != -1) {
+                return false; // username already exists
+            }
+            String query = "INSERT INTO users (username, password) VALUES (?, ?)";
+            var preparedStatement = connection.prepareStatement(query);
+            preparedStatement.setString(1, username);
+            preparedStatement.setString(2, password);
+            preparedStatement.executeUpdate();
+        } catch (SQLException e) {
+            System.out.println("There was an error saving the user to the database: " + e.getMessage());
+        }
+        return true;
+    }
+
+    /**
+     * Gets the user ID of the given username
+     *
+     * @param connection the database connection
+     * @param username   the username to get the ID of
+     * @return the user ID of the given username, or -1 if it doesn't exist
+     */
+    private static int getUserId(Connection connection, String username) {
+        int id = -1;
+        try {
+            String query = "SELECT user_id FROM users WHERE username = ?";
+            var preparedStatement = connection.prepareStatement(query);
+            preparedStatement.setString(1, username);
+            var resultSet = preparedStatement.executeQuery();
+            if (resultSet.next()) {
+                id = resultSet.getInt("user_id");
+            }
+        } catch (SQLException e) {
+            System.out.println("There was an error getting the user ID: " + e.getMessage());
+        }
+        return id;
+    }
+
+    /**
+     * Updates the user statistics in the database
+     *
+     * @param connection   the database connection
+     * @param userId       the ID of the user
+     * @param totalGuesses the total number of guesses made by the user
+     * @param gameWon      whether the game was won or not
+     */
+    private static void updateUserStats(Connection connection, int userId, int totalGuesses, boolean gameWon) {
+        try {
+            String query = "UPDATE users SET total_games_played = total_games_played + 1, total_guesses_made = total_guesses_made + ?, total_wins = total_wins + ? WHERE user_id = ?";
+            var preparedStatement = connection.prepareStatement(query);
+            preparedStatement.setInt(1, totalGuesses);
+            preparedStatement.setInt(2, gameWon ? 1 : 0);
+            preparedStatement.setInt(3, userId);
+            preparedStatement.executeUpdate();
+        } catch (SQLException e) {
+            System.out.println("There was an error updating the user stats: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Validates the login credentials of a user
+     *
+     * @param username the username to validate
+     * @param password the password to validate
+     * @return true if the credentials are valid, false otherwise
+     */
+    public static boolean validateLogin(String username, String password) {
+        try (Connection connection = connect()) {
+            String query = "SELECT password FROM users WHERE username = ?";
+            var preparedStatement = connection.prepareStatement(query);
+            preparedStatement.setString(1, username);
+            var resultSet = preparedStatement.executeQuery();
+            if (resultSet.next()) {
+                String storedPassword = resultSet.getString("password");
+                return storedPassword.equals(password);
+            }
+        } catch (SQLException e) {
+            System.out.println("There was an error validating the login: " + e.getMessage());
+        }
+        return false;
+    }
+
+    /**
+     * Checks if the user is an admin
+     *
+     * @param username the username to check
+     * @return true if the user is an admin, false otherwise
+     */
+    public static boolean isAdmin(String username) {
+        try (Connection connection = connect()) {
+            String query = "SELECT account_type FROM users WHERE username = ?";
+            try (PreparedStatement stmt = connection.prepareStatement(query)) {
+                stmt.setString(1, username);
+                try (ResultSet rs = stmt.executeQuery()) {
+                    if (rs.next()) {
+                        String accountType = rs.getString("account_type");
+                        return "admin".equalsIgnoreCase(accountType);
+                    }
+                }
+            }
+        } catch (SQLException e) {
+            System.out.println("Error retrieving admin status: " + e.getMessage());
+        }
+        return false;
+    }
+
+    /**
+     * Inserts a new word into the database
+     *
+     * @param connection the database connection
+     * @param word       the word to insert
+     * @return the word ID of the inserted word
+     */
+    private static int insertWord(Connection connection, String word) {
+        int id = getWordId(connection, word);
+        try {
+            if (id == -1) {
+                String insertQuery = "INSERT INTO words (word) VALUES (?)";
+                var preparedInsertStatement = connection.prepareStatement(insertQuery);
+                preparedInsertStatement.setString(1, word);
+                preparedInsertStatement.executeUpdate();
+
+                id = getWordId(connection, word);
+            }
+
+            String updateQuery = "UPDATE words SET times_played = times_played + 1 WHERE word_id = ?";
+            var preparedUpdateStatement = connection.prepareStatement(updateQuery);
+            preparedUpdateStatement.setInt(1, id);
+            preparedUpdateStatement.executeUpdate();
+        } catch (SQLException e) {
+            System.out.println("There was an error inserting the word: " + e.getMessage());
+        }
+        return id;
+    }
+
+    /**
+     * Gets the word ID of the given word
+     *
+     * @param connection the database connection
+     * @param word       the word to get the ID of
+     * @return the word ID of the given word, or -1 if it doesn't exist
+     */
+    private static int getWordId(Connection connection, String word) {
+        int id = -1;
+        try {
+            String query = "SELECT word_id FROM words WHERE word = ?";
+            var preparedStatement = connection.prepareStatement(query);
+            preparedStatement.setString(1, word);
+            var resultSet = preparedStatement.executeQuery();
+            if (resultSet.next()) {
+                id = resultSet.getInt("word_id");
+            }
+        } catch (SQLException e) {
+            System.out.println("There was an error getting the word ID: " + e.getMessage());
+        }
+        return id;
+    }
+
+    /**
+     * Inserts a new user-word pair into the database
+     *
+     * @param connection the database connection
+     * @param userId     the ID of the user
+     * @param wordId     the ID of the word
+     */
+    private static void insertUserWord(Connection connection, int userId, int wordId) {
+        try {
+            String selectQuery = "SELECT * FROM user_words WHERE user_id = ? AND word_id = ?";
+            var preparedSelectStatement = connection.prepareStatement(selectQuery);
+            preparedSelectStatement.setInt(1, userId);
+            preparedSelectStatement.setInt(2, wordId);
+            var resultSet = preparedSelectStatement.executeQuery();
+
+            if (!resultSet.next()) { // Make sure the user-word pair doesn't already exist
+                String insertQuery = "INSERT INTO user_words (user_id, word_id) VALUES (?, ?)";
+                var preparedInsertStatement = connection.prepareStatement(insertQuery);
+                preparedInsertStatement.setInt(1, userId);
+                preparedInsertStatement.setInt(2, wordId);
+                preparedInsertStatement.executeUpdate();
+            }
+
+            String updateQuery = "UPDATE user_words SET times_played = times_played + 1 WHERE user_id = ? AND word_id = ?";
+            var preparedUpdateStatement = connection.prepareStatement(updateQuery);
+            preparedUpdateStatement.setInt(1, userId);
+            preparedUpdateStatement.setInt(2, wordId);
+            preparedUpdateStatement.executeUpdate();
+        } catch (SQLException e) {
+            System.out.println("There was an error inserting the user word: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Inserts a new game into the database
+     *
+     * @param connection the database connection
+     * @param userId     the ID of the user
+     * @param wordId     the ID of the word
+     * @param word       the word to guess
+     * @param guesses    the guesses made by the user
+     * @return the game ID of the inserted game
+     */
+    private static int insertGame(Connection connection, int userId, int wordId, String word, String[] guesses) {
+        int gameId = -1;
+        try {
+            String insertQuery = "INSERT INTO games (user_id, word_id, word_length, max_guesses, guesses_made, game_won) VALUES (?, ?, ?, ?, ?, ?)";
+            var preparedStatement = connection.prepareStatement(insertQuery, Statement.RETURN_GENERATED_KEYS);
+            preparedStatement.setInt(1, userId);
+            preparedStatement.setInt(2, wordId);
+            preparedStatement.setInt(3, guesses[0].length());
+            preparedStatement.setInt(4, guesses.length);
+
+            int guessesMade = 0;
+            for (String guess : guesses) {
+                if (guess != null && !guess.isEmpty()) {
+                    guessesMade++;
+                }
+            }
+            preparedStatement.setInt(5, guessesMade);
+            preparedStatement.setBoolean(6, guesses[guessesMade - 1].equals(word));
+            preparedStatement.executeUpdate();
+
+            var resultSet = preparedStatement.getGeneratedKeys();
+            if (resultSet.next()) {
+                gameId = resultSet.getInt(1);
+            }
+        } catch (SQLException e) {
+            System.out.println("There was an error inserting the game: " + e.getMessage());
+        }
+        return gameId;
+    }
+
+    /**
+     * Inserts a new guess into the database
+     *
+     * @param connection    the database connection
+     * @param gameId        the ID of the game
+     * @param userId        the ID of the user
+     * @param wordId        the ID of the word
+     * @param guess         the guess made by the user
+     * @param guessPosition the position of the guess in the game
+     */
+    private static void insertGuess(Connection connection, int gameId, int userId, int wordId, String guess, int guessPosition) {
+        try { // TODO FIX TIMESTAMP TO BE WHEN GUESS WAS MADE
+            String insertQuery = "INSERT INTO guesses (game_id, user_id, word_id, guess, guess_position) VALUES (?, ?, ?, ?, ?)";
+            var preparedStatement = connection.prepareStatement(insertQuery);
+            preparedStatement.setInt(1, gameId);
+            preparedStatement.setInt(2, userId);
+            preparedStatement.setInt(3, wordId);
+            preparedStatement.setString(4, guess);
+            preparedStatement.setInt(5, guessPosition);
+            preparedStatement.executeUpdate();
+        } catch (SQLException e) {
+            System.out.println("There was an error inserting the guess: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Inserts a new letter into the database
+     *
+     * @param connection the database connection
+     * @param letter     the letter to insert
+     * @return the letter ID of the inserted letter
+     */
+    private static int insertLetter(Connection connection, String letter) {
+        int id = getLetterId(connection, letter);
+        try {
+            if (id == -1) {
+                String insertQuery = "INSERT INTO letters (letter) VALUES (?)";
+                var preparedInsertStatement = connection.prepareStatement(insertQuery);
+                preparedInsertStatement.setString(1, letter);
+                preparedInsertStatement.executeUpdate();
+
+                id = getLetterId(connection, letter);
+            }
+
+            String updateQuery = "UPDATE letters SET times_used = times_used + 1 WHERE letter_id = ?";
+            var preparedUpdateStatement = connection.prepareStatement(updateQuery);
+            preparedUpdateStatement.setInt(1, id);
+            preparedUpdateStatement.executeUpdate();
+        } catch (SQLException e) {
+            System.out.println("There was an error inserting the letter: " + e.getMessage());
+        }
+        return id;
+    }
+
+    /**
+     * Gets the letter ID of the given letter
+     *
+     * @param connection the database connection
+     * @param letter     the letter to get the ID of
+     * @return the letter ID of the given letter, or -1 if it doesn't exist
+     */
+    private static int getLetterId(Connection connection, String letter) {
+        int id = -1;
+        try {
+            String query = "SELECT letter_id FROM letters WHERE letter = ?";
+            var preparedStatement = connection.prepareStatement(query);
+            preparedStatement.setString(1, letter);
+            var resultSet = preparedStatement.executeQuery();
+            if (resultSet.next()) {
+                id = resultSet.getInt("letter_id");
+            }
+        } catch (SQLException e) {
+            System.out.println("There was an error getting the letter ID: " + e.getMessage());
+        }
+        return id;
+    }
+
+    /**
+     * Inserts a new user-letter pair into the database
+     *
+     * @param connection the database connection
+     * @param userId     the ID of the user
+     * @param letterId   the ID of the letter
+     */
+    private static void insertUserLetter(Connection connection, int userId, int letterId) {
+        try {
+            String selectQuery = "SELECT * FROM user_letters WHERE user_id = ? AND letter_id = ?";
+            var preparedSelectStatement = connection.prepareStatement(selectQuery);
+            preparedSelectStatement.setInt(1, userId);
+            preparedSelectStatement.setInt(2, letterId);
+            var resultSet = preparedSelectStatement.executeQuery();
+
+            if (!resultSet.next()) { // Make sure the user-letter pair doesn't already exist
+                String insertQuery = "INSERT INTO user_letters (user_id, letter_id) VALUES (?, ?)";
+                var preparedInsertStatement = connection.prepareStatement(insertQuery);
+                preparedInsertStatement.setInt(1, userId);
+                preparedInsertStatement.setInt(2, letterId);
+                preparedInsertStatement.executeUpdate();
+            }
+
+            String updateQuery = "UPDATE user_letters SET times_used = times_used + 1 WHERE user_id = ? AND letter_id = ?";
+            var preparedUpdateStatement = connection.prepareStatement(updateQuery);
+            preparedUpdateStatement.setInt(1, userId);
+            preparedUpdateStatement.setInt(2, letterId);
+            preparedUpdateStatement.executeUpdate();
+        } catch (SQLException e) {
+            System.out.println("There was an error inserting the user letter: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Inserts a new word-letter pair into the database
+     *
+     * @param connection the database connection
+     * @param wordId     the ID of the word
+     * @param letterId   the ID of the letter
+     */
+    private static void insertWordLetter(Connection connection, int wordId, int letterId) {
+        try {
+            String selectQuery = "SELECT * FROM word_letters WHERE word_id = ? AND letter_id = ?";
+            var preparedSelectStatement = connection.prepareStatement(selectQuery);
+            preparedSelectStatement.setInt(1, wordId);
+            preparedSelectStatement.setInt(2, letterId);
+            var resultSet = preparedSelectStatement.executeQuery();
+
+            if (!resultSet.next()) { // Make sure the word-letter pair doesn't already exist
+                String insertQuery = "INSERT INTO word_letters (word_id, letter_id) VALUES (?, ?)";
+                var preparedInsertStatement = connection.prepareStatement(insertQuery);
+                preparedInsertStatement.setInt(1, wordId);
+                preparedInsertStatement.setInt(2, letterId);
+                preparedInsertStatement.executeUpdate();
+            }
+
+            String updateQuery = "UPDATE word_letters SET times_used = times_used + 1 WHERE word_id = ? AND letter_id = ?";
+            var preparedUpdateStatement = connection.prepareStatement(updateQuery);
+            preparedUpdateStatement.setInt(1, wordId);
+            preparedUpdateStatement.setInt(2, letterId);
+            preparedUpdateStatement.executeUpdate();
+        } catch (SQLException e) {
+            System.out.println("There was an error inserting the word letter: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Retrieves the admin statistics from the database
+     *
+     * @param limit the limit for the number of results to retrieve
+     * @return an AdminStats object containing the statistics
+     */
+    public static AdminStats getAdminStats(int limit) {
+        AdminStats adminStats = null;
+
+        try (Connection connection = connect()) {
+            CompletableFuture<List<WordStat>> wordsFuture =
+                    CompletableFuture.supplyAsync(() -> getMostCommonWords(connection, limit), EXECUTOR);
+            CompletableFuture<List<LetterStat>> lettersFuture =
+                    CompletableFuture.supplyAsync(() -> getMostCommonLetters(connection, limit), EXECUTOR);
+            CompletableFuture<List<GuessStat>> guessesFuture =
+                    CompletableFuture.supplyAsync(() -> getMostCommonGuesses(connection, limit), EXECUTOR);
+            CompletableFuture<List<UserStat>> usersFuture =
+                    CompletableFuture.supplyAsync(() -> getTopUsers(connection, limit), EXECUTOR);
+            CompletableFuture<List<GameStat>> gamesFuture =
+                    CompletableFuture.supplyAsync(() -> getRecentGames(connection, limit), EXECUTOR);
+
+            // Wait for all tasks to complete
+            CompletableFuture.allOf(wordsFuture, lettersFuture, guessesFuture, usersFuture, gamesFuture).join();
+
+            adminStats = new AdminStats(
+                    wordsFuture.get(),
+                    lettersFuture.get(),
+                    guessesFuture.get(),
+                    usersFuture.get(),
+                    gamesFuture.get()
+            );
+
+        } catch (InterruptedException | ExecutionException e) {
+            System.out.println("Error retrieving admin stats: " + e.getMessage());
+        } catch (SQLException e) {
+            System.out.println("Error connecting to the database: " + e.getMessage());
+        }
+
+        return adminStats;
+    }
+
+    /**
+     * Retrieves the most common words from the database
+     *
+     * @param connection the database connection
+     * @param limit      the limit for the number of results to retrieve
+     * @return a list of WordStat objects containing the most common words
+     */
+    private static List<WordStat> getMostCommonWords(Connection connection, int limit) {
+        List<WordStat> words = new ArrayList<>();
+        try {
+            String query = "SELECT word, times_played FROM words ORDER BY times_played DESC LIMIT ?";
+            var preparedStatement = connection.prepareStatement(query);
+            preparedStatement.setInt(1, limit);
+            var resultSet = preparedStatement.executeQuery();
+            while (resultSet.next()) {
+                words.add(new WordStat(resultSet.getString("word"), resultSet.getInt("times_played")));
+            }
+        } catch (SQLException e) {
+            System.out.println("There was an error getting the most common words: " + e.getMessage());
+        }
+        return words;
+    }
+
+    /**
+     * Retrieves the most common letters from the database
+     *
+     * @param connection the database connection
+     * @param limit      the limit for the number of results to retrieve
+     * @return a list of LetterStat objects containing the most common letters
+     */
+    private static List<LetterStat> getMostCommonLetters(Connection connection, int limit) {
+        List<LetterStat> letters = new ArrayList<>();
+        try {
+            String query = "SELECT letter, times_used FROM letters ORDER BY times_used DESC LIMIT ?";
+            var preparedStatement = connection.prepareStatement(query);
+            preparedStatement.setInt(1, limit);
+            var resultSet = preparedStatement.executeQuery();
+            while (resultSet.next()) {
+                letters.add(new LetterStat(resultSet.getString("letter"), resultSet.getInt("times_used")));
+            }
+        } catch (SQLException e) {
+            System.out.println("There was an error getting the most common letters: " + e.getMessage());
+        }
+        return letters;
+    }
+
+    /**
+     * Retrieves the most common guesses from the database
+     *
+     * @param connection the database connection
+     * @param limit      the limit for the number of results to retrieve
+     * @return a list of GuessStat objects containing the most common guesses
+     */
+    private static List<GuessStat> getMostCommonGuesses(Connection connection, int limit) {
+        List<GuessStat> guessStats = new ArrayList<>();
+        String query = "SELECT guess, COUNT(*) AS timesUsed, AVG(guess_position) AS avgPosition " +
+                "FROM guesses GROUP BY guess ORDER BY timesUsed DESC LIMIT ?";
+        try {
+            var preparedStatement = connection.prepareStatement(query);
+            preparedStatement.setInt(1, limit);
+            var resultSet = preparedStatement.executeQuery();
+            while (resultSet.next()) {
+                String guess = resultSet.getString("guess");
+                int timesUsed = resultSet.getInt("timesUsed");
+                double avgPosition = resultSet.getDouble("avgPosition");
+                guessStats.add(new GuessStat(guess, timesUsed, avgPosition));
+            }
+        } catch (SQLException e) {
+            System.out.println("Error retrieving most common guesses: " + e.getMessage());
+        }
+        return guessStats;
+    }
+
+    /**
+     * Retrieves the top users from the database
+     *
+     * @param connection the database connection
+     * @param limit      the limit for the number of results to retrieve
+     * @return a list of UserStat objects containing the top users
+     */
+    private static List<UserStat> getTopUsers(Connection connection, int limit) {
+        List<UserStat> topUsers = new ArrayList<>();
+        String query = "SELECT username, total_games_played, total_guesses_made, total_wins " +
+                "FROM users " +
+                "ORDER BY total_games_played DESC, total_wins DESC LIMIT ?";
+        try {
+            var preparedStatement = connection.prepareStatement(query);
+            preparedStatement.setInt(1, limit);
+            var resultSet = preparedStatement.executeQuery();
+            while (resultSet.next()) {
+                String username = resultSet.getString("username");
+                int totalGames = resultSet.getInt("total_games_played");
+                int totalGuesses = resultSet.getInt("total_guesses_made");
+                int totalWins = resultSet.getInt("total_wins");
+                topUsers.add(new UserStat(username, totalGames, totalGuesses, totalWins));
+            }
+        } catch (SQLException e) {
+            System.out.println("Error retrieving top users: " + e.getMessage());
+        }
+        return topUsers;
+    }
+
+    /**
+     * Retrieves the recent games from the database
+     *
+     * @param connection the database connection
+     * @param limit      the limit for the number of results to retrieve
+     * @return a list of GameStat objects containing the recent games
+     */
+    private static List<GameStat> getRecentGames(Connection connection, int limit) {
+        List<GameStat> games = new ArrayList<>();
+        String sql = "SELECT g.game_id, u.username, w.word, g.game_mode, g.word_length, g.max_guesses, g.game_won, g.game_date " +
+                "FROM games g " +
+                "JOIN users u ON g.user_id = u.user_id " +
+                "JOIN words w ON g.word_id = w.word_id " +
+                "ORDER BY g.game_id DESC LIMIT ?";
+        try {
+            PreparedStatement stmt = connection.prepareStatement(sql);
+            stmt.setInt(1, limit);
+            ResultSet rs = stmt.executeQuery();
+            while (rs.next()) {
+                int gameId = rs.getInt("game_id");
+                String username = rs.getString("username");
+                String word = rs.getString("word");
+                String gameMode = rs.getString("game_mode");
+                int wordLength = rs.getInt("word_length");
+                int maxGuesses = rs.getInt("max_guesses");
+                Boolean gameWon = (Boolean) rs.getObject("game_won");
+                Timestamp gameDate = rs.getTimestamp("game_date");
+
+                List<GameGuessStat> guesses = getGuessesForGame(connection, gameId);
+
+                games.add(new GameStat(username, word, gameMode, wordLength, maxGuesses, gameWon, gameDate, guesses));
+            }
+        } catch (SQLException e) {
+            System.out.println("Error retrieving recent games: " + e.getMessage());
+        }
+        return games;
+    }
+
+    /**
+     * Retrieves the guesses for a specific game from the database
+     *
+     * @param connection the database connection
+     * @param gameId     the ID of the game
+     * @return a list of GameGuessStat objects containing the guesses for the game
+     */
+    private static List<GameGuessStat> getGuessesForGame(Connection connection, int gameId) {
+        List<GameGuessStat> guesses = new ArrayList<>();
+        String sql = "SELECT guess, guess_position, timestamp FROM guesses WHERE game_id = ? ORDER BY guess_position ASC";
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setInt(1, gameId);
+            ResultSet rs = stmt.executeQuery();
+            while (rs.next()) {
+                String guess = rs.getString("guess");
+                int guessPosition = rs.getInt("guess_position");
+                Timestamp timestamp = rs.getTimestamp("timestamp");
+                guesses.add(new GameGuessStat(guess, guessPosition, timestamp));
+            }
+        } catch (SQLException e) {
+            System.out.println("Error retrieving guesses for game " + gameId + ": " + e.getMessage());
+        }
+        return guesses;
+    }
+}

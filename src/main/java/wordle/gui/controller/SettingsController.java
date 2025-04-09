@@ -1,12 +1,8 @@
-package wordle.gui;
+package wordle.gui.controller;
 
-import com.sun.scenario.Settings;
 import javafx.fxml.FXML;
-import javafx.scene.Scene;
-import javafx.scene.control.CheckBox;
 import javafx.scene.control.ChoiceBox;
 import javafx.scene.control.Slider;
-import java.util.prefs.Preferences;
 
 public class SettingsController {
 
@@ -18,21 +14,13 @@ public class SettingsController {
     private Slider guessCountSlider;
     @FXML
     private Slider gameCountSlider;
-    @FXML
-    private CheckBox darkMode;
 
     private WordleController wordleController;
-    private Scene mainStage;
-    private Scene keyBox;
     private String currentFile;
-    private Preferences darkModePrefs;
+
     private int wordLength;
     private int guessCount;
     private int gameCount;
-    private boolean isDarkMode;
-
-    private final String DARK_CSS_PATH = "/css/dark-mode.css";
-    private final String LIGHT_CSS_PATH = "/css/light-mode.css";
 
     public void setWordleController(WordleController wordleController) {
         this.wordleController = wordleController;
@@ -47,17 +35,14 @@ public class SettingsController {
     public void setGuessCount(int guessCount) {
         this.guessCount = guessCount;
         guessCountSlider.setValue(guessCount);
-    }
 
-    public void setCurrentFile(String currentFile) {
-        this.currentFile = currentFile;
-        fileChoices.setValue(currentFile);
     }
 
     public void setGameCount(int gameCount) {
         this.gameCount = gameCount;
         gameCountSlider.setValue(gameCount);
     }
+
     private void setFileChoices() {
         String[] choices = new String[0]; // TODO FILL WORD FILES WITH REAL WORDS
         choices = switch (wordLength) {
@@ -77,26 +62,21 @@ public class SettingsController {
         fileChoices.setValue(currentFile);
     }
 
-    public void setMainStage(Scene mainStage) {
-        this.mainStage = mainStage;
-    }
-    public void setKeyBox(Scene keyBox) {
-        this.keyBox = keyBox;
-    }
-    @FXML
-    private void initialize() {
-        fileChoices.getItems().addAll("wordle-official.txt", "wordle-full.txt");
-        darkModePrefs = Preferences.userNodeForPackage(SettingsController.class);
-
-        isDarkMode = darkModePrefs.getBoolean("darkMode", false);
-        darkMode.setSelected(isDarkMode);
-    }
-
     @FXML
     private void updateFile() {
         if (!currentFile.equals(fileChoices.getValue())) {
             currentFile = fileChoices.getValue();
             wordleController.setWordDatabase(currentFile);
+        }
+    }
+
+    @FXML
+    private void onGameCountSet() {
+        int value = (int) gameCountSlider.getValue();
+        if (value != gameCount) {
+            int amount = value - gameCount;
+            wordleController.addWordleGame(amount);
+            gameCount += amount;
         }
     }
 
@@ -118,40 +98,5 @@ public class SettingsController {
             setFileChoices();
             wordleController.setWordDatabase(currentFile);
         }
-    }
-
-    @FXML
-    private void onGameCountSet() {
-        int value = (int) gameCountSlider.getValue();
-        if (value != gameCount) {
-            int amount = value - gameCount;
-            wordleController.addWordleGame(amount);
-            gameCount += amount;
-        }
-    }
-
-    @FXML
-    private void toggleDarkMode() {
-        isDarkMode = darkMode.isSelected();
-        darkModePrefs.putBoolean("darkMode", isDarkMode);
-        applyDarkMode(isDarkMode);
-    }
-
-    private void applyDarkMode(boolean darkModeToggle) {
-        String darkCSS = this.getClass().getResource(DARK_CSS_PATH).toExternalForm();
-        String lightCSS = this.getClass().getResource(LIGHT_CSS_PATH).toExternalForm();
-        clearStylesheets();
-        if (darkModeToggle) {
-            mainStage.getStylesheets().add(darkCSS);
-            keyBox.getStylesheets().add(darkCSS);
-        } else {
-            mainStage.getStylesheets().add(lightCSS);
-            keyBox.getStylesheets().add(lightCSS);
-        }
-    }
-
-    private void clearStylesheets() {
-        mainStage.getStylesheets().clear();
-        keyBox.getStylesheets().clear();
     }
 }

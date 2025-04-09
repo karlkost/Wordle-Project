@@ -3,7 +3,7 @@
  * @author Michael Wood
  * Created: 3/26/2025
  */
-package wordle.gui;
+package wordle.gui.ui;
 
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
@@ -58,10 +58,10 @@ public class KeyboardTile extends StackPane {
      * Sets the game state for a specific game and updates the corresponding corner indicator.
      *
      * @param gameIndex The index of the game (0-3).
-     * @param state The new state of the tile for the specified game.
+     * @param state     The new state of the tile for the specified game.
      */
     public void setGameState(int gameIndex, TileState state) {
-        if (gameIndex >= 0 && gameIndex < 4) {
+        if ((gameIndex >= 0 && gameIndex < 4) && (gameStates[gameIndex] != TileState.CORRECT)) {
             gameStates[gameIndex] = state;
             updateCornerColor(gameIndex);
         }

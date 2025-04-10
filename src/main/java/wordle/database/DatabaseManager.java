@@ -716,15 +716,32 @@ public class DatabaseManager {
     }
 
     /**
+     * Retrieves the admin words from the database
+     *
+     * @param wordLength the length of the words to retrieve
+     * @return an array of lists containing the additional and excluded words
+     */
+    public static List<String>[] getAdminWords(int wordLength) {
+        List<String>[] words = new List[2];
+        try (Connection connection = connect()) {
+            words[0] = getWordsTable(connection, "additional_words", wordLength);
+            words[1] = getWordsTable(connection, "excluded_words", wordLength);
+        } catch (SQLException e) {
+            System.out.println("Error retrieving admin words: " + e.getMessage());
+        }
+        return words;
+    }
+
+    /**
      * Retrieves words from the specified table with the given word length
      *
      * @param tableName  the name of the table to retrieve words from
      * @param wordLength the length of the words to retrieve
      * @return a list of words from the specified table with the given word length
      */
-    public static List<String> getWordsTable(String tableName, int wordLength) {
+    private static List<String> getWordsTable(Connection connection, String tableName, int wordLength) {
         List<String> words = new ArrayList<>();
-        try (Connection connection = connect()) {
+        try {
             String query = "SELECT word FROM " + tableName + " WHERE word_length = ?";
             PreparedStatement stmt = connection.prepareStatement(query);
             stmt.setInt(1, wordLength);

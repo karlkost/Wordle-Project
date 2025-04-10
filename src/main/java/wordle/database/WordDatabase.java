@@ -42,8 +42,9 @@ public class WordDatabase {
             System.out.println("Could not read the word file");
         }
 
-        additionalWords = DatabaseManager.getWordsTable("additional_words", wordLength);
-        excludedWords = DatabaseManager.getWordsTable("excluded_words", wordLength);
+        List<String>[] adminWords = DatabaseManager.getAdminWords(wordLength);
+        additionalWords = adminWords[0];
+        excludedWords = adminWords[1];
     }
 
     private List<String> getValidWords() {

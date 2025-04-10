@@ -93,10 +93,9 @@ public class SettingsController {
     private void onWordLengthSet() {
         int value = (int) wordLengthSlider.getValue();
         if (value != wordLength) {
-            wordleController.setWordLength(value);
             wordLength = value;
             setFileChoices();
-            wordleController.setWordDatabase(currentFile);
+            wordleController.setWordLength(value, currentFile);
         }
     }
 }

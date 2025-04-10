@@ -78,6 +78,7 @@ public class WordleController {
     private final List<WordleGame> games;
     private final List<List<String>> referenceWordQueue;
 
+
     public WordleController() {
         wordLength = 5;
         maxGuesses = 6;
@@ -368,10 +369,10 @@ public class WordleController {
         addWordleGame(0); // Reloads the games with the new word file
     }
 
-    public void setWordLength(int wordLength) {
+    public void setWordLength(int wordLength, String fileName) {
         this.wordLength = wordLength;
         referenceWordQueue.clear();
-        addWordleGame(0); // Reloads the games with the new word length
+        setWordDatabase(fileName);
     }
 
     public void setMaxGuesses(int maxGuesses) {

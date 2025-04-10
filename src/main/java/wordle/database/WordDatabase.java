@@ -9,7 +9,7 @@ import java.util.Scanner;
 
 public class WordDatabase {
 
-    private List<String> words;
+    private static List<String> words;
 
     public WordDatabase() {
         this("wordle-official.txt");
@@ -31,13 +31,27 @@ public class WordDatabase {
         return words;
     }
 
+    public static int getWordsLength() {
+        return words.size();
+    }
+
     /**
      * Generates a random index to retrieve a random word from the database
      * @return a word from the list
      */
-    public String getNewWord(){
+    public static String getNewWord(){
         Random generator = new Random();
         int index = generator.nextInt(words.size());
+        return words.get(index);
+    }
+
+    /**
+     * Returns a word at a given index
+     *
+     * @param index - location of the wanted word
+     * @return a word from the list at the index
+     */
+    public static String getWordAtIndex(int index) {
         return words.get(index);
     }
 
@@ -46,7 +60,7 @@ public class WordDatabase {
      * @param word the word whose validity is being checked
      * @return true if valid, false if not
      */
-    public boolean isValid(String word) {
+    public static boolean isValid(String word) {
         boolean valid = false;
         for (int i = 0; !valid && i < words.size(); i++) {
             if (words.get(i).equalsIgnoreCase(word)) {

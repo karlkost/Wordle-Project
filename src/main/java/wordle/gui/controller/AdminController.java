@@ -12,8 +12,6 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
-import javafx.scene.input.KeyCode;
-import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
@@ -149,21 +147,39 @@ public class AdminController {
             boolean properWords = true;
             List<String> inputWords = new ArrayList<>();
             //ensures all words have the proper length
-            for (TextField txtField : textBoxes) {
+            for (int i = 0; i < textBoxes.size(); i++) {
+                TextField txtField = textBoxes.get(i);
                 String currentWord = txtField.getText();
-                if (currentWord.length() != wordLength && !currentWord.isEmpty()) { // TODO: Check if in WordDatabase
+
+                //check if currentWord is a number
+                if (currentWord.matches("\\d+")) {
+                    //convert it to an index
+                    int index = Integer.parseInt(currentWord);
+
+                    //check if index is less than database length
+                    if (index < WordDatabase.getWordsLength()) {
+                        currentWord = WordDatabase.getWordAtIndex(index);
+                    } else {
+                        properWords = false;
+                        errorLabel.setText("Index out of bounds for Game " + i);
+                    }
+                //check if word length inputted and expected word length is same, also allows for empty strings
+                } else if (currentWord.length() != wordLength && !currentWord.isEmpty()) {
                     properWords = false;
+                    errorLabel.setText("Bad Word Length for Game " + i);
+                //makes sure that the word is a valid word that the user can guess
+                } else if (!WordDatabase.isValid(currentWord)) {
+                    properWords = false;
+                    errorLabel.setText("Invalid Word for Game " + i);
                 }
-                inputWords.add(txtField.getText());
+                //adds the word to the list
+                inputWords.add(currentWord);
             }
             //if all words have the proper word length for the game
             if (properWords) {
                 errorLabel.setText("");
                 //add the words to the queue
                 wordleController.addReferenceWordQueue(inputWords);
-            } else {
-                //error message
-                errorLabel.setText("Improper Word Inputted");
             }
         });
 

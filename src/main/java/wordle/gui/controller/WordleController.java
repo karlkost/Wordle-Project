@@ -24,6 +24,7 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import wordle.WordleGame;
 import wordle.database.DatabaseManager;
+import wordle.database.WordDatabase;
 import wordle.gui.ui.KeyboardTile;
 import wordle.gui.ui.WordleKeyboard;
 
@@ -71,7 +72,8 @@ public class WordleController {
      */
     private String username;
 
-    private String wordFile;
+    private WordDatabase wordDatabase;
+
 
     private final List<WordleGame> games;
     private final List<List<String>> referenceWordQueue;
@@ -79,7 +81,7 @@ public class WordleController {
     public WordleController() {
         wordLength = 5;
         maxGuesses = 6;
-        wordFile = "wordle-official.txt";
+        wordDatabase = new WordDatabase("wordle-official.txt");
         loggedIn = false;
         games = new ArrayList<>();
         referenceWordQueue = new ArrayList<>();
@@ -127,7 +129,7 @@ public class WordleController {
                 referenceWord = referenceWordList.get(i);
             }
 
-            WordleGame game = new WordleGame(maxGuesses, wordLength, referenceWord, wordFile, username, keyboard);
+            WordleGame game = new WordleGame(maxGuesses, wordLength, referenceWord, wordDatabase, username, keyboard);
             games.add(game);
 
             int row = i / 2;
@@ -362,7 +364,7 @@ public class WordleController {
     }
 
     public void setWordDatabase(String fileName) {
-        wordFile = fileName;
+        wordDatabase = new WordDatabase(fileName);
         addWordleGame(0); // Reloads the games with the new word file
     }
 

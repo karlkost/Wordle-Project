@@ -1,7 +1,13 @@
+/**
+ * WordDatabase.java
+ *
+ * @author Michael Wood
+ * Created: 3/3/2025
+ */
 package wordle.database;
 
 import java.io.File;
-import java.io.FileNotFoundException;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -9,26 +15,43 @@ import java.util.Scanner;
 
 public class WordDatabase {
 
-    private List<String> words;
+    private final List<String> allowedWords;
+    private final List<String> additionalWords;
+    private final List<String> excludedWords;
 
-    public WordDatabase() {
-        this("wordle-official.txt");
-    }
+    private int wordLength;
+
+    private final String DATA_FOLDER = "data/";
 
     public WordDatabase(String fileName) {
-        setFile(fileName);
+        allowedWords = new ArrayList<>();
+
+        try (Scanner reader = new Scanner(new File(DATA_FOLDER + fileName))) {
+            if (reader.hasNextLine()) {
+                String word = reader.nextLine().trim().toLowerCase();
+                wordLength = word.length();
+                allowedWords.add(word);
+            }
+            while (reader.hasNextLine()) {
+                String word = reader.nextLine().trim().toLowerCase();
+                if (word.length() == wordLength) {
+                    allowedWords.add(word);
+                }
+            }
+        } catch (IOException e) {
+            System.out.println("Could not read the word file");
+        }
+
+        additionalWords = DatabaseManager.getWordsTable("additional_words", wordLength);
+        excludedWords = DatabaseManager.getWordsTable("excluded_words", wordLength);
     }
 
-    private List<String> readFile(File file) {
-        List<String> words = new ArrayList<>();
-        try (Scanner reader = new Scanner(file)) {
-            while (reader.hasNext()) {
-                words.add(reader.next());
-            }
-        } catch (FileNotFoundException e) {
-            System.err.println("File was not valid");
-        }
-        return words;
+    private List<String> getValidWords() {
+        List<String> validWords = new ArrayList<>();
+        validWords.addAll(allowedWords);
+        validWords.addAll(additionalWords);
+        validWords.removeAll(excludedWords);
+        return validWords;
     }
 
     /**
@@ -36,9 +59,11 @@ public class WordDatabase {
      * @return a word from the list
      */
     public String getNewWord(){
+        List<String> validWords = getValidWords();
+
         Random generator = new Random();
-        int index = generator.nextInt(words.size());
-        return words.get(index);
+        int index = generator.nextInt(validWords.size());
+        return validWords.get(index);
     }
 
     /**
@@ -47,20 +72,6 @@ public class WordDatabase {
      * @return true if valid, false if not
      */
     public boolean isValid(String word) {
-        boolean valid = false;
-        for (int i = 0; !valid && i < words.size(); i++) {
-            if (words.get(i).equalsIgnoreCase(word)) {
-                valid = true;
-            }
-        }
-        return valid;
-    }
-
-    /**
-     * Sets the file to be used for the database
-     * @param fileName the file containing words for wordle
-     */
-    public void setFile(String fileName) {
-        words = readFile(new File("data/" + fileName));
+        return getValidWords().contains(word.toLowerCase());
     }
 }

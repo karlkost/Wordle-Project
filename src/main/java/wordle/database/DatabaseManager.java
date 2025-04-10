@@ -8,6 +8,9 @@ package wordle.database;
 
 import wordle.database.records.*;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
@@ -688,5 +691,50 @@ public class DatabaseManager {
             System.out.println("Error retrieving guesses for game " + gameId + ": " + e.getMessage());
         }
         return guesses;
+    }
+
+    /**
+     * Fills the words table with the given words
+     *
+     * @param tableName the name of the table to fill
+     * @param words     the list of words to insert
+     */
+    public static void fillWordsTable(String tableName, List<String> words) {
+        try (Connection connection = connect()) {
+            String query = "INSERT INTO " + tableName + " (word, word_length) VALUES (?, ?) " +
+                    "ON DUPLICATE KEY UPDATE word = word";
+            PreparedStatement stmt = connection.prepareStatement(query);
+            for (String word : words) {
+                stmt.setString(1, word);
+                stmt.setInt(2, word.length());
+                stmt.addBatch();
+            }
+            stmt.executeBatch();
+        } catch (SQLException e) {
+            System.out.println("Error updating allowed words: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Retrieves words from the specified table with the given word length
+     *
+     * @param tableName  the name of the table to retrieve words from
+     * @param wordLength the length of the words to retrieve
+     * @return a list of words from the specified table with the given word length
+     */
+    public static List<String> getWordsTable(String tableName, int wordLength) {
+        List<String> words = new ArrayList<>();
+        try (Connection connection = connect()) {
+            String query = "SELECT word FROM " + tableName + " WHERE word_length = ?";
+            PreparedStatement stmt = connection.prepareStatement(query);
+            stmt.setInt(1, wordLength);
+            ResultSet rs = stmt.executeQuery();
+            while (rs.next()) {
+                words.add(rs.getString("word"));
+            }
+        } catch (SQLException e) {
+            System.out.println("Error retrieving words from table: " + e.getMessage());
+        }
+        return words;
     }
 }

@@ -55,16 +55,34 @@ public class WordDatabase {
         return validWords;
     }
 
+    public int getTotalWords() {
+        return allowedWords.size() + additionalWords.size();
+    }
+
     /**
      * Generates a random index to retrieve a random word from the database
      * @return a word from the list
      */
-    public String getNewWord(){
+    public String getNewWord() {
         List<String> validWords = getValidWords();
 
         Random generator = new Random();
         int index = generator.nextInt(validWords.size());
         return validWords.get(index);
+    }
+
+    /**
+     * Returns a word at a given index
+     *
+     * @param index - location of the wanted word
+     * @return a word from the list at the index
+     */
+    public String getWordAtIndex(int index) {
+        if (index < 0 || index >= getValidWords().size()) {
+            return "";
+        } else {
+            return getValidWords().get(index);
+        }
     }
 
     /**

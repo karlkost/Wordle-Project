@@ -15,9 +15,7 @@ import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.GridPane;
 
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Random;
+import java.util.*;
 
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
@@ -77,7 +75,8 @@ public class WordleController {
 
 
     private final List<WordleGame> games;
-    private final List<List<String>> referenceWordQueue;
+    private final Queue<String> referenceWordQueue;
+    private boolean queueIsEmpty;
 
 
     public WordleController() {
@@ -86,7 +85,8 @@ public class WordleController {
         fileName = "wordle-official.txt";
         loggedIn = false;
         games = new ArrayList<>();
-        referenceWordQueue = new ArrayList<>();
+        referenceWordQueue = new LinkedList<>();
+        queueIsEmpty = true;
     }
 
     @FXML
@@ -96,14 +96,6 @@ public class WordleController {
     }
 
     public void addWordleGame(int count) {
-        List<String> referenceWordList = new ArrayList<>();
-
-        //if the referenceWordQueue is not empty
-        if (!referenceWordQueue.isEmpty()) {
-            //add them to the current word list
-            referenceWordList.addAll(referenceWordQueue.remove(0));
-        }
-
         if (games.size() + count < 1) {
             throw new IllegalArgumentException();
         }
@@ -128,9 +120,11 @@ public class WordleController {
             String referenceWord = "";
 
             //checks for entries of strings
-            if (!referenceWordList.isEmpty()) {
+            if (!referenceWordQueue.isEmpty()) {
                 //adds each entry to the current game being created
-                referenceWord = referenceWordList.get(i);
+                referenceWord = referenceWordQueue.poll();
+            } else {
+                queueIsEmpty = true;
             }
 
             WordleGame game = new WordleGame(maxGuesses, wordLength, referenceWord, wordDatabase, username, keyboard);
@@ -320,6 +314,8 @@ public class WordleController {
             // Passing the WordleController reference to AdminController (if needed)
             controller.setWordleController(this);
 
+            controller.setWordDatabase(wordDatabase);
+
             // setting the stage with the .fxml file
             adminStage.setScene(new Scene(parent));
 
@@ -360,8 +356,15 @@ public class WordleController {
         }
     }
 
-    public void addReferenceWordList(List<String> newReferenceWordList) {
-        referenceWordQueue.add(newReferenceWordList);
+    public void addReferenceWordQueue(List<String> words) {
+        for (String word : words) {
+            referenceWordQueue.offer(word);
+        }
+
+        if (queueIsEmpty) {
+            queueIsEmpty = false;
+            newGame();
+        }
     }
 
     public void setWordDatabase(String fileName) {

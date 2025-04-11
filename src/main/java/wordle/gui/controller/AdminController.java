@@ -7,9 +7,12 @@
 package wordle.gui.controller;
 
 import javafx.application.Platform;
+import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
@@ -42,10 +45,12 @@ public class AdminController {
     private TreeView<Object> gameTreeView;
 
     private WordleController wordleController;
-    private Stage adminStage;
 
     @FXML
     private void initialize() {
+        additionalWordListView.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
+        excludedWordListView.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
+
         Platform.runLater(() -> {
             loadStats();
             loadWords();
@@ -96,15 +101,6 @@ public class AdminController {
      */
     public void setWordleController(WordleController wordleController) {
         this.wordleController = wordleController;
-    }
-
-    /**
-     * stage for the admin to be controller to be controlled by adminController
-     *
-     * @param adminStage the admin stage
-     */
-    public void setAdminStage(Stage adminStage) {
-        this.adminStage = adminStage;
     }
 
     @FXML
@@ -176,7 +172,6 @@ public class AdminController {
             additionalWordListView.getItems().clear();
             wordleController.addWordleGame(0);
         }
-
     }
 
     @FXML
@@ -184,6 +179,22 @@ public class AdminController {
         if (!excludedWordListView.getItems().isEmpty()) {
             DatabaseManager.deleteAdminWords("excluded_words");
             excludedWordListView.getItems().clear();
+            wordleController.addWordleGame(0);
+        }
+    }
+
+    @FXML
+    private void onListKeyPressed(KeyEvent event) {
+        if (event.getCode() == KeyCode.DELETE) {
+            if (event.getSource() == additionalWordListView) {
+                ObservableList<String> selectedItems = additionalWordListView.getSelectionModel().getSelectedItems();
+                DatabaseManager.deleteAdminWords("additional_words", selectedItems);
+                additionalWordListView.getItems().removeAll(selectedItems);
+            } else if (event.getSource() == excludedWordListView) {
+                ObservableList<String> selectedItems = excludedWordListView.getSelectionModel().getSelectedItems();
+                DatabaseManager.deleteAdminWords("excluded_words", selectedItems);
+                excludedWordListView.getItems().removeAll(selectedItems);
+            }
             wordleController.addWordleGame(0);
         }
     }

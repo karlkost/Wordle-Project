@@ -320,9 +320,6 @@ public class WordleController {
             // Passing the WordleController reference to AdminController (if needed)
             controller.setWordleController(this);
 
-            // Passing the newly created stage to AdminController
-            controller.setAdminStage(adminStage);
-
             // setting the stage with the .fxml file
             adminStage.setScene(new Scene(parent));
 

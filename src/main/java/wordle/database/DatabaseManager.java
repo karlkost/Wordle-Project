@@ -733,6 +733,39 @@ public class DatabaseManager {
     }
 
     /**
+     * Retrieves the admin words from the database without filtering by word length
+     *
+     * @return an array of lists containing the additional and excluded words
+     */
+    public static List<String>[] getAdminWords() {
+        List<String>[] words = new List[2];
+        try (Connection connection = connect()) {
+            List<String> additionalWords = new ArrayList<>();
+
+            String query = "SELECT word FROM additional_words";
+            PreparedStatement stmt = connection.prepareStatement(query);
+            ResultSet rs = stmt.executeQuery();
+            while (rs.next()) {
+                additionalWords.add(rs.getString("word"));
+            }
+            words[0] = additionalWords;
+
+            List<String> excludedWords = new ArrayList<>();
+
+            query = "SELECT word FROM excluded_words";
+            stmt = connection.prepareStatement(query);
+            rs = stmt.executeQuery();
+            while (rs.next()) {
+                excludedWords.add(rs.getString("word"));
+            }
+            words[1] = excludedWords;
+        } catch (SQLException e) {
+            System.out.println("Error retrieving admin words: " + e.getMessage());
+        }
+        return words;
+    }
+
+    /**
      * Retrieves words from the specified table with the given word length
      *
      * @param tableName  the name of the table to retrieve words from

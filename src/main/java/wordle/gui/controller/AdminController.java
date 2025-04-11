@@ -61,8 +61,8 @@ public class AdminController {
         }
     }
 
-    private void loadWords() { // TODO SET WORD LENGTH
-        List<String>[] adminWords = DatabaseManager.getAdminWords(5);
+    private void loadWords() {
+        List<String>[] adminWords = DatabaseManager.getAdminWords();
         additionalWordListView.getItems().setAll(adminWords[0]);
         excludedWordListView.getItems().setAll(adminWords[1]);
     }

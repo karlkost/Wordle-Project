@@ -13,19 +13,29 @@
          <children>
             <HBox prefWidth="600.0">
                <children>
-                  <VBox alignment="CENTER" prefHeight="200.0" prefWidth="200.0">
+                  <VBox alignment="CENTER" prefHeight="200.0" prefWidth="225.0">
                      <children>
-                        <Button mnemonicParsing="false" onAction="#addAdditionalWords" text="Select Additional Word List" />
+                        <HBox alignment="CENTER" spacing="5.0">
+                           <children>
+                              <Button mnemonicParsing="false" onAction="#addAdditionalWords" text="Select Additional Word List" />
+                              <Button mnemonicParsing="false" text="Clear" />
+                           </children>
+                        </HBox>
                         <ListView fx:id="additionalWordListView" prefHeight="200.0" prefWidth="200.0" />
                      </children>
                   </VBox>
-                  <VBox alignment="CENTER" prefHeight="200.0" prefWidth="200.0">
+                  <VBox alignment="CENTER" prefHeight="200.0" prefWidth="225.0">
                      <children>
-                        <Button mnemonicParsing="false" onAction="#addExcludedWords" text="Select Excluded Word List" />
+                        <HBox alignment="CENTER" spacing="5.0">
+                           <children>
+                              <Button mnemonicParsing="false" onAction="#addExcludedWords" text="Select Excluded Word List" />
+                              <Button mnemonicParsing="false" text="Clear" />
+                           </children>
+                        </HBox>
                         <ListView fx:id="excludedWordListView" prefHeight="200.0" prefWidth="150.0" />
                      </children>
                   </VBox>
-                  <VBox prefHeight="200.0" prefWidth="200.0">
+                  <VBox prefHeight="200.0" prefWidth="150.0">
                      <children>
                         <Button mnemonicParsing="false" onAction="#getNewReferenceWords" text="Queue Reference Words" />
                         <Button mnemonicParsing="false" text="Switch to User View" />

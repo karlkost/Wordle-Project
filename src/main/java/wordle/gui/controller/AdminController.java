@@ -113,9 +113,11 @@ public class AdminController {
 
     @FXML
     private void getNewReferenceWords() {
+        // TODO i think you're displaying the games wrong when you get an error.
+        // todo like it will say game 1 to type word but then game 0 gets error if u try to type invalid word
         //getting information to process input words from controller
         int wordLength = wordleController.getWordLength();
-        int gameCount  = wordleController.getGameCount();
+        int gameCount = wordleController.getGameCount();
         List<TextField> textBoxes = new ArrayList<>();
 
         Stage wordInput = new Stage();
@@ -203,6 +205,7 @@ public class AdminController {
         DatabaseManager.insertAdminWords("additional_words", words);
         additionalWordListView.getItems().addAll(words);
         wordleController.addWordleGame(0); // todo if async possibly dont refresh game?
+        wordDatabase.refresh();
     }
 
     @FXML
@@ -211,6 +214,7 @@ public class AdminController {
         DatabaseManager.insertAdminWords("excluded_words", words);
         excludedWordListView.getItems().addAll(words);
         wordleController.addWordleGame(0);
+        wordDatabase.refresh();
     }
 
     private List<String> loadWordsFromFile() {
@@ -239,6 +243,7 @@ public class AdminController {
             DatabaseManager.deleteAdminWords("additional_words");
             additionalWordListView.getItems().clear();
             wordleController.addWordleGame(0);
+            wordDatabase.refresh();
         }
     }
 
@@ -248,6 +253,7 @@ public class AdminController {
             DatabaseManager.deleteAdminWords("excluded_words");
             excludedWordListView.getItems().clear();
             wordleController.addWordleGame(0);
+            wordDatabase.refresh();
         }
     }
 
@@ -264,6 +270,7 @@ public class AdminController {
                 excludedWordListView.getItems().removeAll(selectedItems);
             }
             wordleController.addWordleGame(0);
+            wordDatabase.refresh();
         }
     }
 }

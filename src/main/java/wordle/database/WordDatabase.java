@@ -16,8 +16,8 @@ import java.util.Scanner;
 public class WordDatabase {
 
     private final List<String> allowedWords;
-    private final List<String> additionalWords;
-    private final List<String> excludedWords;
+    private List<String> additionalWords;
+    private List<String> excludedWords;
 
     private int wordLength;
 
@@ -47,6 +47,12 @@ public class WordDatabase {
         excludedWords = adminWords[1];
     }
 
+    public void refresh() {
+        List<String>[] adminWords = DatabaseManager.getAdminWords(wordLength);
+        additionalWords = adminWords[0];
+        excludedWords = adminWords[1];
+    }
+
     private List<String> getValidWords() {
         List<String> validWords = new ArrayList<>();
         validWords.addAll(allowedWords);
@@ -56,7 +62,7 @@ public class WordDatabase {
     }
 
     public int getTotalWords() {
-        return allowedWords.size() + additionalWords.size();
+        return getValidWords().size();
     }
 
     /**

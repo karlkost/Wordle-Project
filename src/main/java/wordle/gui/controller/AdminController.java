@@ -135,10 +135,10 @@ public class AdminController {
 
     @FXML
     private void addAdditionalWords() { // TODO error if no possible words to select
-        List<String> words = loadWordsFromFile();
+        List<String> words = loadWordsFromFile(); // todo make async because it takes forever
         DatabaseManager.insertAdminWords("additional_words", words);
         additionalWordListView.getItems().addAll(words);
-        wordleController.addWordleGame(0);
+        wordleController.addWordleGame(0); // todo if async possibly dont refresh game?
     }
 
     @FXML
@@ -167,5 +167,24 @@ public class AdminController {
             }
         }
         return words;
+    }
+
+    @FXML
+    private void clearAdditionalWords() { // todo async
+        if (!additionalWordListView.getItems().isEmpty()) {
+            DatabaseManager.deleteAdminWords("additional_words");
+            additionalWordListView.getItems().clear();
+            wordleController.addWordleGame(0);
+        }
+
+    }
+
+    @FXML
+    private void clearExcludedWords() { // todo async
+        if (!excludedWordListView.getItems().isEmpty()) {
+            DatabaseManager.deleteAdminWords("excluded_words");
+            excludedWordListView.getItems().clear();
+            wordleController.addWordleGame(0);
+        }
     }
 }

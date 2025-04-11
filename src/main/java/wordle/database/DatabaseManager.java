@@ -787,4 +787,39 @@ public class DatabaseManager {
         }
         return words;
     }
+
+    /**
+     * Deletes the specified words from the given table
+     *
+     * @param tableName the name of the table to delete words from
+     * @param words     the list of words to delete
+     */
+    public static void deleteAdminWords(String tableName, List<String> words) {
+        try (Connection connection = connect()) {
+            String query = "DELETE FROM " + tableName + " WHERE word = ?";
+            PreparedStatement stmt = connection.prepareStatement(query);
+            for (String word : words) {
+                stmt.setString(1, word);
+                stmt.addBatch();
+            }
+            stmt.executeBatch();
+        } catch (SQLException e) {
+            System.out.println("Error deleting admin words: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Deletes all words from the specified table
+     *
+     * @param tableName the name of the table to delete words from
+     */
+    public static void deleteAdminWords(String tableName) {
+        try (Connection connection = connect()) {
+            String query = "DELETE FROM " + tableName;
+            PreparedStatement stmt = connection.prepareStatement(query);
+            stmt.executeUpdate();
+        } catch (SQLException e) {
+            System.out.println("Error deleting admin words: " + e.getMessage());
+        }
+    }
 }

@@ -699,7 +699,7 @@ public class DatabaseManager {
      * @param tableName the name of the table to fill
      * @param words     the list of words to insert
      */
-    public static void fillWordsTable(String tableName, List<String> words) {
+    public static void insertAdminWords(String tableName, List<String> words) {
         try (Connection connection = connect()) {
             String query = "INSERT INTO " + tableName + " (word, word_length) VALUES (?, ?) " +
                     "ON DUPLICATE KEY UPDATE word = word";

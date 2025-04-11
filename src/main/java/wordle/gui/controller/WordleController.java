@@ -73,6 +73,7 @@ public class WordleController {
     private String username;
 
     private WordDatabase wordDatabase;
+    private String fileName;
 
 
     private final List<WordleGame> games;
@@ -82,7 +83,7 @@ public class WordleController {
     public WordleController() {
         wordLength = 5;
         maxGuesses = 6;
-        wordDatabase = new WordDatabase("wordle-official.txt");
+        fileName = "wordle-official.txt";
         loggedIn = false;
         games = new ArrayList<>();
         referenceWordQueue = new ArrayList<>();
@@ -118,6 +119,8 @@ public class WordleController {
         }
 
         games.clear();
+
+        wordDatabase = new WordDatabase(fileName);
 
         // Recreate word games and add new one so they are synced
         for (int i = 0; i < gameCount; i++) {
@@ -365,6 +368,7 @@ public class WordleController {
     }
 
     public void setWordDatabase(String fileName) {
+        this.fileName = fileName;
         wordDatabase = new WordDatabase(fileName);
         addWordleGame(0); // Reloads the games with the new word file
     }

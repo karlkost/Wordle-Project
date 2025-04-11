@@ -12,10 +12,14 @@ import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
+import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import wordle.database.*;
 import wordle.database.records.*;
 
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -44,6 +48,7 @@ public class AdminController {
     private void initialize() {
         Platform.runLater(() -> {
             loadStats();
+            loadWords();
         });
     }
 
@@ -54,6 +59,12 @@ public class AdminController {
             fillLists(stats);
             loadGameStats(stats);
         }
+    }
+
+    private void loadWords() { // TODO SET WORD LENGTH
+        List<String>[] adminWords = DatabaseManager.getAdminWords(5);
+        additionalWordListView.getItems().setAll(adminWords[0]);
+        excludedWordListView.getItems().setAll(adminWords[1]);
     }
 
     private void fillLists(AdminStats stats) {
@@ -122,4 +133,39 @@ public class AdminController {
 
     }
 
+    @FXML
+    private void addAdditionalWords() { // TODO error if no possible words to select
+        List<String> words = loadWordsFromFile();
+        DatabaseManager.insertAdminWords("additional_words", words);
+        additionalWordListView.getItems().addAll(words);
+        wordleController.addWordleGame(0);
+    }
+
+    @FXML
+    private void addExcludedWords() { // TODO MAKE SURE DUPLICATES DON"t GET IN
+        List<String> words = loadWordsFromFile();
+        DatabaseManager.insertAdminWords("excluded_words", words);
+        excludedWordListView.getItems().addAll(words);
+        wordleController.addWordleGame(0);
+    }
+
+    private List<String> loadWordsFromFile() {
+        List<String> words = new ArrayList<>();
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle("Open File");
+
+        fileChooser.getExtensionFilters().add(
+                new FileChooser.ExtensionFilter("Text Files", "*.txt")
+        );
+
+        File selectedFile = fileChooser.showOpenDialog(new Stage());
+        if (selectedFile != null) {
+            try {
+                words = Files.readAllLines(selectedFile.toPath());
+            } catch (IOException e) {
+                System.out.println("There was an error reading the file");
+            }
+        }
+        return words;
+    }
 }

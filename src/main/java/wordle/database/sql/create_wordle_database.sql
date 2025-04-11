@@ -77,10 +77,16 @@ CREATE TABLE word_letters (
     PRIMARY KEY (word_id, letter_id)
 );
 
--- TODO
+DROP TABLE IF EXISTS additional_words;
+CREATE TABLE additional_words (
+    word VARCHAR(8) PRIMARY KEY,
+    word_length INT NOT NULL
+);
+
 DROP TABLE IF EXISTS excluded_words;
 CREATE TABLE excluded_words (
-    word VARCHAR(8) PRIMARY KEY
+    word VARCHAR(8) PRIMARY KEY,
+    word_length INT NOT NULL
 );
 
 -- could maybe do daily wordle with events in sql where at midnight it will add a new word to table

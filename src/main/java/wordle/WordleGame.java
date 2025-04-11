@@ -198,6 +198,14 @@ public class WordleGame {
         }
     }
 
+    public TileState[] getLastFeedback() {
+        TileState[] feedback = new TileState[wordLength];
+        for (int i = 0; i < wordLength; i++) {
+            feedback[i] = wordleGrid.getTileState(guessPos - 1, i);
+        }
+        return feedback;
+    }
+
     /**
      * Removes the last letter entered by the user in the current guess.
      * Updates the grid to reflect the change.
@@ -235,7 +243,7 @@ public class WordleGame {
         return hintLetter + hintPosition;
     }
 
-    public boolean getGameState() {
+    public boolean isGameOver() {
         return gameWon || guessPos == maxGuesses;
     }
 

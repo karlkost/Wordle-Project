@@ -87,6 +87,13 @@ public class WordleGrid extends GridPane {
         }
     }
 
+    public TileState getTileState(int row, int col) {
+        if (isValidPosition(row, col)) {
+            return tiles[row][col].getState();
+        }
+        return null;
+    }
+
     /**
      * Clears all tiles in the grid, resetting them to an empty state.
      */

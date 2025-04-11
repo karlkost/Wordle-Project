@@ -87,6 +87,7 @@ public class WordleController {
         games = new ArrayList<>();
         referenceWordQueue = new LinkedList<>();
         queueIsEmpty = true;
+
     }
 
     @FXML
@@ -168,7 +169,7 @@ public class WordleController {
             } else if (code == KeyCode.ENTER) {
                 game.enter(gameIndex);
 
-                if (game.getGameState()) {
+                if (game.isGameOver()) {
                     gameFinished++;
                 }
             } else if (code == KeyCode.BACK_SPACE) {
@@ -199,7 +200,7 @@ public class WordleController {
             } else if (letter.equals("ENTER")) {
                 game.enter(gameIndex);
 
-                if (game.getGameState()) {
+                if (game.isGameOver()) {
                     gameFinished++;
                 }
             } else if (letter.equals("BACK")) {
@@ -319,6 +320,8 @@ public class WordleController {
             // setting the stage with the .fxml file
             adminStage.setScene(new Scene(parent));
 
+            adminStage.setResizable(false);
+
             // setting the title of the window
             adminStage.setTitle("Administrator View");
 
@@ -394,7 +397,7 @@ public class WordleController {
         WordleGame game = games.get(randomGame);
 
         //if there is multiple games, get a random game that is not already won
-        while (game.getGameState()) {
+        while (game.isGameOver()) {
             randomGame = new Random().nextInt(games.size());
             game = games.get(randomGame);
         }
@@ -444,5 +447,9 @@ public class WordleController {
 
     public int getGameCount() {
         return games.size();
+    }
+
+    public List<WordleGame> getGames() {
+        return games;
     }
 }

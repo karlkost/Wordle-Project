@@ -246,7 +246,7 @@ public class WordleController {
             // creating a login stage
             Stage loginStage = new Stage();
             try {
-                FXMLLoader loader = new FXMLLoader(getClass().getResource("/wordle/gui/login.fxml"));
+                FXMLLoader loader = new FXMLLoader(getClass().getResource("/gui/login.fxml"));
                 Parent pane = loader.load();
 
                 // retrieving the controller class for login controller
@@ -299,7 +299,7 @@ public class WordleController {
         adminButton.setDisable(true);
 
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/wordle/gui/admin.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/gui/admin.fxml"));
 
             // loading up the .fxml file
             Parent parent = loader.load();
@@ -334,7 +334,7 @@ public class WordleController {
     private void openSettingsMenu() {
         Stage settingsStage = new Stage();
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/wordle/gui/settings.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/gui/settings.fxml"));
             Parent pane = loader.load();
             SettingsController controller = loader.getController();
             controller.setWordleController(this);
@@ -358,7 +358,7 @@ public class WordleController {
     private void openStatsMenu() {
         Stage statsStage = new Stage();
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/wordle/gui/stats.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/gui/user_stats.fxml"));
             Parent pane = loader.load();
             StatsController controller = loader.getController();
             controller.setWordleController(this);

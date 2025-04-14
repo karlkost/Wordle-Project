@@ -31,6 +31,7 @@ public class Launcher extends Application {
                 Platform.exit(); // Exit all windows and application
             });
             stage.show();
+            new Dictionary().fetchDefinition();
         } catch (IOException e) {
             System.out.println("There was an error reading the FXML file, please try again");
         }

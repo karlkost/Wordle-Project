@@ -20,6 +20,11 @@
             <version>${javafx.version}</version>
         </dependency>
         <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <version>2.13.0</version>
+        </dependency>
+        <dependency>
             <groupId>org.openjfx</groupId>
             <artifactId>javafx-fxml</artifactId>
             <version>${javafx.version}</version>
@@ -103,12 +108,16 @@
                     </execution>
                 </executions>
             </plugin>
+
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-jar-plugin</artifactId>
                 <version>3.4.1</version>
                 <configuration>
                     <archive>
+                        <manifestEntries>
+                            <AddModules>ALL-MODULE-PATH</AddModules> 
+                        </manifestEntries>
                         <manifest>
                             <mainClass>wordle.wordle.gui.Launcher</mainClass>
                         </manifest>

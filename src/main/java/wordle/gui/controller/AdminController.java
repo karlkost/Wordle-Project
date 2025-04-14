@@ -123,6 +123,9 @@ public class AdminController {
         GridPane gridPane = new GridPane();
         vBox.getChildren().add(gridPane);
 
+        Label errorLabel = new Label("");
+        Button enterBtn = getButton(textBoxes, wordLength, errorLabel);
+
         for (int i = 0; i < gameCount; i++) {
             Label gameLabel = new Label("Game " + (i + 1));
             gameLabel.setPadding(new Insets(0, 10, 0, 5));
@@ -131,18 +134,30 @@ public class AdminController {
             HBox hBox = new HBox(gameLabel, wordField);
             hBox.setPadding(new Insets(10, 5, 10, 0));
 
+            int currentIndex = i;
+            wordField.setOnKeyPressed(event -> {
+                if (event.getCode() == KeyCode.ENTER) {
+                    if (currentIndex < textBoxes.size() - 1) {
+                        //set focus to the next text field
+                        textBoxes.get(currentIndex + 1).requestFocus();
+                    } else {
+                        //press the enter button when on last text field
+                        enterBtn.fire();
+                    }
+                }
+            });
+
+
             int row = i / 2;
             int col = i % 2;
             gridPane.add(hBox, col, row);
         }
 
-        Label errorLabel = new Label("");
         HBox hBox = new HBox(errorLabel);
         hBox.setPadding(new Insets(5, 0, 5, 0));
         hBox.setAlignment(Pos.CENTER);
         vBox.getChildren().add(hBox);
 
-        Button enterBtn = getButton(textBoxes, wordLength, errorLabel);
         hBox = new HBox(enterBtn);
         hBox.setPadding(new Insets(0, 0, 10, 0));
         hBox.setAlignment(Pos.CENTER);
@@ -174,22 +189,26 @@ public class AdminController {
                     } else {
                         properWords = false;
                         errorLabel.setText("Index out of bounds for Game " + (i + 1));
+                        txtField.requestFocus();
                     }
                     //check if word length inputted and expected word length is same, also allows for empty strings
                 } else if (currentWord.length() != wordLength && !currentWord.isEmpty()) {
                     properWords = false;
                     errorLabel.setText("Bad Word Length for Game " + (i + 1));
+                    txtField.requestFocus();
+
                     //makes sure that the word is a valid word that the user can guess
                 } else if (!wordDatabase.isValid(currentWord)) {
                     properWords = false;
                     errorLabel.setText("Invalid Word for Game " + (i + 1));
+                    txtField.requestFocus();
                 }
                 //adds the word to the list
                 inputWords.add(currentWord);
             }
             //if all words have the proper word length for the game
             if (properWords) {
-                errorLabel.setText("");
+                errorLabel.setText(inputWords + " Successfully Queued");
                 //add the words to the queue
                 wordleController.addReferenceWordQueue(inputWords);
             }

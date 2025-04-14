@@ -175,16 +175,16 @@ public class AdminController {
                         currentWord = wordDatabase.getWordAtIndex(index);
                     } else {
                         properWords = false;
-                        errorLabel.setText("Index out of bounds for Game " + i);
+                        errorLabel.setText("Index out of bounds for Game " + (i + 1));
                     }
                     //check if word length inputted and expected word length is same, also allows for empty strings
                 } else if (currentWord.length() != wordLength && !currentWord.isEmpty()) {
                     properWords = false;
-                    errorLabel.setText("Bad Word Length for Game " + i);
+                    errorLabel.setText("Bad Word Length for Game " + (i + 1));
                     //makes sure that the word is a valid word that the user can guess
                 } else if (!wordDatabase.isValid(currentWord)) {
                     properWords = false;
-                    errorLabel.setText("Invalid Word for Game " + i);
+                    errorLabel.setText("Invalid Word for Game " + (i + 1));
                 }
                 //adds the word to the list
                 inputWords.add(currentWord);

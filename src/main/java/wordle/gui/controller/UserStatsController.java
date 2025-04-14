@@ -63,6 +63,8 @@ public class UserStatsController {
 
     @FXML
     private void resetStats() {
-
+        //todo
+        // determine if we want to secret reset stats so data is maintained but user
+        // will appear like their stats have been reset
     }
 }

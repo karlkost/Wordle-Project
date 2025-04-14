@@ -512,8 +512,8 @@ public class DatabaseManager {
                     wordsFuture.get(),
                     lettersFuture.get(),
                     guessesFuture.get(),
-                    usersFuture.get(),
-                    gamesFuture.get()
+                    gamesFuture.get(),
+                    usersFuture.get()
             );
 
         } catch (InterruptedException | ExecutionException e) {
@@ -819,4 +819,6 @@ public class DatabaseManager {
             System.out.println("Error deleting admin words: " + e.getMessage());
         }
     }
+
+
 }

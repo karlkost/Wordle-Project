@@ -113,8 +113,6 @@ public class AdminController {
 
     @FXML
     private void getNewReferenceWords() {
-        // TODO i think you're displaying the games wrong when you get an error.
-        // todo like it will say game 1 to type word but then game 0 gets error if u try to type invalid word
         //getting information to process input words from controller
         int wordLength = wordleController.getWordLength();
         int gameCount = wordleController.getGameCount();

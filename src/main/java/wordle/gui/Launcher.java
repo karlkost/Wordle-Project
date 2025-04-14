@@ -21,7 +21,6 @@ public class Launcher extends Application {
             stage.setResizable(false);
             stage.setOnCloseRequest(e -> DatabaseManager.shutdown());
             stage.show();
-            new Dictionary().fetchDefinition();
         } catch (IOException e) {
             System.out.println("There was an error reading the FXML file, please try again");
         }

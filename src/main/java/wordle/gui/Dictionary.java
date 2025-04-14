@@ -13,11 +13,10 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 public class Dictionary {
 
-    public void fetchDefinition() {
+    public void fetchDefinition(String word) {
         try {
 
             // entering the string and the word
-            String word = "bubble";
             String url = "https://api.dictionaryapi.dev/api/v2/entries/en/" + word;
 
 
@@ -50,11 +49,8 @@ public class Dictionary {
 
                 System.out.println(definition.definition);
 
-                
             }
             
-
-
         } catch (IOException | InterruptedException exception) {
             exception.printStackTrace();
         }
@@ -73,17 +69,37 @@ public class Dictionary {
         private List<String> synonyms;
         private List<String> antonyms;
 
-        public String getPartOfSpeech() { return partOfSpeech; }
-        public void setPartOfSpeech(String partOfSpeech) { this.partOfSpeech = partOfSpeech; }
+        public String getPartOfSpeech() { 
+            return partOfSpeech; 
+        }
+
+        public void setPartOfSpeech(String partOfSpeech) { 
+            this.partOfSpeech = partOfSpeech; 
+        }
     
-        public List<Definition> getDefinitions() { return definitions; }
-        public void setDefinitions(List<Definition> definitions) { this.definitions = definitions; }
+        public List<Definition> getDefinitions() { 
+            return definitions; 
+        }
+
+        public void setDefinitions(List<Definition> definitions) {
+            this.definitions = definitions; 
+        }
     
-        public List<String> getSynonyms() { return synonyms; }
-        public void setSynonyms(List<String> synonyms) { this.synonyms = synonyms; }
+        public List<String> getSynonyms() {
+            return synonyms; 
+        }
+
+        public void setSynonyms(List<String> synonyms) {
+            this.synonyms = synonyms; 
+        }
     
-        public List<String> getAntonyms() { return antonyms; }
-        public void setAntonyms(List<String> antonyms) { this.antonyms = antonyms; }
+        public List<String> getAntonyms() { 
+            return antonyms; 
+        }
+
+        public void setAntonyms(List<String> antonyms) {
+             this.antonyms = antonyms; 
+        }
 
     }
 

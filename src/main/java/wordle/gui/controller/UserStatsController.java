@@ -26,6 +26,7 @@ public class UserStatsController {
 
     private Button statsButton;
     private Stage statsStage;
+    private String username;
 
     @FXML
     private void initialize() {
@@ -42,12 +43,18 @@ public class UserStatsController {
         this.statsStage = statsStage;
     }
 
+    public void setUsername(String username) {
+        this.username = username;
+    }
+
     @FXML
     private void openAdvancedStats() {
         Stage advancedStatsStage = new Stage();
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/gui/advanced_user_stats.fxml"));
             Parent pane = loader.load();
+            AdvancedUserStatsController controller = loader.getController();
+            controller.setUsername(username);
             advancedStatsStage.setScene(new Scene(pane));
             advancedStatsStage.setTitle("Advanced Stats");
             advancedStatsStage.setResizable(true);

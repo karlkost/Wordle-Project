@@ -360,6 +360,7 @@ public class WordleController {
             UserStatsController controller = loader.getController();
             controller.setStatsButton(statsButton);
             controller.setStatsStage(statsStage);
+            controller.setUsername(username);
             statsStage.setScene(new Scene(pane));
             statsStage.setTitle("Statistics");
             statsStage.setResizable(false);

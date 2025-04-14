@@ -292,12 +292,9 @@ public class WordleController {
      */
     @FXML
     private void openAdminMenu() {
-        // Todo make sure admin menu is only allowed for admins
-
         // creating a new stage object
         Stage adminStage = new Stage();
         adminButton.setDisable(true);
-
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/gui/admin.fxml"));
 
@@ -360,8 +357,9 @@ public class WordleController {
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/gui/user_stats.fxml"));
             Parent pane = loader.load();
-            StatsController controller = loader.getController();
-            controller.setWordleController(this);
+            UserStatsController controller = loader.getController();
+            controller.setStatsButton(statsButton);
+            controller.setStatsStage(statsStage);
             statsStage.setScene(new Scene(pane));
             statsStage.setTitle("Statistics");
             statsStage.setResizable(false);
@@ -378,6 +376,7 @@ public class WordleController {
     public void addReferenceWordQueue(String word) {
         referenceWordQueue.offer(word);
     }
+
     public void addReferenceWordQueue(List<String> words) {
         for (String word : words) {
             referenceWordQueue.offer(word);

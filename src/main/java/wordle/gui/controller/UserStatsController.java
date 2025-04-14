@@ -1,0 +1,68 @@
+package wordle.gui.controller;
+
+import javafx.application.Platform;
+import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.stage.Stage;
+
+import java.io.IOException;
+
+public class UserStatsController {
+
+    @FXML
+    private Label totalGuessesLabel;
+    @FXML
+    private Label averageGuessesLabel;
+    @FXML
+    private Label totalGamesLabel;
+    @FXML
+    private Label currentStreakLabel;
+    @FXML
+    private Label bestStreakLabel;
+
+    private Button statsButton;
+    private Stage statsStage;
+
+    @FXML
+    private void initialize() {
+        Platform.runLater(() -> {
+            // load stats here
+        });
+    }
+
+    public void setStatsButton(Button statsButton) {
+        this.statsButton = statsButton;
+    }
+
+    public void setStatsStage(Stage statsStage) {
+        this.statsStage = statsStage;
+    }
+
+    @FXML
+    private void openAdvancedStats() {
+        Stage advancedStatsStage = new Stage();
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/gui/advanced_user_stats.fxml"));
+            Parent pane = loader.load();
+            advancedStatsStage.setScene(new Scene(pane));
+            advancedStatsStage.setTitle("Advanced Stats");
+            advancedStatsStage.setResizable(true);
+            advancedStatsStage.setAlwaysOnTop(true);
+            statsStage.close();
+            statsButton.setDisable(true);
+            advancedStatsStage.show();
+            advancedStatsStage.setOnCloseRequest(e -> statsButton.setDisable(false));
+        } catch (IOException e) {
+            System.out.println("There was an error reading the Advanced User Stats FXML file, please try again");
+        }
+    }
+
+    @FXML
+    private void resetStats() {
+
+    }
+}

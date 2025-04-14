@@ -81,6 +81,8 @@ public class AdminController {
         lettersView.getItems().setAll(stats.getLetters());
         guessesView.getItems().setAll(stats.getGuesses());
         usersView.getItems().setAll(stats.getUsers()); // TODO feature to click on user in list to open their individual stats
+        // todo when you click the user it opens new stage
+        // save that stage to list so that when admin menu gets closed you can loop through that list of stages and close them all
     }
 
     private void loadGameStats(AdminStats stats) {

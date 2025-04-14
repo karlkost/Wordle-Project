@@ -13,7 +13,17 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 public class Dictionary {
 
-    public void fetchDefinition(String word) {
+    /**
+     * method for fetching a definition
+     * @param word word to be looked for
+     * @return the definition
+     */
+    public String fetchDefinition(String word) {
+
+        // initializing a string
+        String returnDefinition = "";
+        
+        // initializing a try catch statement
         try {
 
             // entering the string and the word
@@ -47,13 +57,16 @@ public class Dictionary {
                 Meaning meaning = entry.meanings.get(0);
                 Definition definition = meaning.definitions.get(0);
 
-                System.out.println(definition.definition);
+                returnDefinition = definition.definition;
 
             }
             
         } catch (IOException | InterruptedException exception) {
             exception.printStackTrace();
         }
+
+        // returning the definition
+        return returnDefinition;
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)

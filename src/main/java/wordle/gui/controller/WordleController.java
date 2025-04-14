@@ -287,11 +287,6 @@ public class WordleController {
         adminButton.setVisible(false);
     }
 
-    @FXML
-    private void openStatsMenu() {
-        // TODO
-    }
-
     /**
      * the operations behind the admin button
      */
@@ -359,6 +354,30 @@ public class WordleController {
         }
     }
 
+    @FXML
+    private void openStatsMenu() {
+        Stage statsStage = new Stage();
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/wordle/gui/stats.fxml"));
+            Parent pane = loader.load();
+            StatsController controller = loader.getController();
+            controller.setWordleController(this);
+            statsStage.setScene(new Scene(pane));
+            statsStage.setTitle("Statistics");
+            statsStage.setResizable(false);
+            statsStage.setAlwaysOnTop(true);
+            statsButton.setDisable(true);
+            statsStage.setOnCloseRequest(e -> statsButton.setDisable(false));
+            statsStage.show();
+        } catch (IOException e) {
+            System.out.println("There was an error with the Stats FXML file");
+            statsButton.setDisable(false);
+        }
+    }
+
+    public void addReferenceWordQueue(String word) {
+        referenceWordQueue.offer(word);
+    }
     public void addReferenceWordQueue(List<String> words) {
         for (String word : words) {
             referenceWordQueue.offer(word);

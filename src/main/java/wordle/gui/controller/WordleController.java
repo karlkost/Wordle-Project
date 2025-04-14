@@ -362,6 +362,7 @@ public class WordleController {
             EndScreenController controller = loader.getController();
             controller.setWordleController(this);
             endGameStage.setScene(new Scene(pane));
+            controller.endGameScreen();
             endGameStage.setResizable(false);
             endGameStage.setAlwaysOnTop(true);
             endGameStage.show();
@@ -370,7 +371,7 @@ public class WordleController {
         }
     }
 
-    private List<String> getReferenceWords() {
+    public List<String> getReferenceWords() {
         List<String> referenceWords = new ArrayList<>();
         for (WordleGame game : games) {
             referenceWords.add(game.getReferenceWord());

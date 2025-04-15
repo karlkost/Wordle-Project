@@ -990,4 +990,67 @@ public class DatabaseManager {
         }
         return games;
     }
+
+    public static BasicUserStats getBasicUserStats(String username) {
+        int totalGuesses = 0;
+        int totalGames = 0;
+        int gamesWon = 0;
+
+        try (Connection connection = connect()) {
+            // Query to count total guesses
+            String guessesQuery = "SELECT COUNT(*) AS total_guesses " +
+                    "FROM guesses g " +
+                    "JOIN users u ON g.user_id = u.user_id " +
+                    "WHERE u.username = ?";
+            try (PreparedStatement ps = connection.prepareStatement(guessesQuery)) {
+                ps.setString(1, username);
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) {
+                        totalGuesses = rs.getInt("total_guesses");
+                    }
+                }
+            } catch (SQLException e) {
+                System.out.println("Error retrieving total guesses: " + e.getMessage());
+            }
+
+            // Query to count total games played
+            String gamesQuery = "SELECT COUNT(*) AS total_games " +
+                    "FROM games g " +
+                    "JOIN users u ON g.user_id = u.user_id " +
+                    "WHERE u.username = ?";
+            try (PreparedStatement ps = connection.prepareStatement(gamesQuery)) {
+                ps.setString(1, username);
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) {
+                        totalGames = rs.getInt("total_games");
+                    }
+                }
+            } catch (SQLException e) {
+                System.out.println("Error retrieving total games: " + e.getMessage());
+            }
+
+            // Query to count games won
+            String winsQuery = "SELECT COUNT(*) AS games_won " +
+                    "FROM games g " +
+                    "JOIN users u ON g.user_id = u.user_id " +
+                    "WHERE u.username = ? AND g.game_won = TRUE";
+            try (PreparedStatement ps = connection.prepareStatement(winsQuery)) {
+                ps.setString(1, username);
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) {
+                        gamesWon = rs.getInt("games_won");
+                    }
+                }
+            } catch (SQLException e) {
+                System.out.println("Error retrieving games won: " + e.getMessage());
+            }
+        } catch (SQLException e) {
+            System.out.println("Could not connect to the server to retrieve user stats: " + e.getMessage());
+        }
+
+        double averageGuesses = totalGames > 0 ? (double) totalGuesses / totalGames : 0;
+        double percentGamesWon = totalGames > 0 ? ((double) gamesWon / totalGames) * 100 : 0;
+
+        return new BasicUserStats(totalGuesses, averageGuesses, totalGames, percentGamesWon);
+    }
 }

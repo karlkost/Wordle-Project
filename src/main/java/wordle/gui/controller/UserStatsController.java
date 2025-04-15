@@ -8,6 +8,8 @@ import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.stage.Stage;
+import wordle.database.DatabaseManager;
+import wordle.database.records.BasicUserStats;
 
 import java.io.IOException;
 
@@ -20,9 +22,11 @@ public class UserStatsController {
     @FXML
     private Label totalGamesLabel;
     @FXML
-    private Label currentStreakLabel;
+    private Label currentStreakLabel; // todo
     @FXML
-    private Label bestStreakLabel;
+    private Label bestStreakLabel; // todo
+    @FXML
+    private Label gamesWonLabel;
 
     private Button statsButton;
     private Stage statsStage;
@@ -31,8 +35,16 @@ public class UserStatsController {
     @FXML
     private void initialize() {
         Platform.runLater(() -> {
-            // load stats here
+            loadStats();
         });
+    }
+
+    private void loadStats() {
+        BasicUserStats userStats = DatabaseManager.getBasicUserStats(username);
+        totalGuessesLabel.setText(String.valueOf(userStats.getTotalGuesses()));
+        averageGuessesLabel.setText(String.format("%.2f", userStats.getAverageGuesses()));
+        totalGamesLabel.setText(String.valueOf(userStats.getTotalGames()));
+        gamesWonLabel.setText(String.format("%.2f%%", userStats.getPercentGamesWon()));
     }
 
     public void setStatsButton(Button statsButton) {

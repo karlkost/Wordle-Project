@@ -330,8 +330,6 @@ public class WordleController {
 
     @FXML
     private void openSettingsMenu() {
-        AISolution ai = new MichaelAI(this, games);
-        ai.run(10);
         Stage settingsStage = new Stage();
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/gui/settings.fxml"));

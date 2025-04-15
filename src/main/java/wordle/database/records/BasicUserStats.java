@@ -13,7 +13,7 @@ public class BasicUserStats {
     private final double averageGuesses;
     private final double percentGamesWon;
 
-    public BasicUserStats(int totalGames, double averageGuesses, int totalGuesses, double percentGamesWon) {
+    public BasicUserStats(int totalGuesses, double averageGuesses, int totalGames, double percentGamesWon) {
         this.totalGames = totalGames;
         this.averageGuesses = averageGuesses;
         this.totalGuesses = totalGuesses;

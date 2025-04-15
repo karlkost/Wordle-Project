@@ -991,6 +991,12 @@ public class DatabaseManager {
         return games;
     }
 
+    /**
+     * Retrieves basic user statistics from the database
+     *
+     * @param username the username for which the statistics are retrieved
+     * @return a BasicUserStats object containing the user's basic statistics
+     */
     public static BasicUserStats getBasicUserStats(String username) {
         int totalGuesses = 0;
         int totalGames = 0;

@@ -69,7 +69,7 @@ public class UserStatsController {
             controller.setUsername(username);
             advancedStatsStage.setScene(new Scene(pane));
             advancedStatsStage.setTitle("Advanced Stats");
-            advancedStatsStage.setResizable(true);
+            advancedStatsStage.setResizable(false);
             advancedStatsStage.setAlwaysOnTop(true);
             statsStage.close();
             statsButton.setDisable(true);

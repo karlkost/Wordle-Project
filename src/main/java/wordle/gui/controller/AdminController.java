@@ -9,8 +9,10 @@ package wordle.gui.controller;
 import javafx.application.Platform;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.input.KeyCode;
@@ -20,6 +22,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
+import wordle.WordleGame;
 import wordle.database.*;
 import wordle.database.records.*;
 
@@ -49,6 +52,7 @@ public class AdminController {
 
     private WordleController wordleController;
     private WordDatabase wordDatabase;
+    private List<WordleGame> games;
 
     @FXML
     private void initialize() {
@@ -111,6 +115,10 @@ public class AdminController {
 
     public void setWordDatabase(WordDatabase wordDatabase) {
         this.wordDatabase = wordDatabase;
+    }
+
+    public void setGames(List<WordleGame> games) {
+        this.games = games;
     }
 
     @FXML
@@ -290,6 +298,25 @@ public class AdminController {
             }
             wordleController.addWordleGame(0);
             wordDatabase.refresh();
+        }
+    }
+
+    @FXML
+    private void openAISolutionMenu() {
+        Stage AIStage = new Stage();
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/gui/ai.fxml"));
+            Parent pane = loader.load();
+            AIController controller = loader.getController();
+            controller.setWordleController(wordleController);
+            controller.setGames(games);
+            AIStage.setScene(new Scene(pane));
+            AIStage.setTitle("AI Solution");
+            AIStage.setResizable(false);
+            AIStage.setAlwaysOnTop(true);
+            AIStage.show();
+        } catch (IOException e) {
+            System.out.println("There was an error reading the AI FXML file, please try again");
         }
     }
 }

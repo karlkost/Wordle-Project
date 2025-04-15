@@ -21,6 +21,8 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import wordle.WordleGame;
+import wordle.ai.AISolution;
+import wordle.ai.MichaelAI;
 import wordle.database.DatabaseManager;
 import wordle.database.WordDatabase;
 import wordle.gui.ui.KeyboardTile;
@@ -304,10 +306,9 @@ public class WordleController {
             // creating an admin controller class
             AdminController controller = loader.getController();
 
-            // Passing the WordleController reference to AdminController (if needed)
             controller.setWordleController(this);
-
             controller.setWordDatabase(wordDatabase);
+            controller.setGames(games);
 
             // setting the stage with the .fxml file
             adminStage.setScene(new Scene(parent));
@@ -329,6 +330,8 @@ public class WordleController {
 
     @FXML
     private void openSettingsMenu() {
+        AISolution ai = new MichaelAI(this, games);
+        ai.run(10);
         Stage settingsStage = new Stage();
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/gui/settings.fxml"));

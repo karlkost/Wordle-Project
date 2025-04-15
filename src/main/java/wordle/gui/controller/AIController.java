@@ -22,9 +22,9 @@ public class AIController {
 
     @FXML
     private void runMichaelAI() {
-//        int numGames = 10;
-//        AISolution solution = new MichaelAI(wordleController, games);
-//        solution.run(numGames);
+        int numGames = 10;
+        AISolution solution = new MichaelAI(wordleController, games);
+        solution.run(numGames);
     }
 
     @FXML

@@ -53,7 +53,7 @@ public class WordDatabase {
         excludedWords = adminWords[1];
     }
 
-    private List<String> getValidWords() {
+    public List<String> getValidWords() {
         List<String> validWords = new ArrayList<>();
         validWords.addAll(allowedWords);
         validWords.addAll(additionalWords);

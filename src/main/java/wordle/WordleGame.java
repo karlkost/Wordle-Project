@@ -12,6 +12,7 @@ import wordle.gui.ui.WordleGrid;
 import wordle.gui.ui.WordleKeyboard;
 
 import java.util.HashMap;
+import java.util.List;
 
 /**
  * The main game logic class for Wordle, handling user interactions, validation,
@@ -245,6 +246,10 @@ public class WordleGame {
 
     public boolean isGameOver() {
         return gameWon || guessPos == maxGuesses;
+    }
+
+    public List<String> getPossibleWords() {
+        return wordDatabase.getValidWords();
     }
 
     /**

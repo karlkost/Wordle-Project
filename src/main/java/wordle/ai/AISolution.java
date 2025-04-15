@@ -45,13 +45,13 @@ public abstract class AISolution {
                     }
                 }
             }
-            // Reset internal AI state before new games
-            resetGameState();
-
             // Adding new game(s) and reinitializing
             wordleController.addWordleGame(0);
             wordleGames = wordleController.getGames();
             runningGames = wordleGames.size();
+
+            // Reset internal AI state IF NEEDED
+            resetGameState(wordleGames);
         }
     }
 
@@ -79,5 +79,5 @@ public abstract class AISolution {
     /**
      * Reset any internal state that should be restarted for new games.
      */
-    protected abstract void resetGameState();
+    protected abstract void resetGameState(List<WordleGame> wordleGames);
 }

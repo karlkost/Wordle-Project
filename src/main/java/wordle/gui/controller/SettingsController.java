@@ -26,6 +26,11 @@ public class SettingsController {
         this.wordleController = wordleController;
     }
 
+    public void setCurrentFile(String currentFile) {
+        this.currentFile = currentFile;
+        fileChoices.setValue(currentFile);
+    }
+
     public void setWordLength(int wordLength) {
         this.wordLength = wordLength;
         wordLengthSlider.setValue(wordLength);
@@ -44,7 +49,7 @@ public class SettingsController {
     }
 
     private void setFileChoices() {
-        String[] choices = new String[0]; // TODO FILL WORD FILES WITH REAL WORDS
+        String[] choices = new String[0];
         choices = switch (wordLength) {
             case 1 -> new String[]{"one-letter-words.txt"};
             case 2 -> new String[]{"two-letter-words.txt"};
@@ -58,8 +63,6 @@ public class SettingsController {
         };
         fileChoices.getItems().clear();
         fileChoices.getItems().addAll(choices);
-        currentFile = choices[0];
-        fileChoices.setValue(currentFile);
     }
 
     @FXML

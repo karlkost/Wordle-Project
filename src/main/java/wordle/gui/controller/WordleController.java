@@ -336,6 +336,7 @@ public class WordleController {
             Parent pane = loader.load();
             SettingsController controller = loader.getController();
             controller.setWordleController(this);
+            controller.setCurrentFile(fileName);
             controller.setWordLength(this.wordLength);
             controller.setGuessCount(this.maxGuesses);
             controller.setGameCount(this.games.size());

@@ -60,7 +60,7 @@
             <HBox prefHeight="200.0" prefWidth="600.0">
                <children>
                   <ListView fx:id="guessesView" prefHeight="200.0" prefWidth="300.0" />
-                  <ListView fx:id="usersView" prefHeight="200.0" prefWidth="300.0" />
+                  <ListView fx:id="usersView" onKeyPressed="#onUserKeyPressed" prefHeight="200.0" prefWidth="300.0" />
                </children>
             </HBox>
             <Label prefHeight="17.0" prefWidth="600.0" text="Username : Word : Game Mode : Word Length : Max Guesses : Won : Timestamp" />

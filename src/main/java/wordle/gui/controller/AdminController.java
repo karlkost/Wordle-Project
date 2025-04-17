@@ -84,9 +84,8 @@ public class AdminController {
         wordsView.getItems().setAll(stats.getWords());
         lettersView.getItems().setAll(stats.getLetters());
         guessesView.getItems().setAll(stats.getGuesses());
-        usersView.getItems().setAll(stats.getUsers()); // TODO feature to click on user in list to open their individual stats
-        // todo when you click the user it opens new stage
-        // save that stage to list so that when admin menu gets closed you can loop through that list of stages and close them all
+        usersView.getItems().setAll(stats.getUsers());
+        // todo save that stage to list so that when admin menu gets closed you can loop through that list of stages and close them all
     }
 
     private void loadGameStats(AdminStats stats) {
@@ -317,6 +316,28 @@ public class AdminController {
             AIStage.show();
         } catch (IOException e) {
             System.out.println("There was an error reading the AI FXML file, please try again");
+        }
+    }
+
+    @FXML
+    private void onUserKeyPressed(KeyEvent event) {
+        if (event.getCode() == KeyCode.ENTER) {
+            UserStat selectedUser = usersView.getSelectionModel().getSelectedItem();
+            Stage statsStage = new Stage();
+            try {
+                FXMLLoader loader = new FXMLLoader(getClass().getResource("/gui/user_stats.fxml"));
+                Parent pane = loader.load();
+                UserStatsController controller = loader.getController();
+                controller.setStatsStage(statsStage);
+                controller.setUsername(selectedUser.getUsername());
+                statsStage.setScene(new Scene(pane));
+                statsStage.setTitle("Statistics");
+                statsStage.setResizable(false);
+                statsStage.setAlwaysOnTop(true);
+                statsStage.show();
+            } catch (IOException e) {
+                System.out.println("There was an error with the User Stats FXML file");
+            }
         }
     }
 }

@@ -371,7 +371,7 @@ public class WordleController {
             statsStage.setOnCloseRequest(e -> statsButton.setDisable(false));
             statsStage.show();
         } catch (IOException e) {
-            System.out.println("There was an error with the Stats FXML file");
+            System.out.println("There was an error with the User Stats FXML file");
             statsButton.setDisable(false);
         }
     }

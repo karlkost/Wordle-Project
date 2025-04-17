@@ -72,9 +72,11 @@ public class UserStatsController {
             advancedStatsStage.setResizable(false);
             advancedStatsStage.setAlwaysOnTop(true);
             statsStage.close();
-            statsButton.setDisable(true);
+            if (statsButton != null) {
+                statsButton.setDisable(true);
+                advancedStatsStage.setOnCloseRequest(e -> statsButton.setDisable(false));
+            }
             advancedStatsStage.show();
-            advancedStatsStage.setOnCloseRequest(e -> statsButton.setDisable(false));
         } catch (IOException e) {
             System.out.println("There was an error reading the Advanced User Stats FXML file, please try again");
         }

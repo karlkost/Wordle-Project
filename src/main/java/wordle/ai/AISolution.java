@@ -33,10 +33,10 @@ public abstract class AISolution {
     public final void run(int numGames) {
         for (int gameNumber = 0; gameNumber < numGames; gameNumber++) {
             while (runningGames > 0) {
+                String guess = generateGuess();
                 for (int gameIndex = 0; gameIndex < wordleGames.size(); gameIndex++) {
                     WordleGame game = wordleGames.get(gameIndex);
                     if (!game.isGameOver()) {
-                        String guess = generateGuess(gameIndex); // TODO might need to add some delay here to actually see the guesses
                         submitGuess(guess, gameIndex);
                         TileState[] feedback = game.getLastFeedback();
                         processFeedback(gameIndex, feedback);
@@ -45,13 +45,16 @@ public abstract class AISolution {
                     }
                 }
             }
-            // Adding new game(s) and reinitializing
-            wordleController.addWordleGame(0);
-            wordleGames = wordleController.getGames();
-            runningGames = wordleGames.size();
 
-            // Reset internal AI state IF NEEDED
-            resetGameState(wordleGames);
+            if (gameNumber != numGames - 1) {
+                // Adding new game(s) and reinitializing
+                wordleController.addWordleGame(0);
+                wordleGames = wordleController.getGames();
+                runningGames = wordleGames.size();
+
+                // Reset internal AI state IF NEEDED
+                resetGameState(wordleGames);
+            }
         }
     }
 
@@ -67,7 +70,7 @@ public abstract class AISolution {
      * Must be implemented by competitors to generate their next guess.
      * @return the next guessed word
      */
-    protected abstract String generateGuess(int gameIndex);
+    protected abstract String generateGuess();
 
     /**
      * Process the feedback from the submitted guess.

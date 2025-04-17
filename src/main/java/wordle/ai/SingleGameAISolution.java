@@ -21,18 +21,10 @@ public abstract class SingleGameAISolution extends AISolution {
 
     public SingleGameAISolution(WordleController wordleController, List<WordleGame> wordleGames) {
         super(wordleController, wordleGames);
+        if (wordleGames.size() != 1) {
+            throw new IllegalArgumentException("SingleGameAISolution only supports one game at a time.");
+        }
     }
-
-    @Override
-    protected String generateGuess(int gameIndex) {
-        return generateGuess();
-    }
-
-    /**
-     * Generate a guess for the current game.
-     * @return the generated guess string
-     */
-    protected abstract String generateGuess();
 
     @Override
     protected void processFeedback(int gameIndex, TileState[] feedback) {

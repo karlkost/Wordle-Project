@@ -106,7 +106,7 @@ public class Dictionary {
             this.synonyms = synonyms; 
         }
     
-        public List<String> getAntonyms() { 
+        public List<String> getAntonyms() {
             return antonyms; 
         }
 

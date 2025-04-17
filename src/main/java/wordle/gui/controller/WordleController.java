@@ -1,5 +1,5 @@
 /**
- *
+ * TODO
  */
 package wordle.gui.controller;
 
@@ -89,6 +89,10 @@ public class WordleController {
         addWordleGame(1);
     }
 
+    /**
+     * TODO
+     * @param count TODO
+     */
     public void addWordleGame(int count) {
         if (games.size() + count < 1) {
             throw new IllegalArgumentException();

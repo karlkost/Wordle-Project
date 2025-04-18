@@ -12,6 +12,8 @@ public class AIController {
 
     @FXML
     private Slider delaySlider;
+    @FXML
+    private Slider gamesSlider;
 
     private WordleController wordleController;
     private List<WordleGame> games;
@@ -25,20 +27,28 @@ public class AIController {
     }
 
     private int delay = 0;
+    private int numGames = 1;
 
     @FXML
     private void onDelaySet() {
-        int newDelay = (int) (delaySlider.getValue() * 100);
+        int newDelay = (int) (delaySlider.getValue() * 1000);
         if (delay != newDelay) {
             delay = newDelay;
         }
     }
 
     @FXML
+    private void onGamesSet() {
+        int newGames = (int) gamesSlider.getValue();
+        if (numGames != newGames) {
+            numGames = newGames;
+        }
+    }
+
+    @FXML
     private void runMichaelAI() {
-//        int numGames = 50;
-//        AISolution solution = new MichaelAI(wordleController, games);
-//        solution.run(numGames, delay);
+        AISolution solution = new MichaelAI(wordleController, games);
+        solution.run(numGames, delay);
     }
 
     @FXML

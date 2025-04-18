@@ -37,43 +37,42 @@ public abstract class AISolution {
     }
 
     private void runGames(int currentGame, int totalGames, int delay) {
-        if (currentGame >= totalGames) {
-            return;
+        if (currentGame < totalGames) {
+            // Reset runningGames for the current set of games.
+            runningGames = wordleGames.size();
+            processGuesses(delay, () -> {
+                if (currentGame != totalGames - 1) {
+                    // Adding new game(s) and reinitializing
+                    wordleController.addWordleGame(0);
+                    wordleGames = wordleController.getGames();
+                    runningGames = wordleGames.size();
+                    resetGameState(wordleGames);
+                }
+                runGames(currentGame + 1, totalGames, delay);
+            });
         }
-        // Reset runningGames for the current set of games.
-        runningGames = wordleGames.size();
-        processGuesses(delay, () -> {
-            if (currentGame != totalGames - 1) {
-                // Adding new game(s) and reinitializing
-                wordleController.addWordleGame(0);
-                wordleGames = wordleController.getGames();
-                runningGames = wordleGames.size();
-                resetGameState(wordleGames);
-            }
-            runGames(currentGame + 1, totalGames, delay);
-        });
     }
 
     private void processGuesses(int delay, Runnable onComplete) {
         if (runningGames <= 0) {
             // All games are over for this round: move to next game.
             onComplete.run();
-            return;
-        }
-        String guess = generateGuess();
-        for (int gameIndex = 0; gameIndex < wordleGames.size(); gameIndex++) {
-            WordleGame game = wordleGames.get(gameIndex);
-            if (!game.isGameOver()) {
-                submitGuess(guess, gameIndex);
-                TileState[] feedback = game.getLastFeedback();
-                processFeedback(gameIndex, feedback);
-            } else {
-                runningGames--;
+        } else {
+            String guess = generateGuess();
+            for (int gameIndex = 0; gameIndex < wordleGames.size(); gameIndex++) {
+                WordleGame game = wordleGames.get(gameIndex);
+                if (!game.isGameOver()) {
+                    submitGuess(guess, gameIndex);
+                    TileState[] feedback = game.getLastFeedback();
+                    processFeedback(gameIndex, feedback);
+                } else {
+                    runningGames--;
+                }
             }
+            PauseTransition pause = new PauseTransition(Duration.millis(delay));
+            pause.setOnFinished(e -> processGuesses(delay, onComplete));
+            pause.play();
         }
-        PauseTransition pause = new PauseTransition(Duration.millis(delay));
-        pause.setOnFinished(event -> processGuesses(delay, onComplete));
-        pause.play();
     }
 
     private void submitGuess(String guess, int gameIndex) {

@@ -408,10 +408,6 @@ public class WordleController {
         addWordleGame(0); // Reloads the games with the new max guesses
     }
 
-    public void enterAdminMode(){
-        // TODO
-    }
-
     public void getHint() {
         // TODO hint button should be disabled once they are out of hints
         int randomGame = new Random().nextInt(games.size());

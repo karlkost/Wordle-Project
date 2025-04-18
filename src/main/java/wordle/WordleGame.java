@@ -70,7 +70,7 @@ public class WordleGame {
         this.maxGuesses = maxGuesses;
         this.wordLength = wordLength;
         this.username = username;
-        wordleGrid = new WordleGrid(maxGuesses, wordLength);
+        this.wordleGrid = new WordleGrid(maxGuesses, wordLength);
         this.keyboard = keyboard;
         this.wordDatabase = wordDatabase;
 
@@ -109,26 +109,6 @@ public class WordleGame {
 
     public WordleGrid getWordleGrid() {
         return wordleGrid;
-    }
-
-    /**
-     * Resets the game state, clearing the grid and resetting positions.
-     */
-    public void resetGame() {
-        wordleGrid.clearGrid();
-        letterPos = 0;
-        guessPos = 0;
-        String randomWord = wordDatabase.getNewWord();
-        if (DEBUG) {
-            System.out.println(randomWord);
-        }
-        wordValidator.setReferenceWord(randomWord);
-        if (keyboard != null) {
-            keyboard.clearKeyboard();
-        }
-
-        referenceWordHints.clear();
-        createHints(randomWord);
     }
 
     /**
@@ -199,6 +179,12 @@ public class WordleGame {
         }
     }
 
+    /**
+     * Returns the last feedback for the current guess.
+     * This includes the tile states for each letter in the guess.
+     *
+     * @return An array of TileState representing the feedback for the last guess.
+     */
     public TileState[] getLastFeedback() {
         TileState[] feedback = new TileState[wordLength];
         for (int i = 0; i < wordLength; i++) {
@@ -219,6 +205,9 @@ public class WordleGame {
         }
     }
 
+    /**
+     * TODO
+     */
     public String getHint(int gameIndex) {
         if (numHints <= 0 || referenceWordHints.isEmpty()) {
             System.out.println("Out of hints");
@@ -259,7 +248,7 @@ public class WordleGame {
      */
     private void createHints(String word) {
         for (int i = 0; i < word.length(); i++) {
-            String letter = word.substring(i, i+1);
+            String letter = word.substring(i, i + 1);
             referenceWordHints.put(i, letter);
         }
     }

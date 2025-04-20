@@ -241,6 +241,10 @@ public class WordleGame {
         return wordDatabase.getValidWords();
     }
 
+    public int getMaxGuesses() {
+        return maxGuesses;
+    }
+
     /**
      * Stores the hints in a hashmap as (position, letter)
      *

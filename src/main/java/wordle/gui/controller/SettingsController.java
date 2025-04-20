@@ -22,6 +22,8 @@ public class SettingsController {
     private int guessCount;
     private int gameCount;
 
+    private boolean shouldCall = true;
+
     public void setWordleController(WordleController wordleController) {
         this.wordleController = wordleController;
     }
@@ -48,7 +50,7 @@ public class SettingsController {
         gameCountSlider.setValue(gameCount);
     }
 
-    private void setFileChoices() {
+    private String setFileChoices() {
         String[] choices = new String[0];
         choices = switch (wordLength) {
             case 1 -> new String[]{"one-letter-words.txt"};
@@ -63,11 +65,12 @@ public class SettingsController {
         };
         fileChoices.getItems().clear();
         fileChoices.getItems().addAll(choices);
+        return choices[0];
     }
 
     @FXML
     private void updateFile() {
-        if (!currentFile.equals(fileChoices.getValue())) {
+        if (!currentFile.equals(fileChoices.getValue()) && shouldCall) {
             currentFile = fileChoices.getValue();
             wordleController.setWordDatabase(currentFile);
         }
@@ -97,8 +100,11 @@ public class SettingsController {
         int value = (int) wordLengthSlider.getValue();
         if (value != wordLength) {
             wordLength = value;
-            setFileChoices();
+            shouldCall = false;
+            currentFile = setFileChoices();
+            fileChoices.setValue(currentFile);
             wordleController.setWordLength(value, currentFile);
+            shouldCall = true;
         }
     }
 }

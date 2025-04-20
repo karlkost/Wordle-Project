@@ -18,6 +18,9 @@ public class AIController {
     private WordleController wordleController;
     private List<WordleGame> games;
 
+    private int delay = 0;
+    private int numGames = 1;
+
     public void setWordleController(WordleController wordleController) {
         this.wordleController = wordleController;
     }
@@ -25,9 +28,6 @@ public class AIController {
     public void setGames(List<WordleGame> games) {
         this.games = games;
     }
-
-    private int delay = 0;
-    private int numGames = 1;
 
     @FXML
     private void onDelaySet() {

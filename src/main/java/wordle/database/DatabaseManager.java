@@ -500,20 +500,21 @@ public class DatabaseManager {
                     CompletableFuture.supplyAsync(() -> getMostCommonLetters(connection, limit), EXECUTOR);
             CompletableFuture<List<GuessStat>> guessesFuture =
                     CompletableFuture.supplyAsync(() -> getMostCommonGuesses(connection, limit), EXECUTOR);
-            CompletableFuture<List<UserStat>> usersFuture =
-                    CompletableFuture.supplyAsync(() -> getTopUsers(connection, limit), EXECUTOR);
             CompletableFuture<List<GameStat>> gamesFuture =
                     CompletableFuture.supplyAsync(() -> getRecentGames(connection, limit), EXECUTOR);
+            CompletableFuture<List<UserStat>> usersFuture =
+                    CompletableFuture.supplyAsync(() -> getTopUsers(connection, limit), EXECUTOR);
+
 
             // Wait for all tasks to complete
-            CompletableFuture.allOf(wordsFuture, lettersFuture, guessesFuture, usersFuture, gamesFuture).join();
+            CompletableFuture.allOf(wordsFuture, lettersFuture, guessesFuture, gamesFuture, usersFuture).join();
 
             adminStats = new AdminStats(
                     wordsFuture.get(),
                     lettersFuture.get(),
                     guessesFuture.get(),
-                    usersFuture.get(),
-                    gamesFuture.get()
+                    gamesFuture.get(),
+                    usersFuture.get()
             );
 
         } catch (InterruptedException | ExecutionException e) {
@@ -688,5 +689,374 @@ public class DatabaseManager {
             System.out.println("Error retrieving guesses for game " + gameId + ": " + e.getMessage());
         }
         return guesses;
+    }
+
+    /**
+     * Fills the words table with the given words
+     *
+     * @param tableName the name of the table to fill
+     * @param words     the list of words to insert
+     */
+    public static void insertAdminWords(String tableName, List<String> words) {
+        try (Connection connection = connect()) {
+            String query = "INSERT INTO " + tableName + " (word, word_length) VALUES (?, ?) " +
+                    "ON DUPLICATE KEY UPDATE word = word";
+            PreparedStatement stmt = connection.prepareStatement(query);
+            for (String word : words) {
+                stmt.setString(1, word);
+                stmt.setInt(2, word.length());
+                stmt.addBatch();
+            }
+            stmt.executeBatch();
+        } catch (SQLException e) {
+            System.out.println("Error updating allowed words: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Retrieves the admin words from the database
+     *
+     * @param wordLength the length of the words to retrieve
+     * @return an array of lists containing the additional and excluded words
+     */
+    public static List<String>[] getAdminWords(int wordLength) {
+        List<String>[] words = new List[2];
+        try (Connection connection = connect()) {
+            words[0] = getWordsTable(connection, "additional_words", wordLength);
+            words[1] = getWordsTable(connection, "excluded_words", wordLength);
+        } catch (SQLException e) {
+            System.out.println("Error retrieving admin words: " + e.getMessage());
+        }
+        return words;
+    }
+
+    /**
+     * Retrieves the admin words from the database without filtering by word length
+     *
+     * @return an array of lists containing the additional and excluded words
+     */
+    public static List<String>[] getAdminWords() {
+        List<String>[] words = new List[2];
+        try (Connection connection = connect()) {
+            List<String> additionalWords = new ArrayList<>();
+
+            String query = "SELECT word FROM additional_words";
+            PreparedStatement stmt = connection.prepareStatement(query);
+            ResultSet rs = stmt.executeQuery();
+            while (rs.next()) {
+                additionalWords.add(rs.getString("word"));
+            }
+            words[0] = additionalWords;
+
+            List<String> excludedWords = new ArrayList<>();
+
+            query = "SELECT word FROM excluded_words";
+            stmt = connection.prepareStatement(query);
+            rs = stmt.executeQuery();
+            while (rs.next()) {
+                excludedWords.add(rs.getString("word"));
+            }
+            words[1] = excludedWords;
+        } catch (SQLException e) {
+            System.out.println("Error retrieving admin words: " + e.getMessage());
+        }
+        return words;
+    }
+
+    /**
+     * Retrieves words from the specified table with the given word length
+     *
+     * @param tableName  the name of the table to retrieve words from
+     * @param wordLength the length of the words to retrieve
+     * @return a list of words from the specified table with the given word length
+     */
+    private static List<String> getWordsTable(Connection connection, String tableName, int wordLength) {
+        List<String> words = new ArrayList<>();
+        try {
+            String query = "SELECT word FROM " + tableName + " WHERE word_length = ?";
+            PreparedStatement stmt = connection.prepareStatement(query);
+            stmt.setInt(1, wordLength);
+            ResultSet rs = stmt.executeQuery();
+            while (rs.next()) {
+                words.add(rs.getString("word"));
+            }
+        } catch (SQLException e) {
+            System.out.println("Error retrieving words from table: " + e.getMessage());
+        }
+        return words;
+    }
+
+    /**
+     * Deletes the specified words from the given table
+     *
+     * @param tableName the name of the table to delete words from
+     * @param words     the list of words to delete
+     */
+    public static void deleteAdminWords(String tableName, List<String> words) {
+        try (Connection connection = connect()) {
+            String query = "DELETE FROM " + tableName + " WHERE word = ?";
+            PreparedStatement stmt = connection.prepareStatement(query);
+            for (String word : words) {
+                stmt.setString(1, word);
+                stmt.addBatch();
+            }
+            stmt.executeBatch();
+        } catch (SQLException e) {
+            System.out.println("Error deleting admin words: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Deletes all words from the specified table
+     *
+     * @param tableName the name of the table to delete words from
+     */
+    public static void deleteAdminWords(String tableName) {
+        try (Connection connection = connect()) {
+            String query = "DELETE FROM " + tableName;
+            PreparedStatement stmt = connection.prepareStatement(query);
+            stmt.executeUpdate();
+        } catch (SQLException e) {
+            System.out.println("Error deleting admin words: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Retrieves user statistics from the database
+     *
+     * @param username the username for which the statistics are retrieved
+     * @param limit    the maximum number of results to retrieve
+     * @return a UserStats object containing the user's statistics
+     */
+    public static UserStats getUserStats(String username, int limit) {
+        UserStats userStats = null;
+
+        try (Connection connection = connect()) {
+            CompletableFuture<List<WordStat>> wordsFuture =
+                    CompletableFuture.supplyAsync(() -> getMostCommonWords(connection, username, limit), EXECUTOR);
+            CompletableFuture<List<LetterStat>> lettersFuture =
+                    CompletableFuture.supplyAsync(() -> getMostCommonLetters(connection, username, limit), EXECUTOR);
+            CompletableFuture<List<GuessStat>> guessesFuture =
+                    CompletableFuture.supplyAsync(() -> getMostCommonGuesses(connection, username, limit), EXECUTOR);
+            CompletableFuture<List<GameStat>> gamesFuture =
+                    CompletableFuture.supplyAsync(() -> getRecentGames(connection, username, limit), EXECUTOR);
+
+            // Wait for all tasks to complete
+            CompletableFuture.allOf(wordsFuture, lettersFuture, guessesFuture, gamesFuture).join();
+
+            userStats = new UserStats(
+                    wordsFuture.get(),
+                    lettersFuture.get(),
+                    guessesFuture.get(),
+                    gamesFuture.get()
+            );
+
+        } catch (InterruptedException | ExecutionException e) {
+            System.out.println("Error retrieving admin stats: " + e.getMessage());
+        } catch (SQLException e) {
+            System.out.println("Error connecting to the database: " + e.getMessage());
+        }
+
+        return userStats;
+    }
+
+    /**
+     * Retrieves the most common words for a given username.
+     *
+     * @param connection an active database connection
+     * @param username   the username for which the statistics are retrieved
+     * @param limit      the maximum number of WordStat objects to return
+     * @return a list of WordStat objects containing the common words and their counts
+     */
+    private static List<WordStat> getMostCommonWords(Connection connection, String username, int limit) {
+        List<WordStat> words = new ArrayList<>();
+        String query = "SELECT w.word, uw.times_played " +
+                "FROM words w " +
+                "JOIN user_words uw ON w.word_id = uw.word_id " +
+                "JOIN users u ON uw.user_id = u.user_id " +
+                "WHERE u.username = ? " +
+                "ORDER BY uw.times_played DESC " +
+                "LIMIT ?";
+        try (PreparedStatement preparedStatement = connection.prepareStatement(query)) {
+            preparedStatement.setString(1, username);
+            preparedStatement.setInt(2, limit);
+            ResultSet resultSet = preparedStatement.executeQuery();
+            while (resultSet.next()) {
+                String word = resultSet.getString("word");
+                int timesPlayed = resultSet.getInt("times_played");
+                words.add(new WordStat(word, timesPlayed));
+            }
+        } catch (SQLException e) {
+            System.out.println("There was an error getting the most common words for user: " + e.getMessage());
+        }
+        return words;
+    }
+
+    /**
+     * Retrieves the most common letters for a given username.
+     *
+     * @param connection an active database connection
+     * @param username   the username for which the statistics are retrieved
+     * @param limit      the maximum number of LetterStat objects to return
+     * @return a list of LetterStat objects containing the common letters and their counts
+     */
+    private static List<LetterStat> getMostCommonLetters(Connection connection, String username, int limit) {
+        List<LetterStat> letters = new ArrayList<>();
+        String query = "SELECT l.letter, ul.times_used " +
+                "FROM letters l " +
+                "JOIN user_letters ul ON l.letter_id = ul.letter_id " +
+                "JOIN users u ON ul.user_id = u.user_id " +
+                "WHERE u.username = ? " +
+                "ORDER BY ul.times_used DESC " +
+                "LIMIT ?";
+        try (PreparedStatement ps = connection.prepareStatement(query)) {
+            ps.setString(1, username);
+            ps.setInt(2, limit);
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                letters.add(new LetterStat(rs.getString("letter"), rs.getInt("times_used")));
+            }
+        } catch (SQLException e) {
+            System.out.println("Error getting most common letters for user: " + e.getMessage());
+        }
+        return letters;
+    }
+
+    /**
+     * Retrieves the most common guesses for a given username.
+     *
+     * @param connection an active database connection
+     * @param username   the username for which the statistics are retrieved
+     * @param limit      the maximum number of GuessStat objects to return
+     * @return a list of GuessStat objects containing the common guesses and their counts
+     */
+    private static List<GuessStat> getMostCommonGuesses(Connection connection, String username, int limit) {
+        List<GuessStat> guessStats = new ArrayList<>();
+        String query = "SELECT g.guess, COUNT(*) AS timesUsed, AVG(g.guess_position) AS avgPosition " +
+                "FROM guesses g " +
+                "JOIN users u ON g.user_id = u.user_id " +
+                "WHERE u.username = ? " +
+                "GROUP BY g.guess " +
+                "ORDER BY timesUsed DESC " +
+                "LIMIT ?";
+        try (PreparedStatement ps = connection.prepareStatement(query)) {
+            ps.setString(1, username);
+            ps.setInt(2, limit);
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                guessStats.add(new GuessStat(rs.getString("guess"), rs.getInt("timesUsed"), rs.getDouble("avgPosition")));
+            }
+        } catch (SQLException e) {
+            System.out.println("Error getting most common guesses for user: " + e.getMessage());
+        }
+        return guessStats;
+    }
+
+    /**
+     * Retrieves the recent games for a given username.
+     *
+     * @param connection an active database connection
+     * @param username   the username for which the statistics are retrieved
+     * @param limit      the maximum number of GameStat objects to return
+     * @return a list of GameStat objects containing the recent games
+     */
+    private static List<GameStat> getRecentGames(Connection connection, String username, int limit) {
+        List<GameStat> games = new ArrayList<>();
+        String query = "SELECT g.game_id, u.username, w.word, g.game_mode, g.word_length, g.max_guesses, g.game_won, g.game_date " +
+                "FROM games g " +
+                "JOIN users u ON g.user_id = u.user_id " +
+                "JOIN words w ON g.word_id = w.word_id " +
+                "WHERE u.username = ? " +
+                "ORDER BY g.game_id DESC " +
+                "LIMIT ?";
+        try (PreparedStatement ps = connection.prepareStatement(query)) {
+            ps.setString(1, username);
+            ps.setInt(2, limit);
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                int gameId = rs.getInt("game_id");
+                String gameUsername = rs.getString("username");
+                String word = rs.getString("word");
+                String gameMode = rs.getString("game_mode");
+                int wordLength = rs.getInt("word_length");
+                int maxGuesses = rs.getInt("max_guesses");
+                Boolean gameWon = rs.getBoolean("game_won");
+                Timestamp gameDate = rs.getTimestamp("game_date");
+                List<GameGuessStat> guesses = getGuessesForGame(connection, gameId);
+                games.add(new GameStat(gameUsername, word, gameMode, wordLength, maxGuesses, gameWon, gameDate, guesses));
+            }
+        } catch (SQLException e) {
+            System.out.println("Error getting recent games for user: " + e.getMessage());
+        }
+        return games;
+    }
+
+    /**
+     * Retrieves basic user statistics from the database
+     *
+     * @param username the username for which the statistics are retrieved
+     * @return a BasicUserStats object containing the user's basic statistics
+     */
+    public static BasicUserStats getBasicUserStats(String username) {
+        int totalGuesses = 0;
+        int totalGames = 0;
+        int gamesWon = 0;
+
+        try (Connection connection = connect()) {
+            // Query to count total guesses
+            String guessesQuery = "SELECT COUNT(*) AS total_guesses " +
+                    "FROM guesses g " +
+                    "JOIN users u ON g.user_id = u.user_id " +
+                    "WHERE u.username = ?";
+            try (PreparedStatement ps = connection.prepareStatement(guessesQuery)) {
+                ps.setString(1, username);
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) {
+                        totalGuesses = rs.getInt("total_guesses");
+                    }
+                }
+            } catch (SQLException e) {
+                System.out.println("Error retrieving total guesses: " + e.getMessage());
+            }
+
+            // Query to count total games played
+            String gamesQuery = "SELECT COUNT(*) AS total_games " +
+                    "FROM games g " +
+                    "JOIN users u ON g.user_id = u.user_id " +
+                    "WHERE u.username = ?";
+            try (PreparedStatement ps = connection.prepareStatement(gamesQuery)) {
+                ps.setString(1, username);
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) {
+                        totalGames = rs.getInt("total_games");
+                    }
+                }
+            } catch (SQLException e) {
+                System.out.println("Error retrieving total games: " + e.getMessage());
+            }
+
+            // Query to count games won
+            String winsQuery = "SELECT COUNT(*) AS games_won " +
+                    "FROM games g " +
+                    "JOIN users u ON g.user_id = u.user_id " +
+                    "WHERE u.username = ? AND g.game_won = TRUE";
+            try (PreparedStatement ps = connection.prepareStatement(winsQuery)) {
+                ps.setString(1, username);
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) {
+                        gamesWon = rs.getInt("games_won");
+                    }
+                }
+            } catch (SQLException e) {
+                System.out.println("Error retrieving games won: " + e.getMessage());
+            }
+        } catch (SQLException e) {
+            System.out.println("Could not connect to the server to retrieve user stats: " + e.getMessage());
+        }
+
+        double averageGuesses = totalGames > 0 ? (double) totalGuesses / totalGames : 0;
+        double percentGamesWon = totalGames > 0 ? ((double) gamesWon / totalGames) * 100 : 0;
+
+        return new BasicUserStats(totalGuesses, averageGuesses, totalGames, percentGamesWon);
     }
 }

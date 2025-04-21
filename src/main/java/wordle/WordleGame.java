@@ -12,6 +12,7 @@ import wordle.gui.ui.WordleGrid;
 import wordle.gui.ui.WordleKeyboard;
 
 import java.util.HashMap;
+import java.util.List;
 
 /**
  * The main game logic class for Wordle, handling user interactions, validation,
@@ -60,20 +61,20 @@ public class WordleGame {
      *
      * @param maxGuesses The maximum number of guesses a player can make.
      * @param wordLength The number of letters in the target word.
-     * @param wordFile The file containing the list of valid words.
+     * @param referenceWord //todo
+     * @param wordDatabase // todo
      * @param username The username of the player (can be null).
      * @param keyboard The keyboard used for input (can be null).
      */
-    public WordleGame(int maxGuesses, int wordLength, String referenceWord, String wordFile, String username, WordleKeyboard keyboard) {
+    public WordleGame(int maxGuesses, int wordLength, String referenceWord, WordDatabase wordDatabase, String username, WordleKeyboard keyboard) {
         this.maxGuesses = maxGuesses;
         this.wordLength = wordLength;
         this.username = username;
         wordleGrid = new WordleGrid(maxGuesses, wordLength);
         this.keyboard = keyboard;
+        this.wordDatabase = wordDatabase;
 
         wordValidator = new WordValidator();
-
-        wordDatabase = new WordDatabase(wordFile);
         referenceWordHints = new HashMap<>();
 
         if (!referenceWord.isEmpty()) {
@@ -100,10 +101,10 @@ public class WordleGame {
      *
      * @param maxGuesses The maximum number of guesses allowed.
      * @param wordLength The length of the word.
-     * @param wordFile The file containing the list of valid words.
+     * @param wordDatabase todo
      */
-    public WordleGame(int maxGuesses, int wordLength, String wordFile) {
-        this(maxGuesses, wordLength, "", wordFile, null, null);
+    public WordleGame(int maxGuesses, int wordLength, WordDatabase wordDatabase) {
+        this(maxGuesses, wordLength, "", wordDatabase, null, null);
     }
 
     public WordleGrid getWordleGrid() {
@@ -198,6 +199,14 @@ public class WordleGame {
         }
     }
 
+    public TileState[] getLastFeedback() {
+        TileState[] feedback = new TileState[wordLength];
+        for (int i = 0; i < wordLength; i++) {
+            feedback[i] = wordleGrid.getTileState(guessPos - 1, i);
+        }
+        return feedback;
+    }
+
     /**
      * Removes the last letter entered by the user in the current guess.
      * Updates the grid to reflect the change.
@@ -235,8 +244,12 @@ public class WordleGame {
         return hintLetter + hintPosition;
     }
 
-    public boolean getGameState() {
+    public boolean isGameOver() {
         return gameWon || guessPos == maxGuesses;
+    }
+
+    public List<String> getPossibleWords() {
+        return wordDatabase.getValidWords();
     }
 
     /**

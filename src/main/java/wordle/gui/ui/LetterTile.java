@@ -47,6 +47,10 @@ public class LetterTile extends Label {
         updateStyle();
     }
 
+    public TileState getState() {
+        return state;
+    }
+
     /**
      * Clears the tile, resetting it to an empty state.
      */

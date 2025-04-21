@@ -7,19 +7,25 @@
 package wordle.gui.controller;
 
 import javafx.application.Platform;
+import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
+import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import wordle.database.*;
 import wordle.database.records.*;
 
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -42,12 +48,16 @@ public class AdminController {
     private TreeView<Object> gameTreeView;
 
     private WordleController wordleController;
-    private Stage adminStage;
+    private WordDatabase wordDatabase;
 
     @FXML
     private void initialize() {
+        additionalWordListView.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
+        excludedWordListView.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
+
         Platform.runLater(() -> {
             loadStats();
+            loadWords();
         });
     }
 
@@ -60,11 +70,19 @@ public class AdminController {
         }
     }
 
+    private void loadWords() {
+        List<String>[] adminWords = DatabaseManager.getAdminWords();
+        additionalWordListView.getItems().setAll(adminWords[0]);
+        excludedWordListView.getItems().setAll(adminWords[1]);
+    }
+
     private void fillLists(AdminStats stats) {
         wordsView.getItems().setAll(stats.getWords());
         lettersView.getItems().setAll(stats.getLetters());
         guessesView.getItems().setAll(stats.getGuesses());
         usersView.getItems().setAll(stats.getUsers()); // TODO feature to click on user in list to open their individual stats
+        // todo when you click the user it opens new stage
+        // save that stage to list so that when admin menu gets closed you can loop through that list of stages and close them all
     }
 
     private void loadGameStats(AdminStats stats) {
@@ -91,27 +109,24 @@ public class AdminController {
         this.wordleController = wordleController;
     }
 
-    /**
-     * stage for the admin to be controller to be controlled by adminController
-     *
-     * @param adminStage the admin stage
-     */
-    public void setAdminStage(Stage adminStage) {
-        this.adminStage = adminStage;
+    public void setWordDatabase(WordDatabase wordDatabase) {
+        this.wordDatabase = wordDatabase;
     }
 
     @FXML
     private void getNewReferenceWords() {
         //getting information to process input words from controller
         int wordLength = wordleController.getWordLength();
-        int gameCount  = wordleController.getGameCount();
+        int gameCount = wordleController.getGameCount();
         List<TextField> textBoxes = new ArrayList<>();
 
         Stage wordInput = new Stage();
         VBox vBox = new VBox();
         GridPane gridPane = new GridPane();
-
         vBox.getChildren().add(gridPane);
+
+        Label errorLabel = new Label("");
+        Button enterBtn = getButton(textBoxes, wordLength, errorLabel);
 
         for (int i = 0; i < gameCount; i++) {
             Label gameLabel = new Label("Game " + (i + 1));
@@ -121,24 +136,33 @@ public class AdminController {
             HBox hBox = new HBox(gameLabel, wordField);
             hBox.setPadding(new Insets(10, 5, 10, 0));
 
+            int currentIndex = i;
+            wordField.setOnKeyPressed(event -> {
+                if (event.getCode() == KeyCode.ENTER) {
+                    if (currentIndex < textBoxes.size() - 1) {
+                        //set focus to the next text field
+                        textBoxes.get(currentIndex + 1).requestFocus();
+                    } else {
+                        //press the enter button when on last text field
+                        enterBtn.fire();
+                    }
+                }
+            });
+
+
             int row = i / 2;
             int col = i % 2;
             gridPane.add(hBox, col, row);
         }
 
-        Label errorLabel = new Label("");
         HBox hBox = new HBox(errorLabel);
         hBox.setPadding(new Insets(5, 0, 5, 0));
         hBox.setAlignment(Pos.CENTER);
-
         vBox.getChildren().add(hBox);
-
-        Button enterBtn = getButton(textBoxes, wordLength, errorLabel);
 
         hBox = new HBox(enterBtn);
         hBox.setPadding(new Insets(0, 0, 10, 0));
         hBox.setAlignment(Pos.CENTER);
-
         vBox.getChildren().add(hBox);
 
         wordInput.setScene(new Scene(vBox));
@@ -146,31 +170,126 @@ public class AdminController {
     }
 
     private Button getButton(List<TextField> textBoxes, int wordLength, Label errorLabel) {
-        Button enterBtn = new Button("Enter Words");
+        Button enterBtn = new Button("Enter Word(s)");
 
         enterBtn.setOnAction(event -> {
             boolean properWords = true;
             List<String> inputWords = new ArrayList<>();
             //ensures all words have the proper length
-            for (TextField txtField : textBoxes) {
+            for (int i = 0; i < textBoxes.size(); i++) {
+                TextField txtField = textBoxes.get(i);
                 String currentWord = txtField.getText();
-                if (currentWord.length() != wordLength && !currentWord.isEmpty()) { // TODO: Check if in WordDatabase
+
+                //check if currentWord is a number
+                if (currentWord.matches("\\d+")) {
+                    //convert it to an index
+                    int index = Integer.parseInt(currentWord);
+
+                    //check if index is less than database length
+                    if (index < wordDatabase.getTotalWords()) {
+                        currentWord = wordDatabase.getWordAtIndex(index);
+                    } else {
+                        properWords = false;
+                        errorLabel.setText("Index out of bounds for Game " + (i + 1));
+                        txtField.requestFocus();
+                    }
+                    //check if word length inputted and expected word length is same, also allows for empty strings
+                } else if (currentWord.length() != wordLength && !currentWord.isEmpty()) {
                     properWords = false;
+                    errorLabel.setText("Bad Word Length for Game " + (i + 1));
+                    txtField.requestFocus();
+
+                    //makes sure that the word is a valid word that the user can guess
+                } else if (!wordDatabase.isValid(currentWord)) {
+                    properWords = false;
+                    errorLabel.setText("Invalid Word for Game " + (i + 1));
+                    txtField.requestFocus();
                 }
-                inputWords.add(txtField.getText());
+                //adds the word to the list
+                inputWords.add(currentWord);
             }
             //if all words have the proper word length for the game
             if (properWords) {
+                errorLabel.setText(inputWords + " Successfully Queued");
                 //add the words to the queue
-                for (String word : inputWords) {
-                    wordleController.addReferenceWordQueue(word);
-                }
-
-            } else {
-                errorLabel.setText("Improper Word Inputted");
+                wordleController.addReferenceWordQueue(inputWords);
             }
         });
-
         return enterBtn;
+    }
+
+    @FXML
+    private void addAdditionalWords() { // TODO error if no possible words to select
+        List<String> words = loadWordsFromFile(); // todo make async because it takes forever
+        DatabaseManager.insertAdminWords("additional_words", words);
+        additionalWordListView.getItems().addAll(words);
+        wordleController.addWordleGame(0); // todo if async possibly dont refresh game?
+        wordDatabase.refresh();
+    }
+
+    @FXML
+    private void addExcludedWords() { // TODO MAKE SURE DUPLICATES DON"t GET IN
+        List<String> words = loadWordsFromFile();
+        DatabaseManager.insertAdminWords("excluded_words", words);
+        excludedWordListView.getItems().addAll(words);
+        wordleController.addWordleGame(0);
+        wordDatabase.refresh();
+    }
+
+    private List<String> loadWordsFromFile() {
+        List<String> words = new ArrayList<>();
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle("Open File");
+
+        fileChooser.getExtensionFilters().add(
+                new FileChooser.ExtensionFilter("Text Files", "*.txt")
+        );
+
+        File selectedFile = fileChooser.showOpenDialog(new Stage());
+        if (selectedFile != null) {
+            try {
+                words = Files.readAllLines(selectedFile.toPath());
+            } catch (IOException e) {
+                System.out.println("There was an error reading the file");
+            }
+        }
+        return words;
+    }
+
+    @FXML
+    private void clearAdditionalWords() { // todo async
+        if (!additionalWordListView.getItems().isEmpty()) {
+            DatabaseManager.deleteAdminWords("additional_words");
+            additionalWordListView.getItems().clear();
+            wordleController.addWordleGame(0);
+            wordDatabase.refresh();
+        }
+    }
+
+    @FXML
+    private void clearExcludedWords() { // todo async
+        if (!excludedWordListView.getItems().isEmpty()) {
+            DatabaseManager.deleteAdminWords("excluded_words");
+            excludedWordListView.getItems().clear();
+            wordleController.addWordleGame(0);
+            wordDatabase.refresh();
+        }
+    }
+
+    @FXML
+    private void onListKeyPressed(KeyEvent event) {
+        if (event.getCode() == KeyCode.DELETE) {
+            if (event.getSource() == additionalWordListView) {
+                ObservableList<String> selectedItems = additionalWordListView.getSelectionModel().getSelectedItems();
+                DatabaseManager.deleteAdminWords("additional_words", selectedItems);
+                additionalWordListView.getItems().removeAll(selectedItems);
+            } else if (event.getSource() == excludedWordListView) {
+                ObservableList<String> selectedItems = excludedWordListView.getSelectionModel().getSelectedItems();
+                DatabaseManager.deleteAdminWords("excluded_words", selectedItems);
+                excludedWordListView.getItems().removeAll(selectedItems);
+            }
+            wordleController.addWordleGame(0);
+            wordDatabase.refresh();
+        }
     }
 }

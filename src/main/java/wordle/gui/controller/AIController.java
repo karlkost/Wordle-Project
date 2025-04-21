@@ -20,6 +20,8 @@ public class AIController {
 
     private int delay = 0;
     private int numGames = 1;
+    private int multiplier = 1;
+    private boolean debug = false;
 
     public void setWordleController(WordleController wordleController) {
         this.wordleController = wordleController;
@@ -47,12 +49,29 @@ public class AIController {
 
     @FXML
     private void runMichaelAI() {
-        AISolution solution = new MichaelAI(wordleController, games);
-        solution.run(numGames, delay);
+        runAI(new MichaelAI(wordleController, games, debug));
     }
 
     @FXML
     private void runKarlAI() {
-        // TODO
+        // TODO runAI(...);
+    }
+
+    private void runAI(AISolution solution) {
+        solution.run(numGames * multiplier, delay);
+    }
+
+    @FXML
+    private void setMultiplier() {
+        if (multiplier == 1) {
+            multiplier = 10;
+        } else {
+            multiplier = 1;
+        }
+    }
+
+    @FXML
+    private void setDebugMode() {
+        debug = !debug;
     }
 }

@@ -286,4 +286,12 @@ public class WordleGame {
             gameWon = true;
         }
     }
+
+    public String getReferenceWord() {
+        return wordValidator.getReferenceWord();
+    }
+
+    public boolean isGameWon() {
+        return gameWon;
+    }
 }

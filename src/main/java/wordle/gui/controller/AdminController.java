@@ -40,6 +40,8 @@ public class AdminController {
     @FXML
     private ListView<String> excludedWordListView;
     @FXML
+    private Slider statsLimitSlider;
+    @FXML
     private ListView<WordStat> wordsView;
     @FXML
     private ListView<LetterStat> lettersView;
@@ -54,6 +56,8 @@ public class AdminController {
     private WordDatabase wordDatabase;
     private List<WordleGame> games;
 
+    private int limit = 30;
+
     @FXML
     private void initialize() {
         additionalWordListView.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
@@ -65,8 +69,15 @@ public class AdminController {
         });
     }
 
+    @FXML
+    private void setStatsLimit() {
+        if (statsLimitSlider.getValue() != limit) {
+            limit = (int) statsLimitSlider.getValue();
+            loadStats();
+        }
+    }
+
     private void loadStats() {
-        final int limit = 30;
         AdminStats stats = DatabaseManager.getAdminStats(limit);
         if (stats != null) {
             fillLists(stats);

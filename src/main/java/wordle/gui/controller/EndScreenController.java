@@ -19,7 +19,6 @@ public class EndScreenController {
     private WordleController wordleController;
     private Dictionary dictionary;
     private String word;
-    private String definition;
 
     public void setWordleController(WordleController wordleController) {
         this.wordleController = wordleController;
@@ -34,12 +33,17 @@ public class EndScreenController {
         for(int i = 0; i < gameCount; i++) {
             word = referenceWords.get(i);
             Label wordLabel = new Label();
+            wordLabel.setText(word);
             wordLabel.setPadding(new Insets(0, 10, 0, 5));
             Label definition = new Label();
             definition.setText(dictionary.fetchDefinition(referenceWords.get(i)));
             labels.add(wordLabel);
             labels.add(definition);
+
             VBox vBox = new VBox(wordLabel, definition);
+            vBox.setAlignment(Pos.CENTER);
+            vBox.setSpacing(10);
+            vBox.setStyle("-fx-border-color: black; -fx-border-width: 1px;");
             // adjusts the styles of all labels
             for (Label label: labels) {
                 label.setTextAlignment(TextAlignment.CENTER);
@@ -49,6 +53,10 @@ public class EndScreenController {
             int row = i / 2;
             int col = i % 2;
             gameGrid.add(vBox, col, row);
+
+            // Bind VBox size to ensure it scales with the window
+            vBox.prefWidthProperty().bind(gameGrid.widthProperty().divide(2).subtract(20));
+            vBox.prefHeightProperty().bind(gameGrid.heightProperty().divide(2).subtract(20));
         }
         referenceWords.clear();
     }

@@ -28,7 +28,7 @@ public class EndScreenController {
     public void endGameScreen() {
         dictionary = new Dictionary();
         int gameCount = wordleController.getGameCount();
-        List<String> referenceWords = wordleController.getReferenceWords();
+        List<String> referenceWords = wordleController.getWordsForGame();
         List<Label> labels = new ArrayList<>();
 
         for(int i = 0; i < gameCount; i++) {

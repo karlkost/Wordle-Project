@@ -375,12 +375,16 @@ public class WordleController {
         }
     }
 
-    public List<String> getReferenceWords() {
+    private List<String> getReferenceWords() {
         List<String> referenceWords = new ArrayList<>();
         for (WordleGame game : games) {
             referenceWords.add(game.getReferenceWord());
         }
         return referenceWords;
+    }
+
+    public List<String> getWordsForGame() {
+        return getReferenceWords();
     }
 
     public void addReferenceWordQueue(String word) {

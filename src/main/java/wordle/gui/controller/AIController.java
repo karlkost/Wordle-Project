@@ -4,7 +4,6 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Slider;
 import wordle.WordleGame;
 import wordle.ai.AISolution;
-import wordle.ai.MichaelAI;
 
 import java.util.List;
 
@@ -49,7 +48,7 @@ public class AIController {
 
     @FXML
     private void runMichaelAI() {
-        runAI(new MichaelAI(wordleController, games, debug));
+        //runAI(new MichaelAI(wordleController, games, debug));
     }
 
     @FXML

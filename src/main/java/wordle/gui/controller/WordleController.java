@@ -21,8 +21,6 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import wordle.WordleGame;
-import wordle.ai.AISolution;
-import wordle.ai.MichaelAI;
 import wordle.database.DatabaseManager;
 import wordle.database.WordDatabase;
 import wordle.gui.ui.KeyboardTile;

@@ -182,6 +182,7 @@ public class WordleController {
         if (gameFinished == games.size()) {
             newGameButton.setDisable(false);
             getHintButton.setDisable(true);
+            openEndGameMenu();
         }
     }
 
@@ -210,7 +211,7 @@ public class WordleController {
 
         if (gameFinished == games.size()) {
             newGameButton.setDisable(false);
-
+            getHintButton.setDisable(true);
         }
     }
 
@@ -374,8 +375,41 @@ public class WordleController {
         }
     }
 
+    /**
+     * Displays the end game menu
+     */
+    private void openEndGameMenu() {
+        Stage endGameStage = new Stage();
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/gui/endscreen.fxml"));
+            Parent pane = loader.load();
+            EndScreenController controller = loader.getController();
+            controller.setWordleController(this);
+            controller.getWordleGames(games);
+            endGameStage.setScene(new Scene(pane));
+            controller.endGameScreen();
+            endGameStage.setResizable(false);
+            endGameStage.setAlwaysOnTop(true);
+            endGameStage.show();
+        } catch (IOException e) {
+            System.out.println("There was an error with the End Game FXML file.");
+        }
+    }
+
     public void addReferenceWordQueue(String word) {
         referenceWordQueue.offer(word);
+    }
+
+    private List<String> getReferenceWords() {
+        List<String> referenceWords = new ArrayList<>();
+        for (WordleGame game : games) {
+            referenceWords.add(game.getReferenceWord());
+        }
+        return referenceWords;
+    }
+
+    public List<String> getWordsForGame() {
+        return getReferenceWords();
     }
 
     public void addReferenceWordQueue(List<String> words) {

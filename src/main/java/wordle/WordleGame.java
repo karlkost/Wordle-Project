@@ -12,6 +12,7 @@ import wordle.gui.ui.WordleGrid;
 import wordle.gui.ui.WordleKeyboard;
 
 import java.util.HashMap;
+import java.util.List;
 
 /**
  * The main game logic class for Wordle, handling user interactions, validation,
@@ -247,6 +248,10 @@ public class WordleGame {
         return gameWon || guessPos == maxGuesses;
     }
 
+    public List<String> getPossibleWords() {
+        return wordDatabase.getValidWords();
+    }
+
     /**
      * Stores the hints in a hashmap as (position, letter)
      *
@@ -287,5 +292,13 @@ public class WordleGame {
         if (correctTiles == wordLength) {
             gameWon = true;
         }
+    }
+
+    public String getReferenceWord() {
+        return wordValidator.getReferenceWord();
+    }
+
+    public boolean isGameWon() {
+        return gameWon;
     }
 }

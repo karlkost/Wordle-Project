@@ -18,10 +18,15 @@ public class EndScreenController {
     private GridPane gameGrid;
     private WordleController wordleController;
     private Dictionary dictionary;
+    private List<WordleGame> games;
     private String word;
 
     public void setWordleController(WordleController wordleController) {
         this.wordleController = wordleController;
+    }
+
+    public void getWordleGames(List<WordleGame> games) {
+        this.games = games;
     }
 
     public void endGameScreen() {
@@ -32,18 +37,31 @@ public class EndScreenController {
 
         for(int i = 0; i < gameCount; i++) {
             word = referenceWords.get(i);
+
+            // Create a label for the word and its definition
             Label wordLabel = new Label();
             wordLabel.setText(word);
+            wordLabel.setStyle("-fx-font-weight: bold; -fx-underline: true; -fx-font-size: 16px");
             wordLabel.setPadding(new Insets(0, 10, 0, 5));
             Label definition = new Label();
             definition.setText(dictionary.fetchDefinition(referenceWords.get(i)));
+            definition.setStyle("-fx-font-size: 15px; -fx-text-fill: black;");
             labels.add(wordLabel);
             labels.add(definition);
 
+            // VBox to display the word and its definition
             VBox vBox = new VBox(wordLabel, definition);
             vBox.setAlignment(Pos.CENTER);
-            vBox.setSpacing(10);
-            vBox.setStyle("-fx-border-color: black; -fx-border-width: 1px;");
+            vBox.setPrefSize(100, 100);
+
+            // coloring of the grid for wins and losses
+            // lightgreen for win, lightcoral for loss
+            if (games.get(i).isGameWon()) {
+                vBox.setStyle("-fx-background-color: lightgreen; -fx-border-color: black; -fx-border-width: 2px;");
+            } else {
+                vBox.setStyle("-fx-background-color: lightcoral; -fx-border-color: black; -fx-border-width: 2px;");
+            }
+
             // adjusts the styles of all labels
             for (Label label: labels) {
                 label.setTextAlignment(TextAlignment.CENTER);
@@ -55,8 +73,8 @@ public class EndScreenController {
             gameGrid.add(vBox, col, row);
 
             // Bind VBox size to ensure it scales with the window
-            vBox.prefWidthProperty().bind(gameGrid.widthProperty().divide(2).subtract(20));
-            vBox.prefHeightProperty().bind(gameGrid.heightProperty().divide(2).subtract(20));
+            vBox.prefWidthProperty().bind(gameGrid.widthProperty().divide(2));
+            vBox.prefHeightProperty().bind(gameGrid.heightProperty().divide(2));
         }
         referenceWords.clear();
     }

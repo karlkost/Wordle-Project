@@ -297,4 +297,8 @@ public class WordleGame {
     public String getReferenceWord() {
         return wordValidator.getReferenceWord();
     }
+
+    public boolean isGameWon() {
+        return gameWon;
+    }
 }

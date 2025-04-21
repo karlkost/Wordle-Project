@@ -1,5 +1,5 @@
 /**
- * TODO
+ *
  */
 package wordle.gui.controller;
 
@@ -22,6 +22,7 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import wordle.WordleGame;
 import wordle.database.DatabaseManager;
+import wordle.database.WordDatabase;
 import wordle.gui.ui.KeyboardTile;
 import wordle.gui.ui.WordleKeyboard;
 
@@ -69,18 +70,24 @@ public class WordleController {
      */
     private String username;
 
-    private String wordFile;
+    private WordDatabase wordDatabase;
+    private String fileName;
+
 
     private final List<WordleGame> games;
     private final Queue<String> referenceWordQueue;
+    private boolean queueIsEmpty;
+
 
     public WordleController() {
         wordLength = 5;
         maxGuesses = 6;
-        wordFile = "wordle-official.txt";
+        fileName = "wordle-official.txt";
         loggedIn = false;
         games = new ArrayList<>();
         referenceWordQueue = new LinkedList<>();
+        queueIsEmpty = true;
+
     }
 
     @FXML
@@ -89,10 +96,6 @@ public class WordleController {
         addWordleGame(1);
     }
 
-    /**
-     * TODO
-     * @param count TODO
-     */
     public void addWordleGame(int count) {
         if (games.size() + count < 1) {
             throw new IllegalArgumentException();
@@ -110,6 +113,8 @@ public class WordleController {
 
         games.clear();
 
+        wordDatabase = new WordDatabase(fileName);
+
         // Recreate word games and add new one so they are synced
         for (int i = 0; i < gameCount; i++) {
             //default word - if left blank its random
@@ -119,9 +124,11 @@ public class WordleController {
             if (!referenceWordQueue.isEmpty()) {
                 //adds each entry to the current game being created
                 referenceWord = referenceWordQueue.poll();
+            } else {
+                queueIsEmpty = true;
             }
 
-            WordleGame game = new WordleGame(maxGuesses, wordLength, referenceWord, wordFile, username, keyboard);
+            WordleGame game = new WordleGame(maxGuesses, wordLength, referenceWord, wordDatabase, username, keyboard);
             games.add(game);
 
             int row = i / 2;
@@ -162,7 +169,7 @@ public class WordleController {
             } else if (code == KeyCode.ENTER) {
                 game.enter(gameIndex);
 
-                if (game.getGameState()) {
+                if (game.isGameOver()) {
                     gameFinished++;
                 }
             } else if (code == KeyCode.BACK_SPACE) {
@@ -194,7 +201,7 @@ public class WordleController {
             } else if (letter.equals("ENTER")) {
                 game.enter(gameIndex);
 
-                if (game.getGameState()) {
+                if (game.isGameOver()) {
                     gameFinished++;
                 }
             } else if (letter.equals("BACK")) {
@@ -204,7 +211,7 @@ public class WordleController {
 
         if (gameFinished == games.size()) {
             newGameButton.setDisable(false);
-
+            getHintButton.setDisable(true);
         }
     }
 
@@ -240,7 +247,7 @@ public class WordleController {
             // creating a login stage
             Stage loginStage = new Stage();
             try {
-                FXMLLoader loader = new FXMLLoader(getClass().getResource("/wordle/gui/login.fxml"));
+                FXMLLoader loader = new FXMLLoader(getClass().getResource("/gui/login.fxml"));
                 Parent pane = loader.load();
 
                 // retrieving the controller class for login controller
@@ -281,24 +288,16 @@ public class WordleController {
         adminButton.setVisible(false);
     }
 
-    @FXML
-    private void openStatsMenu() {
-        // TODO
-    }
-
     /**
      * the operations behind the admin button
      */
     @FXML
     private void openAdminMenu() {
-        // Todo make sure admin menu is only allowed for admins
-
         // creating a new stage object
         Stage adminStage = new Stage();
         adminButton.setDisable(true);
-
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/wordle/gui/admin.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/gui/admin.fxml"));
 
             // loading up the .fxml file
             Parent parent = loader.load();
@@ -309,11 +308,12 @@ public class WordleController {
             // Passing the WordleController reference to AdminController (if needed)
             controller.setWordleController(this);
 
-            // Passing the newly created stage to AdminController
-            controller.setAdminStage(adminStage);
+            controller.setWordDatabase(wordDatabase);
 
             // setting the stage with the .fxml file
             adminStage.setScene(new Scene(parent));
+
+            adminStage.setResizable(false);
 
             // setting the title of the window
             adminStage.setTitle("Administrator View");
@@ -328,14 +328,11 @@ public class WordleController {
         }
     }
 
-    /**
-     * Opens the Settings menu
-     */
     @FXML
     private void openSettingsMenu() {
         Stage settingsStage = new Stage();
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/wordle/gui/settings.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/gui/settings.fxml"));
             Parent pane = loader.load();
             SettingsController controller = loader.getController();
             controller.setWordleController(this);
@@ -355,16 +352,40 @@ public class WordleController {
         }
     }
 
+    @FXML
+    private void openStatsMenu() {
+        Stage statsStage = new Stage();
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/gui/user_stats.fxml"));
+            Parent pane = loader.load();
+            UserStatsController controller = loader.getController();
+            controller.setStatsButton(statsButton);
+            controller.setStatsStage(statsStage);
+            controller.setUsername(username);
+            statsStage.setScene(new Scene(pane));
+            statsStage.setTitle("Statistics");
+            statsStage.setResizable(false);
+            statsStage.setAlwaysOnTop(true);
+            statsButton.setDisable(true);
+            statsStage.setOnCloseRequest(e -> statsButton.setDisable(false));
+            statsStage.show();
+        } catch (IOException e) {
+            System.out.println("There was an error with the Stats FXML file");
+            statsButton.setDisable(false);
+        }
+    }
+
     /**
      * Displays the end game menu
      */
     private void openEndGameMenu() {
         Stage endGameStage = new Stage();
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/wordle/gui/endscreen.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/gui/endscreen.fxml"));
             Parent pane = loader.load();
             EndScreenController controller = loader.getController();
             controller.setWordleController(this);
+            controller.getWordleGames(games);
             endGameStage.setScene(new Scene(pane));
             controller.endGameScreen();
             endGameStage.setResizable(false);
@@ -373,6 +394,10 @@ public class WordleController {
         } catch (IOException e) {
             System.out.println("There was an error with the End Game FXML file.");
         }
+    }
+
+    public void addReferenceWordQueue(String word) {
+        referenceWordQueue.offer(word);
     }
 
     private List<String> getReferenceWords() {
@@ -387,19 +412,27 @@ public class WordleController {
         return getReferenceWords();
     }
 
-    public void addReferenceWordQueue(String word) {
-        referenceWordQueue.offer(word);
+    public void addReferenceWordQueue(List<String> words) {
+        for (String word : words) {
+            referenceWordQueue.offer(word);
+        }
+
+        if (queueIsEmpty) {
+            queueIsEmpty = false;
+            newGame();
+        }
     }
 
     public void setWordDatabase(String fileName) {
-        wordFile = fileName;
+        this.fileName = fileName;
+        wordDatabase = new WordDatabase(fileName);
         addWordleGame(0); // Reloads the games with the new word file
     }
 
-    public void setWordLength(int wordLength) {
+    public void setWordLength(int wordLength, String fileName) {
         this.wordLength = wordLength;
         referenceWordQueue.clear();
-        addWordleGame(0); // Reloads the games with the new word length
+        setWordDatabase(fileName);
     }
 
     public void setMaxGuesses(int maxGuesses) {
@@ -417,7 +450,7 @@ public class WordleController {
         WordleGame game = games.get(randomGame);
 
         //if there is multiple games, get a random game that is not already won
-        while (game.getGameState()) {
+        while (game.isGameOver()) {
             randomGame = new Random().nextInt(games.size());
             game = games.get(randomGame);
         }
@@ -467,5 +500,9 @@ public class WordleController {
 
     public int getGameCount() {
         return games.size();
+    }
+
+    public List<WordleGame> getGames() {
+        return games;
     }
 }

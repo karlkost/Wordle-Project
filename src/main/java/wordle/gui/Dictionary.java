@@ -18,6 +18,7 @@ public class Dictionary {
      * @param word word to be looked for
      * @return the definition
      */
+    @SuppressWarnings("CallToPrintStackTrace")
     public String fetchDefinition(String word) {
 
         // initializing a string
@@ -106,7 +107,7 @@ public class Dictionary {
             this.synonyms = synonyms; 
         }
     
-        public List<String> getAntonyms() {
+        public List<String> getAntonyms() { 
             return antonyms; 
         }
 

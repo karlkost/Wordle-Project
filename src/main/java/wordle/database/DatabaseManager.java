@@ -63,12 +63,15 @@ public class DatabaseManager {
      */
     public static void saveStats(String username, String word, String[] guesses) {
         EXECUTOR.submit(() -> { // todo could update to async in between saves
-            try (Connection connection = connect()) {
+            try (Connection connection = connect()) {;
                 int userId = getUserId(connection, username);
 
                 if (userId == -1) {
                     userId = 1; // User ID for guest
                 }
+
+                System.out.println("Saving stats for ... " + username);
+                System.out.println("User ID: " + userId);
 
                 int guessesMade = 0;
                 for (String guess : guesses) {
@@ -158,15 +161,47 @@ public class DatabaseManager {
      */
     private static void updateUserStats(Connection connection, int userId, int totalGuesses, boolean gameWon) {
         try {
-            String query = "UPDATE users SET total_games_played = total_games_played + 1, total_guesses_made = total_guesses_made + ?, total_wins = total_wins + ? WHERE user_id = ?";
+            int[] streakStats = getUserStreakStats(connection, userId);
+            int currentStreak = streakStats[0];
+            int bestStreak = streakStats[1];
+            System.out.println("Before update: currentStreak = " + currentStreak + ", bestStreak = " + bestStreak);
+            System.out.println("New streak: " + (gameWon ? currentStreak + 1 : 0) + ", bestStreak: " + (gameWon ? Math.max(currentStreak + 1, bestStreak) : bestStreak));
+
+            String query = "UPDATE users SET total_games_played = total_games_played + 1, total_guesses_made = total_guesses_made + ?, total_wins = total_wins + ?, current_streak = ?, best_streak = ? WHERE user_id = ?";
             var preparedStatement = connection.prepareStatement(query);
             preparedStatement.setInt(1, totalGuesses);
             preparedStatement.setInt(2, gameWon ? 1 : 0);
-            preparedStatement.setInt(3, userId);
+            preparedStatement.setInt(3, gameWon ? currentStreak + 1 : 0);
+            preparedStatement.setInt(4, gameWon ? Math.max(currentStreak + 1, bestStreak) : bestStreak);
+            preparedStatement.setInt(5, userId);
             preparedStatement.executeUpdate();
         } catch (SQLException e) {
             System.out.println("There was an error updating the user stats: " + e.getMessage());
         }
+    }
+
+    /**
+     * Gets the user streak statistics from the database
+     *
+     * @param connection the database connection
+     * @param userId     the ID of the user
+     * @return an array containing the current streak and best streak
+     */
+    private static int[] getUserStreakStats(Connection connection, int userId) {
+        int[] streakStats = new int[2];
+        try {
+            String query = "SELECT current_streak, best_streak FROM users WHERE user_id = ?";
+            var preparedStatement = connection.prepareStatement(query);
+            preparedStatement.setInt(1, userId);
+            var resultSet = preparedStatement.executeQuery();
+            if (resultSet.next()) {
+                streakStats[0] = resultSet.getInt("current_streak");
+                streakStats[1] = resultSet.getInt("best_streak");
+            }
+        } catch (SQLException e) {
+            System.out.println("There was an error getting the user streak stats: " + e.getMessage());
+        }
+        return streakStats;
     }
 
     /**
@@ -1001,6 +1036,8 @@ public class DatabaseManager {
         int totalGuesses = 0;
         int totalGames = 0;
         int gamesWon = 0;
+        int currentStreak = 0;
+        int bestStreak = 0;
 
         try (Connection connection = connect()) {
             // Query to count total guesses
@@ -1050,6 +1087,20 @@ public class DatabaseManager {
             } catch (SQLException e) {
                 System.out.println("Error retrieving games won: " + e.getMessage());
             }
+
+            String streakQuery = "SELECT current_streak, best_streak FROM users where username = ?";
+            try (PreparedStatement ps = connection.prepareStatement(streakQuery)) {
+                ps.setString(1, username);
+                ResultSet rs = ps.executeQuery();
+                if (rs.next()) {
+                    currentStreak = rs.getInt("current_streak");
+                    bestStreak = rs.getInt("best_streak");
+                    System.out.println("Current Streak: " + currentStreak);
+                    System.out.println("Best Streak: " + bestStreak);
+                }
+            } catch (SQLException e) {
+                System.out.println("Error retrieving streaks: " + e.getMessage());
+            }
         } catch (SQLException e) {
             System.out.println("Could not connect to the server to retrieve user stats: " + e.getMessage());
         }
@@ -1057,6 +1108,6 @@ public class DatabaseManager {
         double averageGuesses = totalGames > 0 ? (double) totalGuesses / totalGames : 0;
         double percentGamesWon = totalGames > 0 ? ((double) gamesWon / totalGames) * 100 : 0;
 
-        return new BasicUserStats(totalGuesses, averageGuesses, totalGames, percentGamesWon);
+        return new BasicUserStats(totalGuesses, averageGuesses, totalGames, percentGamesWon, currentStreak, bestStreak);
     }
 }

@@ -61,8 +61,8 @@ public class WordleGame {
      *
      * @param maxGuesses The maximum number of guesses a player can make.
      * @param wordLength The number of letters in the target word.
-     * @param referenceWord //todo
-     * @param wordDatabase // todo
+     * @param referenceWord The word to be guessed (can be empty for random selection).
+     * @param wordDatabase The database of words to choose from.
      * @param username The username of the player (can be null).
      * @param keyboard The keyboard used for input (can be null).
      */
@@ -101,7 +101,7 @@ public class WordleGame {
      *
      * @param maxGuesses The maximum number of guesses allowed.
      * @param wordLength The length of the word.
-     * @param wordDatabase todo
+     * @param wordDatabase The database of words to choose from.
      */
     public WordleGame(int maxGuesses, int wordLength, WordDatabase wordDatabase) {
         this(maxGuesses, wordLength, "", wordDatabase, null, null);

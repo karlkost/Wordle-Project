@@ -74,7 +74,7 @@ public class WordleGame {
      * @param username The username of the player (can be null).
      * @param keyboard The keyboard used for input (can be null).
      */
-    public WordleGame(int maxGuesses, int wordLength, String referenceWord, WordDatabase wordDatabase, String username, WordleKeyboard keyboard) {
+    public WordleGame(int maxGuesses, int wordLength, String referenceWord, WordDatabase wordDatabase, List<GameMode> gameModes, String username, WordleKeyboard keyboard) {
         this.maxGuesses = maxGuesses;
         this.wordLength = wordLength;
         this.username = username;
@@ -82,7 +82,7 @@ public class WordleGame {
         this.keyboard = keyboard;
         this.wordDatabase = wordDatabase;
         this.keyEvents = new ArrayList<>();
-        this.gameModes = new ArrayList<>();
+        this.gameModes = gameModes;
 
         wordValidator = new WordValidator();
         referenceWordHints = new HashMap<>();
@@ -113,8 +113,8 @@ public class WordleGame {
      * @param wordLength The length of the word.
      * @param wordDatabase The database of words to choose from.
      */
-    public WordleGame(int maxGuesses, int wordLength, WordDatabase wordDatabase) {
-        this(maxGuesses, wordLength, "", wordDatabase, null, null);
+    public WordleGame(int maxGuesses, int wordLength, WordDatabase wordDatabase, List<GameMode> gameModes) {
+        this(maxGuesses, wordLength, "", wordDatabase, gameModes, null, null);
     }
 
     public WordleGrid getWordleGrid() {
@@ -327,9 +327,5 @@ public class WordleGame {
         entry[0] = event.getCode().toString();
         entry[1] = new Timestamp(System.currentTimeMillis());
         keyEvents.add(entry);
-    }
-
-    public void addMode(GameMode mode) {
-        gameModes.add(mode);
     }
 }

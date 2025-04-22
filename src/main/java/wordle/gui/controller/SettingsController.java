@@ -1,8 +1,13 @@
 package wordle.gui.controller;
 
 import javafx.fxml.FXML;
+import javafx.scene.control.CheckBox;
 import javafx.scene.control.ChoiceBox;
 import javafx.scene.control.Slider;
+import wordle.game.mode.GameMode;
+import wordle.game.mode.PracticeMode;
+
+import java.util.List;
 
 public class SettingsController {
 
@@ -14,15 +19,30 @@ public class SettingsController {
     private Slider guessCountSlider;
     @FXML
     private Slider gameCountSlider;
+    @FXML
+    private CheckBox timedModeBox;
+    @FXML
+    private CheckBox hardModeBox;
+    @FXML
+    private CheckBox rankedModeBox;
+    @FXML
+    private CheckBox evilWordleBox;
+    @FXML
+    private CheckBox practiceModeBox;
 
     private WordleController wordleController;
     private String currentFile;
+    private List<GameMode> gameModes;
 
     private int wordLength;
     private int guessCount;
     private int gameCount;
 
     private boolean shouldCall = true;
+
+    public void setGameModes(List<GameMode> gameModes) {
+        this.gameModes = gameModes;
+    }
 
     public void setWordleController(WordleController wordleController) {
         this.wordleController = wordleController;
@@ -106,5 +126,10 @@ public class SettingsController {
             wordleController.setWordLength(value, currentFile);
             shouldCall = true;
         }
+    }
+
+    @FXML
+    private void setPracticeMode() {
+        wordleController.addGameMode(new PracticeMode());
     }
 }

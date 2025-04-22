@@ -8,7 +8,7 @@ package wordle.ai;
 
 import javafx.animation.PauseTransition;
 import javafx.util.Duration;
-import wordle.WordleGame;
+import wordle.game.WordleGame;
 import wordle.gui.controller.WordleController;
 import wordle.gui.ui.TileState;
 

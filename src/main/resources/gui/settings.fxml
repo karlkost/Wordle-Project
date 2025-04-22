@@ -75,6 +75,15 @@
       </HBox>
       <HBox prefHeight="25.0" prefWidth="200.0">
          <children>
+            <CheckBox mnemonicParsing="false" text="Hard Mode">
+               <font>
+                  <Font size="16.0" />
+               </font>
+            </CheckBox>
+         </children>
+      </HBox>
+      <HBox prefHeight="25.0" prefWidth="200.0">
+         <children>
             <CheckBox mnemonicParsing="false" text="Ranked Mode">
                <font>
                   <Font size="16.0" />
@@ -93,16 +102,7 @@
       </HBox>
       <HBox prefHeight="25.0" prefWidth="200.0">
          <children>
-            <CheckBox mnemonicParsing="false" text="Math Mode">
-               <font>
-                  <Font size="16.0" />
-               </font>
-            </CheckBox>
-         </children>
-      </HBox>
-      <HBox prefHeight="25.0" prefWidth="200.0">
-         <children>
-            <CheckBox mnemonicParsing="false" text="Hard Mode">
+            <CheckBox mnemonicParsing="false" onAction="#setPracticeMode" text="Practice Mode">
                <font>
                   <Font size="16.0" />
                </font>

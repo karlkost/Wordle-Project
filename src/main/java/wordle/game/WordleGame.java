@@ -3,11 +3,12 @@
  * @author Michael Wood
  * Created: 3/26/2025
  */
-package wordle;
+package wordle.game;
 
 import javafx.scene.input.KeyEvent;
 import wordle.database.DatabaseManager;
 import wordle.database.WordDatabase;
+import wordle.game.mode.GameMode;
 import wordle.gui.ui.TileState;
 import wordle.gui.ui.WordleGrid;
 import wordle.gui.ui.WordleKeyboard;
@@ -45,6 +46,8 @@ public class WordleGame {
      */
     private int guessPos = 0;
 
+    private final List<GameMode> gameModes;
+
     private int numHints = 3;
     private final HashMap<Integer, String> referenceWordHints;
 
@@ -79,6 +82,7 @@ public class WordleGame {
         this.keyboard = keyboard;
         this.wordDatabase = wordDatabase;
         this.keyEvents = new ArrayList<>();
+        this.gameModes = new ArrayList<>();
 
         wordValidator = new WordValidator();
         referenceWordHints = new HashMap<>();
@@ -172,6 +176,11 @@ public class WordleGame {
             String word = wordleGrid.getWordFromRow(guessPos);
             if (wordDatabase.isValid(word)) {
                 checkWord(word, gameIndex);
+
+                for (GameMode gameMode : gameModes) {
+                    gameMode.onGuess(this);
+                }
+
                 guessPos++;
                 letterPos = 0;
             } else {
@@ -180,7 +189,15 @@ public class WordleGame {
                 }
             }
             if (guessPos == maxGuesses || gameWon) {
-                DatabaseManager.saveStats(username, wordValidator.getReferenceWord(), wordleGrid.getGuesses(), keyEvents);
+                boolean saveStats = true;
+                for (int i = 0; saveStats && i < gameModes.size(); i++) {
+                    if (!gameModes.get(i).saveStats()) {
+                        saveStats = false;
+                    }
+                }
+                if (saveStats) {
+                    DatabaseManager.saveStats(username, wordValidator.getReferenceWord(), wordleGrid.getGuesses(), keyEvents);
+                }
             }
         }
     }
@@ -310,5 +327,9 @@ public class WordleGame {
         entry[0] = event.getCode().toString();
         entry[1] = new Timestamp(System.currentTimeMillis());
         keyEvents.add(entry);
+    }
+
+    public void addMode(GameMode mode) {
+        gameModes.add(mode);
     }
 }

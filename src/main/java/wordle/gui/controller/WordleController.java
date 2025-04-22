@@ -20,7 +20,7 @@ import java.util.*;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
-import wordle.WordleGame;
+import wordle.game.WordleGame;
 import wordle.database.DatabaseManager;
 import wordle.database.WordDatabase;
 import wordle.gui.ui.KeyboardTile;

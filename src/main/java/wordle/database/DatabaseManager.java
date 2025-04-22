@@ -8,6 +8,7 @@ package wordle.database;
 
 import javafx.scene.input.KeyEvent;
 import wordle.database.records.*;
+import wordle.game.mode.GameMode;
 
 import java.sql.*;
 import java.util.ArrayList;
@@ -61,8 +62,10 @@ public class DatabaseManager {
      * @param username the username of the user
      * @param word     the word that was guessed
      * @param guesses  the guesses made by the user
+     * @param gameModes the game modes played
+     * @param keyEvents the key events that occurred during the game
      */
-    public static void saveStats(String username, String word, String[] guesses, List<Object[]> keyEvents) {
+    public static void saveStats(String username, String word, String[] guesses, List<GameMode> gameModes, List<Object[]> keyEvents) {
         EXECUTOR.submit(() -> { // todo could update to async in between saves
             try (Connection connection = connect()) {
                 int userId = getUserId(connection, username);
@@ -83,7 +86,7 @@ public class DatabaseManager {
 
                 insertUserWord(connection, userId, wordId);
 
-                int gameId = insertGame(connection, userId, wordId, word, guesses);
+                int gameId = insertGame(connection, userId, wordId, word, guesses, gameModes);
 
                 for (int guessPosition = 0; guessPosition < guessesMade; guessPosition++) {
                     String guess = guesses[guessPosition];
@@ -342,17 +345,26 @@ public class DatabaseManager {
      * @param wordId     the ID of the word
      * @param word       the word to guess
      * @param guesses    the guesses made by the user
+     * @param gameModes  the game modes played
      * @return the game ID of the inserted game
      */
-    private static int insertGame(Connection connection, int userId, int wordId, String word, String[] guesses) {
+    private static int insertGame(Connection connection, int userId, int wordId, String word, String[] guesses, List<GameMode> gameModes) {
         int gameId = -1;
         try {
-            String insertQuery = "INSERT INTO games (user_id, word_id, word_length, max_guesses, guesses_made, game_won) VALUES (?, ?, ?, ?, ?, ?)";
+            String insertQuery = "INSERT INTO games (user_id, word_id, game_mode, word_length, max_guesses, guesses_made, game_won) VALUES (?, ?, ?, ?, ?, ?, ?)";
             var preparedStatement = connection.prepareStatement(insertQuery, Statement.RETURN_GENERATED_KEYS);
             preparedStatement.setInt(1, userId);
             preparedStatement.setInt(2, wordId);
-            preparedStatement.setInt(3, guesses[0].length());
-            preparedStatement.setInt(4, guesses.length);
+            StringBuilder gameModesString = new StringBuilder();
+            for (int i = 0; i < gameModes.size(); i++) {
+                gameModesString.append(gameModes.get(i).toString());
+                if (i != gameModes.size() - 1) {
+                    gameModesString.append(", ");
+                }
+            }
+            preparedStatement.setString(3, gameModesString.toString());
+            preparedStatement.setInt(4, guesses[0].length());
+            preparedStatement.setInt(5, guesses.length);
 
             int guessesMade = 0;
             for (String guess : guesses) {
@@ -360,8 +372,8 @@ public class DatabaseManager {
                     guessesMade++;
                 }
             }
-            preparedStatement.setInt(5, guessesMade);
-            preparedStatement.setBoolean(6, guesses[guessesMade - 1].equals(word));
+            preparedStatement.setInt(6, guessesMade);
+            preparedStatement.setBoolean(7, guesses[guessesMade - 1].equals(word));
             preparedStatement.executeUpdate();
 
             var resultSet = preparedStatement.getGeneratedKeys();

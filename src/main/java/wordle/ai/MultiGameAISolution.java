@@ -6,7 +6,7 @@
  */
 package wordle.ai;
 
-import wordle.WordleGame;
+import wordle.game.WordleGame;
 import wordle.gui.controller.WordleController;
 
 import java.util.List;

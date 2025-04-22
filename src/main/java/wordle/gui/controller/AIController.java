@@ -2,7 +2,7 @@ package wordle.gui.controller;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.Slider;
-import wordle.WordleGame;
+import wordle.game.WordleGame;
 import wordle.ai.AISolution;
 
 import java.util.List;

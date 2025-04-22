@@ -10,7 +10,7 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.TextAlignment;
 import javafx.stage.Stage;
-import wordle.WordleGame;
+import wordle.game.WordleGame;
 import wordle.gui.Dictionary;
 
 import java.util.ArrayList;

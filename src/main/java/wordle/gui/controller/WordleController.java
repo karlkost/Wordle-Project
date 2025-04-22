@@ -20,9 +20,11 @@ import java.util.*;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
-import wordle.WordleGame;
+import wordle.game.WordleGame;
 import wordle.database.DatabaseManager;
 import wordle.database.WordDatabase;
+import wordle.game.mode.GameMode;
+import wordle.game.mode.StandardMode;
 import wordle.gui.ui.KeyboardTile;
 import wordle.gui.ui.WordleKeyboard;
 
@@ -73,6 +75,8 @@ public class WordleController {
     private WordDatabase wordDatabase;
     private String fileName;
 
+    private final List<GameMode> gameModes;
+
 
     private final List<WordleGame> games;
     private final Queue<String> referenceWordQueue;
@@ -87,7 +91,8 @@ public class WordleController {
         games = new ArrayList<>();
         referenceWordQueue = new LinkedList<>();
         queueIsEmpty = true;
-
+        GameMode defaultMode = new StandardMode();
+        this.gameModes = new ArrayList<>(List.of(defaultMode));
     }
 
     @FXML
@@ -102,7 +107,17 @@ public class WordleController {
         }
 
         keyBox.getChildren().clear();
-        WordleKeyboard keyboard = new WordleKeyboard(this::onMouseClicked, games.size() + count);
+        boolean enableKeyboard = true;
+        for (int i = 0; enableKeyboard && i < gameModes.size(); i++) {
+            if (!gameModes.get(i).enableKeyboard()) {
+                enableKeyboard = false;
+            }
+        }
+        WordleKeyboard keyboard = null;
+        if (enableKeyboard) {
+            keyboard = new WordleKeyboard(this::onMouseClicked, games.size() + count);
+            keyBox.getChildren().add(keyboard);
+        }
 
         gameGrid.getChildren().clear();
         int gameCount = games.size() + count;
@@ -128,15 +143,13 @@ public class WordleController {
                 queueIsEmpty = true;
             }
 
-            WordleGame game = new WordleGame(maxGuesses, wordLength, referenceWord, wordDatabase, username, keyboard);
+            WordleGame game = new WordleGame(maxGuesses, wordLength, referenceWord, wordDatabase, gameModes, username, keyboard);
             games.add(game);
 
             int row = i / 2;
             int col = i % 2;
             gameGrid.add(game.getWordleGrid(), col, row);
         }
-
-        keyBox.getChildren().add(keyboard);
 
         Platform.runLater(() -> {
 
@@ -341,6 +354,7 @@ public class WordleController {
             controller.setWordLength(this.wordLength);
             controller.setGuessCount(this.maxGuesses);
             controller.setGameCount(this.games.size());
+            controller.setGameModes(gameModes);
             settingsStage.setScene(new Scene(pane));
             settingsStage.setTitle("Settings");
             settingsStage.setResizable(false);
@@ -503,5 +517,15 @@ public class WordleController {
 
     public List<WordleGame> getGames() {
         return games;
+    }
+
+    public void addGameMode(GameMode gameMode) {
+        gameModes.add(gameMode);
+        addWordleGame(0);
+    }
+
+    public void removeGameMode(GameMode gameMode) {
+        gameModes.remove(gameMode);
+        addWordleGame(0);
     }
 }

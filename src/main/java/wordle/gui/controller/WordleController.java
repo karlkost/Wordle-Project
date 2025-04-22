@@ -489,22 +489,11 @@ public class WordleController {
         }
     }
 
-    private void resetGUI() {
-    }
-
     @FXML
     public void newGame() {
         addWordleGame(0);
         getHintButton.setDisable(false);
         newGameButton.setDisable(true);
-    }
-
-    public void toggleChallenge() {
-        // TODO
-    }
-
-    public void updateStats() {
-        // TODO
     }
 
     public int getWordLength() {

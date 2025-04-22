@@ -9,13 +9,17 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.GridPane;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
 
 import java.io.IOException;
 import java.util.*;
+import javafx.util.Duration;
 
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
@@ -27,28 +31,44 @@ import wordle.gui.ui.KeyboardTile;
 import wordle.gui.ui.WordleKeyboard;
 
 
+
 public class WordleController {
 
     @FXML
     private HBox gameGridContainer;
+
     @FXML
     private GridPane gameGrid;
+
     @FXML
     private VBox keyBox;
+
     @FXML
     private Button loginButton;
+
     @FXML
     private Button statsButton;
+
     @FXML
     private Button adminButton;
+
     @FXML
     private Button settingsButton;
+
     @FXML
     private Button getHintButton;
+
     @FXML
     private Button newGameButton;
+
     @FXML
     private Button logoutButton;
+
+    @FXML
+    private Label stopWatch;
+
+
+
 
     /**
      * How many letters the word is
@@ -73,6 +93,10 @@ public class WordleController {
     private WordDatabase wordDatabase;
     private String fileName;
 
+    private Timeline timeline;
+    private long startTime;
+    private boolean stopwatchStarted = false;
+
 
     private final List<WordleGame> games;
     private final Queue<String> referenceWordQueue;
@@ -95,7 +119,68 @@ public class WordleController {
     private void initialize() {
         gameGrid.setFocusTraversable(true);
         addWordleGame(1);
+        stopWatch.setText("00:00:00");
     }
+
+    /**
+     * method for starting the timer
+     */
+    @SuppressWarnings("unused")
+    private void startTimer() {
+
+        stopwatchStarted = true;
+
+        startTime = System.currentTimeMillis();
+
+        timeline = new Timeline(new KeyFrame(Duration.millis(50), e -> {
+            long elapsed = System.currentTimeMillis() - startTime;
+            stopWatch.setText(timeFormat(elapsed));
+        }));
+
+        timeline.setCycleCount(Timeline.INDEFINITE);
+        timeline.play();
+
+    }
+
+
+    /**
+     * method for stopping the timer
+     */
+    @SuppressWarnings("unused")
+    private void stopTimer() {
+
+        if(timeline != null) {
+
+            timeline.stop();
+        }
+        stopwatchStarted = false;
+
+    }
+
+    /**
+     * method for time elapsed
+     * @return in string format 00:00:00
+     */
+    @SuppressWarnings("unused")
+    private String timeElapsed() {
+        long finalElapsedTime = System.currentTimeMillis() - startTime;
+        String formattedTime = timeFormat(finalElapsedTime);
+        return formattedTime;
+    }
+    
+    /**
+     * method for formatting the time in 00:00:00
+     * @param secondsElapsed
+     * @return
+     */
+    @SuppressWarnings("unused")
+    private String timeFormat(long miliSecondsElapsed) {
+        int minutes = (int) (miliSecondsElapsed / 60000);
+        int seconds = (int) ((miliSecondsElapsed % 60000) / 1000);
+        int miliseconds = (int) (miliSecondsElapsed % 1000);
+        return String.format("%02d:%02d:%02d", minutes, seconds, miliseconds);
+    }
+
 
     public void addWordleGame(int count) {
         if (games.size() + count < 1) {
@@ -155,6 +240,7 @@ public class WordleController {
         });
     }
 
+
     /**
      * the key pressed method
      * @param keyEvent the key press from the user
@@ -162,6 +248,12 @@ public class WordleController {
     @FXML
     @SuppressWarnings("unused")
     private void onKeyPressed(KeyEvent keyEvent) {
+
+        if(!stopwatchStarted) {
+            stopwatchStarted = true;
+            startTimer();
+        }
+
         KeyCode code = keyEvent.getCode();
         int gameFinished = 0;
         for (int gameIndex = 0; gameIndex < games.size(); gameIndex++) {
@@ -179,9 +271,10 @@ public class WordleController {
             }
         }
 
-        //focuses the game so when you press enter it doesn't press the hint button again
+        // focuses the game so when you press enter it doesn't press the hint button again
         gameGrid.requestFocus();
         if (gameFinished == games.size()) {
+            stopTimer();
             newGameButton.setDisable(false);
             getHintButton.setDisable(true);
             openEndGameMenu();

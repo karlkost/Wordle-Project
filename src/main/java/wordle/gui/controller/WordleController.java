@@ -175,6 +175,8 @@ public class WordleController {
             } else if (code == KeyCode.BACK_SPACE) {
                 game.backspace();
             }
+
+            game.log(keyEvent);
         }
 
         //focuses the game so when you press enter it doesn't press the hint button again

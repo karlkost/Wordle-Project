@@ -6,6 +6,7 @@
  */
 package wordle.database;
 
+import javafx.scene.input.KeyEvent;
 import wordle.database.records.*;
 
 import java.sql.*;
@@ -61,9 +62,10 @@ public class DatabaseManager {
      * @param word     the word that was guessed
      * @param guesses  the guesses made by the user
      */
-    public static void saveStats(String username, String word, String[] guesses) {
+    public static void saveStats(String username, String word, String[] guesses, List<KeyEvent> keyEvents) {
         EXECUTOR.submit(() -> { // todo could update to async in between saves
-            try (Connection connection = connect()) {;
+            try (Connection connection = connect()) {
+                ;
                 int userId = getUserId(connection, username);
 
                 if (userId == -1) {
@@ -99,6 +101,8 @@ public class DatabaseManager {
                         insertWordLetter(connection, wordId, letterId);
                     }
                 }
+
+                saveKeyEvents(connection, gameId, keyEvents);
             } catch (SQLException e) {
                 System.out.println("Failed to connect to the database: " + e.getMessage());
             }
@@ -1109,5 +1113,40 @@ public class DatabaseManager {
         double percentGamesWon = totalGames > 0 ? ((double) gamesWon / totalGames) * 100 : 0;
 
         return new BasicUserStats(totalGuesses, averageGuesses, totalGames, percentGamesWon, currentStreak, bestStreak);
+    }
+
+    /**
+     * Saves key events to the database
+     *
+     * @param connection the database connection
+     * @param gameId     the ID of the game
+     * @param keyEvents  the list of key events to save
+     */
+    private static void saveKeyEvents(Connection connection, int gameId, List<KeyEvent> keyEvents) {
+        String insertKeylogSQL = "INSERT INTO keylog (input_key) VALUES (?)";
+        String insertGameKeylogSQL = "INSERT INTO game_keylog (game_id, key_id) VALUES (?, ?)";
+
+        try (PreparedStatement keylogStmt = connection.prepareStatement(insertKeylogSQL, Statement.RETURN_GENERATED_KEYS);
+             PreparedStatement gameKeylogStmt = connection.prepareStatement(insertGameKeylogSQL)) {
+
+            for (KeyEvent event : keyEvents) {
+                // Insert the key event into keylog table
+                keylogStmt.setString(1, event.getCode().toString());
+                keylogStmt.executeUpdate();
+
+                ResultSet generatedKeys = keylogStmt.getGeneratedKeys();
+                if (generatedKeys.next()) {
+                    int keyId = generatedKeys.getInt(1);
+                    // Insert the association in game_keylog table
+                    gameKeylogStmt.setInt(1, gameId);
+                    gameKeylogStmt.setInt(2, keyId);
+                    gameKeylogStmt.executeUpdate();
+                }
+
+            }
+
+        } catch (SQLException e) {
+            System.out.println("Error saving key events: " + e.getMessage());
+        }
     }
 }

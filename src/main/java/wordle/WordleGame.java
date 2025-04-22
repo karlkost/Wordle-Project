@@ -5,12 +5,14 @@
  */
 package wordle;
 
+import javafx.scene.input.KeyEvent;
 import wordle.database.DatabaseManager;
 import wordle.database.WordDatabase;
 import wordle.gui.ui.TileState;
 import wordle.gui.ui.WordleGrid;
 import wordle.gui.ui.WordleKeyboard;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
@@ -49,6 +51,8 @@ public class WordleGame {
     private final WordDatabase wordDatabase;
     private final WordleKeyboard keyboard;
 
+    private final List<KeyEvent> keyEvents;
+
     private final String username;
 
     private boolean gameWon = false;
@@ -73,6 +77,7 @@ public class WordleGame {
         this.wordleGrid = new WordleGrid(maxGuesses, wordLength);
         this.keyboard = keyboard;
         this.wordDatabase = wordDatabase;
+        this.keyEvents = new ArrayList<>();
 
         wordValidator = new WordValidator();
         referenceWordHints = new HashMap<>();
@@ -174,7 +179,7 @@ public class WordleGame {
                 }
             }
             if (guessPos == maxGuesses || gameWon) {
-                DatabaseManager.saveStats(username, wordValidator.getReferenceWord(), wordleGrid.getGuesses());
+                DatabaseManager.saveStats(username, wordValidator.getReferenceWord(), wordleGrid.getGuesses(), keyEvents);
             }
         }
     }
@@ -293,5 +298,13 @@ public class WordleGame {
 
     public boolean isGameWon() {
         return gameWon;
+    }
+
+    /**
+     * Logs a key event for debugging or tracking purposes.
+     * @param event The KeyEvent to log.
+     */
+    public void log(KeyEvent event) {
+        keyEvents.add(event);
     }
 }

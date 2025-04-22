@@ -351,4 +351,9 @@ public class AdminController {
             }
         }
     }
+
+    @FXML
+    private void viewKeylogging() {
+
+    }
 }

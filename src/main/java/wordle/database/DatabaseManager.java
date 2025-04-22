@@ -1142,9 +1142,7 @@ public class DatabaseManager {
                     gameKeylogStmt.setInt(2, keyId);
                     gameKeylogStmt.executeUpdate();
                 }
-
             }
-
         } catch (SQLException e) {
             System.out.println("Error saving key events: " + e.getMessage());
         }

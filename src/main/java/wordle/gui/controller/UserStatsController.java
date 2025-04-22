@@ -25,10 +25,8 @@ public class UserStatsController {
     @FXML
     private Label totalGamesLabel;
     @FXML
-    @SuppressWarnings("unused")
     private Label currentStreakLabel; // todo
     @FXML
-    @SuppressWarnings("unused")
     private Label bestStreakLabel; // todo
     @FXML
     private Label gamesWonLabel;
@@ -45,7 +43,6 @@ public class UserStatsController {
     private String username;
 
     @FXML
-    @SuppressWarnings("unused")
     private void initialize() {
         Platform.runLater(() -> {
             loadStats();
@@ -76,12 +73,10 @@ public class UserStatsController {
         gamesWonLabel.setText(String.format("%.2f%%", userStats.getPercentGamesWon()));
     }
 
-    @SuppressWarnings("exports")
     public void setStatsButton(Button statsButton) {
         this.statsButton = statsButton;
     }
 
-    @SuppressWarnings("exports")
     public void setStatsStage(Stage statsStage) {
         this.statsStage = statsStage;
     }
@@ -91,7 +86,6 @@ public class UserStatsController {
     }
 
     @FXML
-    @SuppressWarnings("unused")
     private void openAdvancedStats() {
         Stage advancedStatsStage = new Stage();
         try {
@@ -115,7 +109,6 @@ public class UserStatsController {
     }
 
     @FXML
-    @SuppressWarnings("unused")
     private void resetStats() {
         //todo
         // determine if we want to secret reset stats so data is maintained but user

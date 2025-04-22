@@ -12,7 +12,6 @@ import wordle.database.DatabaseManager;
 
 public class Launcher extends Application {
 
-    @SuppressWarnings({"exports", "CallToPrintStackTrace", "unused"})
     @Override
     public void start(Stage stage) {
         try {

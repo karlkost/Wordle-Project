@@ -45,7 +45,6 @@ public class DatabaseManager {
         }
     }
 
-    @SuppressWarnings("unused")
     public static void main(String[] args) {
         // Test the database connection
         try (Connection connection = connect()) {
@@ -720,8 +719,7 @@ public class DatabaseManager {
      * @param wordLength the length of the words to retrieve
      * @return an array of lists containing the additional and excluded words
      */
-    @SuppressWarnings("unchecked")
-    public static List<String>[] getAdminWords(int wordLength) {
+     public static List<String>[] getAdminWords(int wordLength) {
         List<String>[] words = new List[2];
         try (Connection connection = connect()) {
             words[0] = getWordsTable(connection, "additional_words", wordLength);
@@ -737,7 +735,6 @@ public class DatabaseManager {
      *
      * @return an array of lists containing the additional and excluded words
      */
-    @SuppressWarnings("unchecked")
     public static List<String>[] getAdminWords() {
         List<String>[] words = new List[2];
         try (Connection connection = connect()) {

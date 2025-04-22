@@ -115,7 +115,6 @@ public class WordleController {
     }
 
     @FXML
-    @SuppressWarnings("unused")
     private void initialize() {
         gameGrid.setFocusTraversable(true);
         addWordleGame(1);
@@ -125,7 +124,6 @@ public class WordleController {
     /**
      * method for starting the timer
      */
-    @SuppressWarnings("unused")
     private void startTimer() {
 
         stopwatchStarted = true;
@@ -146,7 +144,6 @@ public class WordleController {
     /**
      * method for stopping the timer
      */
-    @SuppressWarnings("unused")
     private void stopTimer() {
 
         if(timeline != null) {
@@ -161,7 +158,6 @@ public class WordleController {
      * method for time elapsed
      * @return in string format 00:00:00
      */
-    @SuppressWarnings("unused")
     private String timeElapsed() {
         long finalElapsedTime = System.currentTimeMillis() - startTime;
         String formattedTime = timeFormat(finalElapsedTime);
@@ -173,7 +169,6 @@ public class WordleController {
      * @param secondsElapsed
      * @return
      */
-    @SuppressWarnings("unused")
     private String timeFormat(long miliSecondsElapsed) {
         int minutes = (int) (miliSecondsElapsed / 60000);
         int seconds = (int) ((miliSecondsElapsed % 60000) / 1000);
@@ -246,7 +241,6 @@ public class WordleController {
      * @param keyEvent the key press from the user
      */
     @FXML
-    @SuppressWarnings("unused")
     private void onKeyPressed(KeyEvent keyEvent) {
 
         if(!stopwatchStarted) {
@@ -333,7 +327,6 @@ public class WordleController {
      * method for opening the login menu
      */
     @FXML
-    @SuppressWarnings("unused")
     private void openLoginMenu() {
         if (!loggedIn) {
 
@@ -375,7 +368,6 @@ public class WordleController {
     }
 
     @FXML
-    @SuppressWarnings("unused")
     private void onLogoutClick() {
         loggedIn = false;
         username = null;
@@ -389,7 +381,6 @@ public class WordleController {
      * the operations behind the admin button
      */
     @FXML
-    @SuppressWarnings("unused")
     private void openAdminMenu() {
         // creating a new stage object
         Stage adminStage = new Stage();
@@ -426,7 +417,6 @@ public class WordleController {
     }
 
     @FXML
-    @SuppressWarnings("unused")
     private void openSettingsMenu() {
         Stage settingsStage = new Stage();
         try {
@@ -452,7 +442,6 @@ public class WordleController {
     }
 
     @FXML
-    @SuppressWarnings("unused")
     private void openStatsMenu() {
         Stage statsStage = new Stage();
         try {
@@ -572,7 +561,6 @@ public class WordleController {
         }
     }
 
-    @SuppressWarnings("unused")
     private void resetGUI() {
     }
 

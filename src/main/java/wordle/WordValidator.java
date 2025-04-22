@@ -103,7 +103,6 @@ public class WordValidator {
      * @param userWord - the users guess for reference word
      * @return an array of TileState values which indicate if the letter was guessed correctly
      */
-    @SuppressWarnings("exports")
     public TileState[] validateWord(String userWord) {
         userWord = userWord.toLowerCase();
         TileState[] states = new TileState[userWord.length()];

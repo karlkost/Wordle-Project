@@ -53,7 +53,6 @@ public abstract class AISolution {
         }
     }
 
-    @SuppressWarnings("unused")
     private void processGuesses(int delay, Runnable onComplete) {
         if (runningGames <= 0) {
             // All games are over for this round: move to next game.

@@ -18,7 +18,6 @@ public class Dictionary {
      * @param word word to be looked for
      * @return the definition
      */
-    @SuppressWarnings("CallToPrintStackTrace")
     public String fetchDefinition(String word) {
 
         // initializing a string

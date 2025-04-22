@@ -107,7 +107,17 @@ public class WordleController {
         }
 
         keyBox.getChildren().clear();
-        WordleKeyboard keyboard = new WordleKeyboard(this::onMouseClicked, games.size() + count);
+        boolean enableKeyboard = true;
+        for (int i = 0; enableKeyboard && i < gameModes.size(); i++) {
+            if (!gameModes.get(i).enableKeyboard()) {
+                enableKeyboard = false;
+            }
+        }
+        WordleKeyboard keyboard = null;
+        if (enableKeyboard) {
+            keyboard = new WordleKeyboard(this::onMouseClicked, games.size() + count);
+            keyBox.getChildren().add(keyboard);
+        }
 
         gameGrid.getChildren().clear();
         int gameCount = games.size() + count;
@@ -140,8 +150,6 @@ public class WordleController {
             int col = i % 2;
             gameGrid.add(game.getWordleGrid(), col, row);
         }
-
-        keyBox.getChildren().add(keyboard);
 
         Platform.runLater(() -> {
 

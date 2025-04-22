@@ -75,7 +75,7 @@
       </HBox>
       <HBox prefHeight="25.0" prefWidth="200.0">
          <children>
-            <CheckBox fx:id="hardModeBox" mnemonicParsing="false" text="Hard Mode">
+            <CheckBox fx:id="hardModeBox" mnemonicParsing="false" onAction="#setHardMode" text="Hard Mode">
                <font>
                   <Font size="16.0" />
                </font>

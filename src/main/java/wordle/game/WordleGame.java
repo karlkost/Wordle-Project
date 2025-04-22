@@ -268,6 +268,14 @@ public class WordleGame {
         return maxGuesses;
     }
 
+    public int getWordLength() {
+        return wordLength;
+    }
+
+    public int getGuessPos() {
+        return guessPos;
+    }
+
     /**
      * Stores the hints in a hashmap as (position, letter)
      *

@@ -135,4 +135,11 @@ public class WordleGrid extends GridPane {
         }
         return guesses;
     }
+
+    public LetterTile getTile(int row, int col) {
+        if (isValidPosition(row, col)) {
+            return tiles[row][col];
+        }
+        return null;
+    }
 }

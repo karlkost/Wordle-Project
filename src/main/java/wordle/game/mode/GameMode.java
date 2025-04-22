@@ -17,4 +17,8 @@ public interface GameMode {
     default boolean saveStats() {
         return true;
     }
+
+    default boolean enableKeyboard() {
+        return true;
+    }
 }

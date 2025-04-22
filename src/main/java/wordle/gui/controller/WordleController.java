@@ -388,6 +388,7 @@ public class WordleController {
             EndScreenController controller = loader.getController();
             controller.setWordleController(this);
             controller.getWordleGames(games);
+            controller.setEndGameStage(endGameStage);
             endGameStage.setScene(new Scene(pane));
             controller.endGameScreen();
             endGameStage.setResizable(false);
@@ -478,7 +479,7 @@ public class WordleController {
     }
 
     @FXML
-    private void newGame() {
+    public void newGame() {
         addWordleGame(0);
         getHintButton.setDisable(false);
         newGameButton.setDisable(true);

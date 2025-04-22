@@ -33,6 +33,7 @@ public class LoginController {
         this.wordleController = wordleController;
     }
 
+    @SuppressWarnings("exports")
     public void setLoginStage(Stage loginStage) {
         this.loginStage = loginStage;
     }
@@ -43,6 +44,7 @@ public class LoginController {
      * @param mouseEvent the mouse event
      */
     @FXML
+    @SuppressWarnings("unused")
     private void switchMode(MouseEvent mouseEvent) {
         String mode = ((Label) mouseEvent.getSource()).getText();
         if (!mode.equals(this.mode)) {
@@ -58,6 +60,7 @@ public class LoginController {
      * @param keyEvent
      */
     @FXML
+    @SuppressWarnings("unused")
     private void onEnter(KeyEvent keyEvent) {
         if (keyEvent.getCode() == KeyCode.ENTER) {
             if (keyEvent.getSource() == usernameField) {
@@ -72,6 +75,7 @@ public class LoginController {
      * checking if the login details are valid
      */
     @FXML
+    @SuppressWarnings("unused")
     private void onLoginClicked() {
         validateLogin();
     }

@@ -66,6 +66,7 @@ public class WordleGame {
      * @param username The username of the player (can be null).
      * @param keyboard The keyboard used for input (can be null).
      */
+    @SuppressWarnings("exports")
     public WordleGame(int maxGuesses, int wordLength, String referenceWord, WordDatabase wordDatabase, String username, WordleKeyboard keyboard) {
         this.maxGuesses = maxGuesses;
         this.wordLength = wordLength;
@@ -103,10 +104,12 @@ public class WordleGame {
      * @param wordLength The length of the word.
      * @param wordDatabase todo
      */
+    @SuppressWarnings("exports")
     public WordleGame(int maxGuesses, int wordLength, WordDatabase wordDatabase) {
         this(maxGuesses, wordLength, "", wordDatabase, null, null);
     }
 
+    @SuppressWarnings("exports")
     public WordleGrid getWordleGrid() {
         return wordleGrid;
     }
@@ -185,6 +188,7 @@ public class WordleGame {
      *
      * @return An array of TileState representing the feedback for the last guess.
      */
+    @SuppressWarnings("exports")
     public TileState[] getLastFeedback() {
         TileState[] feedback = new TileState[wordLength];
         for (int i = 0; i < wordLength; i++) {

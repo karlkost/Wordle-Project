@@ -69,6 +69,7 @@ public class SettingsController {
     }
 
     @FXML
+    @SuppressWarnings("unused")
     private void updateFile() {
         if (!currentFile.equals(fileChoices.getValue()) && shouldCall) {
             currentFile = fileChoices.getValue();
@@ -77,9 +78,10 @@ public class SettingsController {
     }
 
     @FXML
+    @SuppressWarnings("unused")
     private void onGameCountSet() {
         int value = (int) gameCountSlider.getValue();
-        if (value != gameCount) {
+        if (gameCount != value) {
             int amount = value - gameCount;
             wordleController.addWordleGame(amount);
             gameCount += amount;
@@ -87,6 +89,7 @@ public class SettingsController {
     }
 
     @FXML
+    @SuppressWarnings("unused")
     private void onGuessCountSet() {
         int value = (int) guessCountSlider.getValue();
         if (value != guessCount) {
@@ -96,6 +99,7 @@ public class SettingsController {
     }
 
     @FXML
+    @SuppressWarnings("unused")
     private void onWordLengthSet() {
         int value = (int) wordLengthSlider.getValue();
         if (value != wordLength) {

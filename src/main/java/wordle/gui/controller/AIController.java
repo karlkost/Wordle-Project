@@ -14,7 +14,10 @@ public class AIController {
     @FXML
     private Slider gamesSlider;
 
+    @SuppressWarnings("unused")
     private WordleController wordleController;
+    
+    @SuppressWarnings("unused")
     private List<WordleGame> games;
 
     private int delay = 0;
@@ -31,6 +34,7 @@ public class AIController {
     }
 
     @FXML
+    @SuppressWarnings("unused")
     private void onDelaySet() {
         int newDelay = (int) (delaySlider.getValue() * 1000);
         if (delay != newDelay) {
@@ -39,28 +43,33 @@ public class AIController {
     }
 
     @FXML
+    @SuppressWarnings("unused")
     private void onGamesSet() {
-        int newGames = (int) gamesSlider.getValue();
+        var newGames = (int) gamesSlider.getValue();
         if (numGames != newGames) {
             numGames = newGames;
         }
     }
 
     @FXML
+    @SuppressWarnings("unused")
     private void runMichaelAI() {
         //runAI(new MichaelAI(wordleController, games, debug));
     }
 
     @FXML
+    @SuppressWarnings("unused")
     private void runKarlAI() {
         // TODO runAI(...);
     }
 
+    @SuppressWarnings("unused")
     private void runAI(AISolution solution) {
         solution.run(numGames * multiplier, delay);
     }
 
     @FXML
+    @SuppressWarnings("unused")
     private void setMultiplier() {
         if (multiplier == 1) {
             multiplier = 10;
@@ -70,6 +79,7 @@ public class AIController {
     }
 
     @FXML
+    @SuppressWarnings("unused")
     private void setDebugMode() {
         debug = !debug;
     }

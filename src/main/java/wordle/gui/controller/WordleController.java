@@ -91,6 +91,7 @@ public class WordleController {
     }
 
     @FXML
+    @SuppressWarnings("unused")
     private void initialize() {
         gameGrid.setFocusTraversable(true);
         addWordleGame(1);
@@ -159,6 +160,7 @@ public class WordleController {
      * @param keyEvent the key press from the user
      */
     @FXML
+    @SuppressWarnings("unused")
     private void onKeyPressed(KeyEvent keyEvent) {
         KeyCode code = keyEvent.getCode();
         int gameFinished = 0;
@@ -238,6 +240,7 @@ public class WordleController {
      * method for opening the login menu
      */
     @FXML
+    @SuppressWarnings("unused")
     private void openLoginMenu() {
         if (!loggedIn) {
 
@@ -279,6 +282,7 @@ public class WordleController {
     }
 
     @FXML
+    @SuppressWarnings("unused")
     private void onLogoutClick() {
         loggedIn = false;
         username = null;
@@ -292,6 +296,7 @@ public class WordleController {
      * the operations behind the admin button
      */
     @FXML
+    @SuppressWarnings("unused")
     private void openAdminMenu() {
         // creating a new stage object
         Stage adminStage = new Stage();
@@ -328,6 +333,7 @@ public class WordleController {
     }
 
     @FXML
+    @SuppressWarnings("unused")
     private void openSettingsMenu() {
         Stage settingsStage = new Stage();
         try {
@@ -353,6 +359,7 @@ public class WordleController {
     }
 
     @FXML
+    @SuppressWarnings("unused")
     private void openStatsMenu() {
         Stage statsStage = new Stage();
         try {
@@ -472,6 +479,7 @@ public class WordleController {
         }
     }
 
+    @SuppressWarnings("unused")
     private void resetGUI() {
     }
 

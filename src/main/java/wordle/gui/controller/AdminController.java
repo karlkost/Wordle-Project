@@ -59,6 +59,7 @@ public class AdminController {
     private int limit = 30;
 
     @FXML
+    @SuppressWarnings("unused")
     private void initialize() {
         additionalWordListView.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
         excludedWordListView.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
@@ -70,6 +71,7 @@ public class AdminController {
     }
 
     @FXML
+    @SuppressWarnings("unused")
     private void setStatsLimit() {
         if (statsLimitSlider.getValue() != limit) {
             limit = (int) statsLimitSlider.getValue();
@@ -123,6 +125,7 @@ public class AdminController {
         this.wordleController = wordleController;
     }
 
+    @SuppressWarnings("exports")
     public void setWordDatabase(WordDatabase wordDatabase) {
         this.wordDatabase = wordDatabase;
     }
@@ -132,6 +135,7 @@ public class AdminController {
     }
 
     @FXML
+    @SuppressWarnings("unused")
     private void getNewReferenceWords() {
         //getting information to process input words from controller
         int wordLength = wordleController.getWordLength();
@@ -187,6 +191,7 @@ public class AdminController {
         wordInput.show();
     }
 
+    @SuppressWarnings("unused")
     private Button getButton(List<TextField> textBoxes, int wordLength, Label errorLabel) {
         Button enterBtn = new Button("Enter Word(s)");
 
@@ -237,6 +242,7 @@ public class AdminController {
     }
 
     @FXML
+    @SuppressWarnings("unused")
     private void addAdditionalWords() { // TODO error if no possible words to select
         List<String> words = loadWordsFromFile(); // todo make async because it takes forever
         DatabaseManager.insertAdminWords("additional_words", words);
@@ -246,6 +252,7 @@ public class AdminController {
     }
 
     @FXML
+    @SuppressWarnings("unused")
     private void addExcludedWords() { // TODO MAKE SURE DUPLICATES DON"t GET IN
         List<String> words = loadWordsFromFile();
         DatabaseManager.insertAdminWords("excluded_words", words);
@@ -275,6 +282,7 @@ public class AdminController {
     }
 
     @FXML
+    @SuppressWarnings("unused")
     private void clearAdditionalWords() { // todo async
         if (!additionalWordListView.getItems().isEmpty()) {
             DatabaseManager.deleteAdminWords("additional_words");
@@ -285,6 +293,7 @@ public class AdminController {
     }
 
     @FXML
+    @SuppressWarnings("unused")
     private void clearExcludedWords() { // todo async
         if (!excludedWordListView.getItems().isEmpty()) {
             DatabaseManager.deleteAdminWords("excluded_words");
@@ -295,6 +304,7 @@ public class AdminController {
     }
 
     @FXML
+    @SuppressWarnings("unused")
     private void onListKeyPressed(KeyEvent event) {
         if (event.getCode() == KeyCode.DELETE) {
             if (event.getSource() == additionalWordListView) {
@@ -312,6 +322,7 @@ public class AdminController {
     }
 
     @FXML
+    @SuppressWarnings("unused")
     private void openAISolutionMenu() {
         Stage AIStage = new Stage();
         try {
@@ -331,6 +342,7 @@ public class AdminController {
     }
 
     @FXML
+    @SuppressWarnings("unused")
     private void onUserKeyPressed(KeyEvent event) {
         if (event.getCode() == KeyCode.ENTER) {
             UserStat selectedUser = usersView.getSelectionModel().getSelectedItem();

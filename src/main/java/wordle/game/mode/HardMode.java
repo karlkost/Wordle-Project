@@ -18,4 +18,9 @@ public class HardMode implements GameMode {
     public boolean enableKeyboard() {
         return false;
     }
+
+    @Override
+    public String toString() {
+        return "Hard";
+    }
 }

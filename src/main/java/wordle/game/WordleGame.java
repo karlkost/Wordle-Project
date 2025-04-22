@@ -187,7 +187,7 @@ public class WordleGame {
                     }
                 }
                 if (saveStats) {
-                    DatabaseManager.saveStats(username, wordValidator.getReferenceWord(), wordleGrid.getGuesses(), keyEvents);
+                    DatabaseManager.saveStats(username, wordValidator.getReferenceWord(), wordleGrid.getGuesses(), gameModes, keyEvents);
                 }
             }
         }

@@ -8,4 +8,9 @@ public class StandardMode implements GameMode {
     public void onGuess(WordleGame game) {
         // Does nothing additional
     }
+
+    @Override
+    public String toString() {
+        return "Standard";
+    }
 }

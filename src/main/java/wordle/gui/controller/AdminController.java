@@ -358,7 +358,8 @@ public class AdminController {
         if (selectedItem == null || !(selectedItem.getValue() instanceof GameStat)) {
             Alert alert = new Alert(Alert.AlertType.ERROR);
             alert.setTitle("Please Select a Game");
-            alert.show(); // todo test
+            alert.setContentText("Please Select a Game from the list of games below");
+            alert.show();
         } else {
             GameStat selectedGame = (GameStat) selectedItem.getValue();
             int gameId = selectedGame.getGameId();
@@ -370,7 +371,7 @@ public class AdminController {
                 KeyLogController controller = loader.getController();
                 controller.setGameId(gameId);
                 keyLogStage.setScene(new Scene(pane));
-                keyLogStage.setTitle("GameId: " + gameId);
+                keyLogStage.setTitle("KeyLog GameId: " + gameId);
                 keyLogStage.setResizable(false);
                 keyLogStage.setAlwaysOnTop(true);
                 keyLogStage.show();

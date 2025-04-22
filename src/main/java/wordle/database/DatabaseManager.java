@@ -71,9 +71,6 @@ public class DatabaseManager {
                     userId = 1; // User ID for guest
                 }
 
-                System.out.println("Saving stats for ... " + username);
-                System.out.println("User ID: " + userId);
-
                 int guessesMade = 0;
                 for (String guess : guesses) {
                     if (guess != null && !guess.isEmpty()) {
@@ -167,8 +164,6 @@ public class DatabaseManager {
             int[] streakStats = getUserStreakStats(connection, userId);
             int currentStreak = streakStats[0];
             int bestStreak = streakStats[1];
-            System.out.println("Before update: currentStreak = " + currentStreak + ", bestStreak = " + bestStreak);
-            System.out.println("New streak: " + (gameWon ? currentStreak + 1 : 0) + ", bestStreak: " + (gameWon ? Math.max(currentStreak + 1, bestStreak) : bestStreak));
 
             String query = "UPDATE users SET total_games_played = total_games_played + 1, total_guesses_made = total_guesses_made + ?, total_wins = total_wins + ?, current_streak = ?, best_streak = ? WHERE user_id = ?";
             var preparedStatement = connection.prepareStatement(query);
@@ -1098,8 +1093,6 @@ public class DatabaseManager {
                 if (rs.next()) {
                     currentStreak = rs.getInt("current_streak");
                     bestStreak = rs.getInt("best_streak");
-                    System.out.println("Current Streak: " + currentStreak);
-                    System.out.println("Best Streak: " + bestStreak);
                 }
             } catch (SQLException e) {
                 System.out.println("Error retrieving streaks: " + e.getMessage());

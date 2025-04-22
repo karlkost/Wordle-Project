@@ -11,6 +11,7 @@ import java.util.List;
 
 public class GameStat {
 
+    private final int gameId;
     private final String username;
     private final String word;
     private final String gameMode;
@@ -20,7 +21,8 @@ public class GameStat {
     private final Timestamp gameDate;
     private final List<GameGuessStat> guesses;
 
-    public GameStat(String username, String word, String gameMode, int wordLength, int maxGuesses, Boolean gameWon, Timestamp gameDate, List<GameGuessStat> guesses) {
+    public GameStat(int gameId, String username, String word, String gameMode, int wordLength, int maxGuesses, Boolean gameWon, Timestamp gameDate, List<GameGuessStat> guesses) {
+        this.gameId = gameId;
         this.username = username;
         this.word = word;
         this.gameMode = gameMode;
@@ -29,6 +31,10 @@ public class GameStat {
         this.gameWon = gameWon;
         this.gameDate = gameDate;
         this.guesses = guesses;
+    }
+
+    public int getGameId() {
+        return gameId;
     }
 
     public String getUsername() {

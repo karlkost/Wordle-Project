@@ -354,6 +354,29 @@ public class AdminController {
 
     @FXML
     private void viewKeylogging() {
+        TreeItem<Object> selectedItem = gameTreeView.getSelectionModel().getSelectedItem();
+        if (selectedItem == null || !(selectedItem.getValue() instanceof GameStat)) {
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Please Select a Game");
+            alert.show(); // todo test
+        } else {
+            GameStat selectedGame = (GameStat) selectedItem.getValue();
+            int gameId = selectedGame.getGameId();
 
+            Stage keyLogStage = new Stage();
+            try {
+                FXMLLoader loader = new FXMLLoader(getClass().getResource("/gui/keylog.fxml"));
+                Parent pane = loader.load();
+                KeyLogController controller = loader.getController();
+                controller.setGameId(gameId);
+                keyLogStage.setScene(new Scene(pane));
+                keyLogStage.setTitle("GameId: " + gameId);
+                keyLogStage.setResizable(false);
+                keyLogStage.setAlwaysOnTop(true);
+                keyLogStage.show();
+            } catch (IOException e) {
+                System.out.println("There was an error reading the KeyLog FXML file, please try again");
+            }
+        }
     }
 }

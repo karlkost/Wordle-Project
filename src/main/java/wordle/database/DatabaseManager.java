@@ -62,10 +62,9 @@ public class DatabaseManager {
      * @param word     the word that was guessed
      * @param guesses  the guesses made by the user
      */
-    public static void saveStats(String username, String word, String[] guesses, List<KeyEvent> keyEvents) {
+    public static void saveStats(String username, String word, String[] guesses, List<Object[]> keyEvents) {
         EXECUTOR.submit(() -> { // todo could update to async in between saves
             try (Connection connection = connect()) {
-                ;
                 int userId = getUserId(connection, username);
 
                 if (userId == -1) {
@@ -697,7 +696,7 @@ public class DatabaseManager {
 
                 List<GameGuessStat> guesses = getGuessesForGame(connection, gameId);
 
-                games.add(new GameStat(username, word, gameMode, wordLength, maxGuesses, gameWon, gameDate, guesses));
+                games.add(new GameStat(gameId, username, word, gameMode, wordLength, maxGuesses, gameWon, gameDate, guesses));
             }
         } catch (SQLException e) {
             System.out.println("Error retrieving recent games: " + e.getMessage());
@@ -1022,7 +1021,7 @@ public class DatabaseManager {
                 Boolean gameWon = rs.getBoolean("game_won");
                 Timestamp gameDate = rs.getTimestamp("game_date");
                 List<GameGuessStat> guesses = getGuessesForGame(connection, gameId);
-                games.add(new GameStat(gameUsername, word, gameMode, wordLength, maxGuesses, gameWon, gameDate, guesses));
+                games.add(new GameStat(gameId, gameUsername, word, gameMode, wordLength, maxGuesses, gameWon, gameDate, guesses));
             }
         } catch (SQLException e) {
             System.out.println("Error getting recent games for user: " + e.getMessage());
@@ -1122,16 +1121,17 @@ public class DatabaseManager {
      * @param gameId     the ID of the game
      * @param keyEvents  the list of key events to save
      */
-    private static void saveKeyEvents(Connection connection, int gameId, List<KeyEvent> keyEvents) {
-        String insertKeylogSQL = "INSERT INTO keylog (input_key) VALUES (?)";
+    private static void saveKeyEvents(Connection connection, int gameId, List<Object[]> keyEvents) {
+        String insertKeylogSQL = "INSERT INTO keylog (input_key, timestamp) VALUES (?, ?)";
         String insertGameKeylogSQL = "INSERT INTO game_keylog (game_id, key_id) VALUES (?, ?)";
 
         try (PreparedStatement keylogStmt = connection.prepareStatement(insertKeylogSQL, Statement.RETURN_GENERATED_KEYS);
              PreparedStatement gameKeylogStmt = connection.prepareStatement(insertGameKeylogSQL)) {
 
-            for (KeyEvent event : keyEvents) {
+            for (Object[] entry : keyEvents) {
                 // Insert the key event into keylog table
-                keylogStmt.setString(1, event.getCode().toString());
+                keylogStmt.setString(1, (String) entry[0]);
+                keylogStmt.setTimestamp(2, (Timestamp) entry[1]);
                 keylogStmt.executeUpdate();
 
                 ResultSet generatedKeys = keylogStmt.getGeneratedKeys();
@@ -1146,5 +1146,35 @@ public class DatabaseManager {
         } catch (SQLException e) {
             System.out.println("Error saving key events: " + e.getMessage());
         }
+    }
+
+    /**
+     * Retrieves key logs for a specific game from the database
+     *
+     * @param gameId the ID of the game
+     * @return a list of KeyLog objects containing the key logs for the game
+     */
+    public static List<KeyLog> getKeyLogs(int gameId) {
+        List<KeyLog> keyLogs = new ArrayList<>();
+        try (Connection connection = connect()) {
+            String query = "SELECT k.input_key, k.timestamp " +
+                    "FROM keylog k " +
+                    "JOIN game_keylog gk ON k.key_id = gk.key_id " +
+                    "WHERE gk.game_id = ? " +
+                    "ORDER BY k.timestamp";
+
+            PreparedStatement ps = connection.prepareStatement(query);
+            ps.setInt(1, gameId);
+            ResultSet rs = ps.executeQuery();
+
+            while (rs.next()) {
+                String inputKey = rs.getString("input_key");
+                Timestamp timestamp = rs.getTimestamp("timestamp");
+                keyLogs.add(new KeyLog(inputKey, timestamp));
+            }
+        } catch (SQLException e) {
+            System.out.println("Error retrieving key logs: " + e.getMessage());
+        }
+        return keyLogs;
     }
 }

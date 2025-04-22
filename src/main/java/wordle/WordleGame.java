@@ -12,6 +12,7 @@ import wordle.gui.ui.TileState;
 import wordle.gui.ui.WordleGrid;
 import wordle.gui.ui.WordleKeyboard;
 
+import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -51,7 +52,7 @@ public class WordleGame {
     private final WordDatabase wordDatabase;
     private final WordleKeyboard keyboard;
 
-    private final List<KeyEvent> keyEvents;
+    private final List<Object[]> keyEvents;
 
     private final String username;
 
@@ -305,6 +306,9 @@ public class WordleGame {
      * @param event The KeyEvent to log.
      */
     public void log(KeyEvent event) {
-        keyEvents.add(event);
+        Object[] entry = new Object[2];
+        entry[0] = event.getCode().toString();
+        entry[1] = new Timestamp(System.currentTimeMillis());
+        keyEvents.add(entry);
     }
 }

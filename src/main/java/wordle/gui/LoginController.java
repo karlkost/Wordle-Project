@@ -38,8 +38,7 @@ public class LoginController {
     }
 
     /**
-     * method for responding to mouse events
-     *
+     * method for switching between login and sign up
      * @param mouseEvent the mouse event
      */
     @FXML
@@ -103,9 +102,9 @@ public class LoginController {
             }
         } else if (mode.equals("Sign Up")) {
 
-            // checks if there are atleast more than 2 characters
+            // checks if there are at least more than 2 characters
             if(!confirmCharacterPresence) {
-                errorField.setText("Password needs to atleast 2 characters");
+                errorField.setText("Password needs to at least 2 characters");
                 return;
             }
 
@@ -123,7 +122,7 @@ public class LoginController {
 
             // checks if password has the right number of numbers
             if (!confirmNumerical) {
-                errorField.setText("Password needs to have 1 to 3 numbers");
+                errorField.setText("Password needs at least 3 numbers");
                 return;
             }
 
@@ -154,7 +153,7 @@ public class LoginController {
      * @param password the user's password
      * @return a boolean value
      */
-    public static boolean verifyPasswordLength(String password) {
+    private boolean verifyPasswordLength(String password) {
 
         // checking if password is between 8 to 255 characters
         boolean isValid = false;
@@ -173,7 +172,7 @@ public class LoginController {
      * @param username the user's username
      * @return a boolean value
      */
-    public static boolean verifyUsernameLength(String username) {
+    private boolean verifyUsernameLength(String username) {
 
         // checking if username is upto 255 characters
         boolean isValid = false;
@@ -193,7 +192,7 @@ public class LoginController {
      * @param password the password entered by the user
      * @return the boolean decision
      */
-    private static boolean noSemiColonSpaceCheck(String password) {
+    private boolean noSemiColonSpaceCheck(String password) {
 
         // checking if password had no ; or space
         boolean isValid = false;
@@ -211,7 +210,7 @@ public class LoginController {
      * @param password the user's password
      * @return a boolean value
      */
-    public static boolean verifyCharacterPassword(String password) {
+    private boolean verifyCharacterPassword(String password) {
 
         // checking if password contains any special characters
         boolean isValid = false;
@@ -230,7 +229,7 @@ public class LoginController {
      * @param password the password from the user
      * @return a boolean value
      */
-    public static boolean verifyNumericalPassword(String password) {
+    private boolean verifyNumericalPassword(String password) {
 
         // checking number of numerical characters
         boolean isValid = false;
@@ -259,7 +258,7 @@ public class LoginController {
      * @param password the password being entered
      * @return the boolean decision
      */
-    public static boolean verifyCharacterPresence(String password) {
+    private boolean verifyCharacterPresence(String password) {
 
         boolean isValid = false;
         int numCount = 0;

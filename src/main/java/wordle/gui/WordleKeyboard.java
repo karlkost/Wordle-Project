@@ -5,14 +5,14 @@
  */
 package wordle.gui;
 
+import java.util.HashMap;
+import java.util.Map;
+
 import javafx.event.EventHandler;
 import javafx.geometry.Pos;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
-
-import java.util.HashMap;
-import java.util.Map;
 
 /**
  * A graphical representation of a keyboard for Wordle, allowing user interaction
@@ -32,6 +32,7 @@ public class WordleKeyboard extends VBox {
      * @param gameCount The number of active games (must not exceed {@code MAX_GAMES}).
      * @throws IllegalArgumentException if {@code gameCount} exceeds {@code MAX_GAMES}.
      */
+    @SuppressWarnings("exports")
     public WordleKeyboard(EventHandler<MouseEvent> mouseEventHandler, int gameCount) {
         if (gameCount > MAX_GAMES) {
             throw new IllegalArgumentException("Game count cannot exceed " + MAX_GAMES);
@@ -99,28 +100,31 @@ public class WordleKeyboard extends VBox {
 
         KeyboardTile tile = keyMap.get(key);
 
-        if (gameCount == 1) {
-            for (int i = 0; i < MAX_GAMES; i++) {
-                tile.setGameState(i, state);
-            }
-        } else if (gameCount == 2) {
-            if (gameIndex == 0) {
-                tile.setGameState(0, state);
-                tile.setGameState(2, state);
-            } else {
-                tile.setGameState(1, state);
-                tile.setGameState(3, state);
-            }
-        } else if (gameCount == 3) {
-            if (gameIndex == 2) {
-                for (int i = MAX_GAMES / 2; i < MAX_GAMES; i++) {
+        switch (gameCount) {
+            case 1 -> {
+                for (int i = 0; i < MAX_GAMES; i++) {
                     tile.setGameState(i, state);
                 }
-            } else {
-                tile.setGameState(gameIndex, state);
             }
-        } else {
-            tile.setGameState(gameIndex, state);
+            case 2 -> {
+                if (gameIndex == 0) {
+                    tile.setGameState(0, state);
+                    tile.setGameState(2, state);
+                } else {
+                    tile.setGameState(1, state);
+                    tile.setGameState(3, state);
+                }
+            }
+            case 3 -> {
+                if (gameIndex == 2) {
+                    for (int i = MAX_GAMES / 2; i < MAX_GAMES; i++) {
+                        tile.setGameState(i, state);
+                    }
+                } else {
+                    tile.setGameState(gameIndex, state);
+                }
+            }
+            default -> tile.setGameState(gameIndex, state);
         }
     }
 

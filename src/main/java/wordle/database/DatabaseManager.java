@@ -6,10 +6,17 @@
  */
 package wordle.database;
 
-import java.sql.*;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.*;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 /**
  * DatabaseManager is a utility class for managing database connections and operations.
@@ -45,7 +52,8 @@ public class DatabaseManager {
 
     public static void main(String[] args) {
         // Test the database connection
-        try (Connection connection = connect()) {
+        try (@SuppressWarnings("unused")
+        Connection connection = connect()) {
             System.out.println("Connected to the database!");
         } catch (SQLException e) {
             System.out.println("Failed to connect to the database: " + e.getMessage());

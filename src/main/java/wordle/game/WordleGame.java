@@ -87,22 +87,13 @@ public class WordleGame {
         wordValidator = new WordValidator();
         referenceWordHints = new HashMap<>();
 
-        if (!referenceWord.isEmpty()) {
-            if (DEBUG) {
-                System.out.println(referenceWord);
-            }
+        if (referenceWord.isEmpty()) {
+            referenceWord = wordDatabase.getNewWord();
+        }
+        setReferenceWord(referenceWord);
 
-            wordValidator.setReferenceWord(referenceWord);
-            createHints(referenceWord);
-        } else {
-            String randomWord = wordDatabase.getNewWord();
-
-            if (DEBUG) {
-                System.out.println(randomWord);
-            }
-
-            wordValidator.setReferenceWord(randomWord);
-            createHints(randomWord);
+        if (DEBUG) {
+            System.out.println(referenceWord);
         }
     }
 
@@ -335,5 +326,11 @@ public class WordleGame {
         entry[0] = event.getCode().toString();
         entry[1] = new Timestamp(System.currentTimeMillis());
         keyEvents.add(entry);
+    }
+
+    public void setReferenceWord(String referenceWord) {
+        wordValidator.setReferenceWord(referenceWord);
+        referenceWordHints.clear();
+        createHints(referenceWord);
     }
 }

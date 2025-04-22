@@ -41,7 +41,6 @@ public class Dictionary {
 
             // retrieving the JSON string from the response
             String jsonResponse = response.body();
-            System.out.println(jsonResponse);
 
             // creating a object mapper instance
             ObjectMapper objectMapper = new ObjectMapper();
@@ -52,7 +51,6 @@ public class Dictionary {
 
             if(!dictionaryEntries.isEmpty()) {
                 DictionaryEntry entry = dictionaryEntries.get(0);
-                System.out.println("Word: " + entry.word);
 
                 Meaning meaning = entry.meanings.get(0);
                 Definition definition = meaning.definitions.get(0);

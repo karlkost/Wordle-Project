@@ -160,7 +160,7 @@ public class SettingsController {
             boolean removed = false;
             for (int i = 0 ; !removed && i < gameModes.size(); i++) {
                 GameMode gameMode = gameModes.get(i);
-                if (gameMode instanceof wordle.game.mode.HardMode) {
+                if (gameMode instanceof HardMode) {
                     wordleController.removeGameMode(gameMode);
                     removed = true;
                 }

@@ -27,6 +27,7 @@ import wordle.gui.ui.KeyboardTile;
 import wordle.gui.ui.WordleKeyboard;
 
 
+
 public class WordleController {
 
     @FXML
@@ -280,6 +281,7 @@ public class WordleController {
         }
     }
 
+
     @FXML
     private void onLogoutClick() {
         loggedIn = false;
@@ -372,6 +374,7 @@ public class WordleController {
             statsStage.setOnCloseRequest(e -> statsButton.setDisable(false));
             statsStage.show();
         } catch (IOException e) {
+            e.printStackTrace();
             System.out.println("There was an error with the User Stats FXML file");
             statsButton.setDisable(false);
         }

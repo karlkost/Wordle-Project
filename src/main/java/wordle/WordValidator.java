@@ -20,6 +20,7 @@ import java.util.HashMap;
  * @version created on 2/13/2025 4:39 PM
  */
 public class WordValidator {
+    
     private String referenceWord;
 
     /**

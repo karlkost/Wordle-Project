@@ -110,6 +110,35 @@ public class UserStatsController {
         }
     }
 
+    /**
+     * method for opening the achievements
+     */
+    @FXML
+    private void openAchievementsMenu() {
+
+        // creating a achievement stage
+        Stage achievementStage = new Stage();
+
+        try {
+            
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/gui/achievements.fxml"));
+            Parent pane = loader.load();
+
+            AchievementController controller = loader.getController();
+            controller.setAchievementStage(achievementStage);
+
+            achievementStage.setScene(new Scene(pane));
+            achievementStage.setTitle("Achievements!");
+            achievementStage.setResizable(false);
+            achievementStage.setAlwaysOnTop(true);
+            achievementStage.show();
+
+        } catch (Exception e) {
+            System.out.println("There was an error reading the Achievements FXML file, please try again");
+        }
+
+    }
+
     @FXML
     private void resetStats() {
         //todo

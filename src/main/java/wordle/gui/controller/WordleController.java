@@ -128,7 +128,6 @@ public class WordleController {
         timeline.play();
     }
 
-
     /**
      * method for stopping the timer
      */
@@ -141,19 +140,9 @@ public class WordleController {
     }
 
     /**
-     * method for time elapsed
-     * @return in string format 00:00:00
-     */
-    private String timeElapsed() {
-        long finalElapsedTime = System.currentTimeMillis() - startTime;
-        String formattedTime = timeFormat(finalElapsedTime);
-        return formattedTime;
-    }
-
-    /**
      * method for formatting the time in 00:00:00
-     * @param secondsElapsed
-     * @return
+     * @param miliSecondsElapsed the time elapsed in milliseconds
+     * @return formatted time in 00:00:00
      */
     private String timeFormat(long miliSecondsElapsed) {
         int minutes = (int) (miliSecondsElapsed / 60000);
@@ -161,7 +150,6 @@ public class WordleController {
         int miliseconds = (int) (miliSecondsElapsed % 1000);
         return String.format("%02d:%02d:%02d", minutes, seconds, miliseconds);
     }
-
 
     public void addWordleGame(int count) {
         if (games.size() + count < 1) {
@@ -331,36 +319,19 @@ public class WordleController {
     @FXML
     private void openLoginMenu() {
         if (!loggedIn) {
-
-            // disabling the login button
             loginButton.setDisable(true);
-
-            // creating a login stage
             Stage loginStage = new Stage();
             try {
                 FXMLLoader loader = new FXMLLoader(getClass().getResource("/gui/login.fxml"));
                 Parent pane = loader.load();
-
-                // retrieving the controller class for login controller
                 LoginController controller = loader.getController();
-
-                // passes the WordleController to LoginController
                 controller.setWordleController(this);
-
-                // setting the login stage
                 controller.setLoginStage(loginStage);
-
-                // setting the scene
                 loginStage.setScene(new Scene(pane));
-
-                // setting the title of the window
                 loginStage.setTitle("Login");
-
-                // resizing, setting on top and displaying the window
                 loginStage.setResizable(true);
                 loginStage.setAlwaysOnTop(true);
                 loginStage.show();
-
                 loginStage.setOnCloseRequest(e -> loginButton.setDisable(false));
             } catch (IOException e) {
                 System.out.println("There was an error reading the Login FXML file, please try again");
@@ -384,33 +355,19 @@ public class WordleController {
      */
     @FXML
     private void openAdminMenu() {
-        // creating a new stage object
         Stage adminStage = new Stage();
         adminButton.setDisable(true);
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/gui/admin.fxml"));
-
-            // loading up the .fxml file
             Parent parent = loader.load();
-
-            // creating an admin controller class
             AdminController controller = loader.getController();
-
             controller.setWordleController(this);
             controller.setWordDatabase(wordDatabase);
             controller.setGames(games);
-
-            // setting the stage with the .fxml file
             adminStage.setScene(new Scene(parent));
-
             adminStage.setResizable(false);
-
-            // setting the title of the window
             adminStage.setTitle("Administrator View");
-
-            // displaying the administrator window
             adminStage.show();
-
             adminStage.setOnCloseRequest(e -> adminButton.setDisable(false));
         } catch(IOException exception) {
             System.out.println("Error Opening the admin menu");
@@ -487,10 +444,6 @@ public class WordleController {
         } catch (IOException e) {
             System.out.println("There was an error with the End Game FXML file.");
         }
-    }
-
-    public void addReferenceWordQueue(String word) {
-        referenceWordQueue.offer(word);
     }
 
     private List<String> getReferenceWords() {

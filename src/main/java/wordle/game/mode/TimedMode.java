@@ -8,4 +8,9 @@ public class TimedMode implements GameMode {
     public void onGuess(WordleGame game) {
         // nothing on guess
     }
+
+    @Override
+    public String toString() {
+        return "Timed";
+    }
 }

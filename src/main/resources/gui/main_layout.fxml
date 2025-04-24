@@ -22,11 +22,15 @@
                   <Button fx:id="settingsButton" focusTraversable="false" mnemonicParsing="false" onAction="#openSettingsMenu" text="Settings" />
                   <Button fx:id="logoutButton" mnemonicParsing="false" onAction="#onLogoutClick" text="Logout" visible="false" />
                   <Button fx:id="adminButton" focusTraversable="false" mnemonicParsing="false" onMouseClicked="#openAdminMenu" text="Admin" visible="false" />
-                  <Label fx:id="stopWatch" prefHeight="25.0" prefWidth="58.0" text="00:00:000">
-                     <HBox.margin>
-                        <Insets left="190.0" />
-                     </HBox.margin>
-                  </Label>
+                  <HBox alignment="TOP_RIGHT" prefHeight="25.0" prefWidth="485.0">
+                     <children>
+                        <Label fx:id="stopWatch" prefHeight="25.0" prefWidth="58.0">
+                           <HBox.margin>
+                              <Insets />
+                           </HBox.margin>
+                        </Label>
+                     </children>
+                  </HBox>
                </children>
             </HBox>
             <HBox alignment="TOP_CENTER" prefHeight="45.0" prefWidth="500.0">

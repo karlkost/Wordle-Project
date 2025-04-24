@@ -24,7 +24,9 @@ CREATE TABLE users (
     account_type VARCHAR(10) DEFAULT 'regular',
     total_games_played INT DEFAULT 0,
     total_guesses_made INT DEFAULT 0,
-    total_wins INT DEFAULT 0
+    total_wins INT DEFAULT 0,
+    current_streak INT DEFAULT 0,
+    best_streak INT DEFAULT 0
 );
 
 DROP TABLE IF EXISTS games;
@@ -37,6 +39,7 @@ CREATE TABLE games (
     max_guesses INT NOT NULL,
     guesses_made INT DEFAULT 0,
     game_won BOOLEAN DEFAULT NULL,
+    elapsed_time INT DEFAULT 0,
     game_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -87,6 +90,20 @@ DROP TABLE IF EXISTS excluded_words;
 CREATE TABLE excluded_words (
     word VARCHAR(8) PRIMARY KEY,
     word_length INT NOT NULL
+);
+
+DROP TABLE IF EXISTS keylog;
+CREATE TABLE keylog (
+    key_id INT AUTO_INCREMENT PRIMARY KEY,
+    input_key VARCHAR(255),
+    timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+DROP TABLE IF EXISTS game_keylog;
+CREATE TABLE game_keylog (
+    game_id INT REFERENCES games(game_id) ON DELETE CASCADE,
+    key_id INT REFERENCES keylog(key_id) ON DELETE CASCADE,
+    PRIMARY KEY (game_id, key_id)
 );
 
 -- could maybe do daily wordle with events in sql where at midnight it will add a new word to table

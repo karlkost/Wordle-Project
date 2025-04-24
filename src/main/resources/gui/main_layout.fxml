@@ -11,7 +11,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<VBox focusTraversable="true" minHeight="-Infinity" minWidth="-Infinity" onKeyPressed="#onKeyPressed" prefHeight="510.0" prefWidth="500.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="wordle.gui.controller.WordleController">
+<VBox focusTraversable="true" minHeight="-Infinity" minWidth="-Infinity" onKeyPressed="#onKeyPressed" prefHeight="644.0" prefWidth="740.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="wordle.gui.controller.WordleController">
    <children>
       <VBox>
          <children>
@@ -42,9 +42,9 @@
       </VBox>
       <ScrollPane fitToWidth="true" focusTraversable="false" hbarPolicy="NEVER">
          <content>
-            <HBox fx:id="gameGridContainer" alignment="CENTER" fillHeight="false" prefHeight="240.0" prefWidth="500.0" styleClass="dark-mode" stylesheets="/css/dark-mode.css">
+            <HBox fx:id="gameGridContainer" alignment="CENTER" fillHeight="false" prefHeight="364.0" prefWidth="740.0" styleClass="dark-mode" stylesheets="/css/dark-mode.css">
                <children>
-                  <GridPane fx:id="gameGrid" hgap="10.0" prefHeight="240.0" prefWidth="200.0" vgap="10.0">
+                  <GridPane fx:id="gameGrid" hgap="10.0" prefHeight="320.0" prefWidth="320.0" vgap="10.0">
                      <columnConstraints>
                         <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
                      </columnConstraints>
@@ -56,7 +56,7 @@
             </HBox>
          </content>
       </ScrollPane>
-      <VBox fx:id="keyBox" alignment="BOTTOM_CENTER" prefHeight="149.0" prefWidth="500.0" />
+      <VBox fx:id="keyBox" alignment="BOTTOM_CENTER" prefHeight="150.0" prefWidth="500.0" />
       <HBox alignment="CENTER" prefHeight="50.0" prefWidth="500.0">
          <children>
             <Button fx:id="getHintButton" alignment="CENTER" contentDisplay="CENTER" mnemonicParsing="false" onAction="#getHint" prefHeight="39.0" prefWidth="112.0" text="Get Hint">

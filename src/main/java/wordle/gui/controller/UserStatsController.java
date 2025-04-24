@@ -25,9 +25,9 @@ public class UserStatsController {
     @FXML
     private Label totalGamesLabel;
     @FXML
-    private Label currentStreakLabel; // todo
+    private Label currentStreakLabel;
     @FXML
-    private Label bestStreakLabel; // todo
+    private Label bestStreakLabel;
     @FXML
     private Label gamesWonLabel;
     @FXML
@@ -54,6 +54,8 @@ public class UserStatsController {
         totalGuessesLabel.setText(String.valueOf(userStats.getTotalGuesses()));
         averageGuessesLabel.setText(String.format("%.2f", userStats.getAverageGuesses()));
         totalGamesLabel.setText(String.valueOf(userStats.getTotalGames()));
+        currentStreakLabel.setText(String.valueOf(userStats.getCurrentStreak()));
+        bestStreakLabel.setText(String.valueOf(userStats.getBestStreak()));
 
         // aligns the circle and the arc to the center
         baseCircle.centerXProperty().bind(arcPane.widthProperty().divide(2));

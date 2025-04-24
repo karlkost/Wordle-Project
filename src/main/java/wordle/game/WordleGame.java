@@ -3,14 +3,18 @@
  * @author Michael Wood
  * Created: 3/26/2025
  */
-package wordle;
+package wordle.game;
 
+import javafx.scene.input.KeyEvent;
 import wordle.database.DatabaseManager;
 import wordle.database.WordDatabase;
+import wordle.game.mode.GameMode;
 import wordle.gui.ui.TileState;
 import wordle.gui.ui.WordleGrid;
 import wordle.gui.ui.WordleKeyboard;
 
+import java.sql.Timestamp;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
@@ -42,12 +46,16 @@ public class WordleGame {
      */
     private int guessPos = 0;
 
+    private final List<GameMode> gameModes;
+
     private int numHints = 3;
     private final HashMap<Integer, String> referenceWordHints;
 
     private final WordValidator wordValidator;
     private final WordDatabase wordDatabase;
     private final WordleKeyboard keyboard;
+
+    private final List<Object[]> keyEvents;
 
     private final String username;
 
@@ -61,38 +69,31 @@ public class WordleGame {
      *
      * @param maxGuesses The maximum number of guesses a player can make.
      * @param wordLength The number of letters in the target word.
-     * @param referenceWord //todo
-     * @param wordDatabase // todo
+     * @param referenceWord The word to be guessed (can be empty for random selection).
+     * @param wordDatabase The database of words to choose from.
      * @param username The username of the player (can be null).
      * @param keyboard The keyboard used for input (can be null).
      */
-     public WordleGame(int maxGuesses, int wordLength, String referenceWord, WordDatabase wordDatabase, String username, WordleKeyboard keyboard) {
+    public WordleGame(int maxGuesses, int wordLength, String referenceWord, WordDatabase wordDatabase, List<GameMode> gameModes, String username, WordleKeyboard keyboard) {
         this.maxGuesses = maxGuesses;
         this.wordLength = wordLength;
         this.username = username;
         this.wordleGrid = new WordleGrid(maxGuesses, wordLength);
         this.keyboard = keyboard;
         this.wordDatabase = wordDatabase;
+        this.keyEvents = new ArrayList<>();
+        this.gameModes = gameModes;
 
         wordValidator = new WordValidator();
         referenceWordHints = new HashMap<>();
 
-        if (!referenceWord.isEmpty()) {
-            if (DEBUG) {
-                System.out.println(referenceWord);
-            }
+        if (referenceWord.isEmpty()) {
+            referenceWord = wordDatabase.getNewWord();
+        }
+        setReferenceWord(referenceWord);
 
-            wordValidator.setReferenceWord(referenceWord);
-            createHints(referenceWord);
-        } else {
-            String randomWord = wordDatabase.getNewWord();
-
-            if (DEBUG) {
-                System.out.println(randomWord);
-            }
-
-            wordValidator.setReferenceWord(randomWord);
-            createHints(randomWord);
+        if (DEBUG) {
+            System.out.println(referenceWord);
         }
     }
 
@@ -101,10 +102,10 @@ public class WordleGame {
      *
      * @param maxGuesses The maximum number of guesses allowed.
      * @param wordLength The length of the word.
-     * @param wordDatabase todo
+     * @param wordDatabase The database of words to choose from.
      */
-    public WordleGame(int maxGuesses, int wordLength, WordDatabase wordDatabase) {
-        this(maxGuesses, wordLength, "", wordDatabase, null, null);
+    public WordleGame(int maxGuesses, int wordLength, WordDatabase wordDatabase, List<GameMode> gameModes) {
+        this(maxGuesses, wordLength, "", wordDatabase, gameModes, null, null);
     }
 
     public WordleGrid getWordleGrid() {
@@ -166,6 +167,11 @@ public class WordleGame {
             String word = wordleGrid.getWordFromRow(guessPos);
             if (wordDatabase.isValid(word)) {
                 checkWord(word, gameIndex);
+
+                for (GameMode gameMode : gameModes) {
+                    gameMode.onGuess(this);
+                }
+
                 guessPos++;
                 letterPos = 0;
             } else {
@@ -174,7 +180,15 @@ public class WordleGame {
                 }
             }
             if (guessPos == maxGuesses || gameWon) {
-                DatabaseManager.saveStats(username, wordValidator.getReferenceWord(), wordleGrid.getGuesses());
+                boolean saveStats = true;
+                for (int i = 0; saveStats && i < gameModes.size(); i++) {
+                    if (!gameModes.get(i).saveStats()) {
+                        saveStats = false;
+                    }
+                }
+                if (saveStats) {
+                    DatabaseManager.saveStats(username, wordValidator.getReferenceWord(), wordleGrid.getGuesses(), gameModes, keyEvents);
+                }
             }
         }
     }
@@ -245,6 +259,14 @@ public class WordleGame {
         return maxGuesses;
     }
 
+    public int getWordLength() {
+        return wordLength;
+    }
+
+    public int getGuessPos() {
+        return guessPos;
+    }
+
     /**
      * Stores the hints in a hashmap as (position, letter)
      *
@@ -293,5 +315,22 @@ public class WordleGame {
 
     public boolean isGameWon() {
         return gameWon;
+    }
+
+    /**
+     * Logs a key event for debugging or tracking purposes.
+     * @param event The KeyEvent to log.
+     */
+    public void log(KeyEvent event) {
+        Object[] entry = new Object[2];
+        entry[0] = event.getCode().toString();
+        entry[1] = new Timestamp(System.currentTimeMillis());
+        keyEvents.add(entry);
+    }
+
+    public void setReferenceWord(String referenceWord) {
+        wordValidator.setReferenceWord(referenceWord);
+        referenceWordHints.clear();
+        createHints(referenceWord);
     }
 }

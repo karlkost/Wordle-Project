@@ -51,7 +51,6 @@ public class Dictionary {
 
             if(!dictionaryEntries.isEmpty()) {
                 DictionaryEntry entry = dictionaryEntries.get(0);
-                System.out.println("Word: " + entry.word);
 
                 Meaning meaning = entry.meanings.get(0);
                 Definition definition = meaning.definitions.get(0);
@@ -61,7 +60,8 @@ public class Dictionary {
             }
             
         } catch (IOException | InterruptedException exception) {
-            exception.printStackTrace();
+            String notAvailable = "No Definition Available!";
+            return notAvailable;
         }
 
         // returning the definition

@@ -6,7 +6,9 @@
  */
 package wordle.database;
 
+import javafx.scene.input.KeyEvent;
 import wordle.database.records.*;
+import wordle.game.mode.GameMode;
 
 import java.sql.*;
 import java.util.ArrayList;
@@ -60,8 +62,10 @@ public class DatabaseManager {
      * @param username the username of the user
      * @param word     the word that was guessed
      * @param guesses  the guesses made by the user
+     * @param gameModes the game modes played
+     * @param keyEvents the key events that occurred during the game
      */
-    public static void saveStats(String username, String word, String[] guesses) {
+    public static void saveStats(String username, String word, String[] guesses, List<GameMode> gameModes, List<Object[]> keyEvents) {
         EXECUTOR.submit(() -> { // todo could update to async in between saves
             try (Connection connection = connect()) {
                 int userId = getUserId(connection, username);
@@ -82,7 +86,7 @@ public class DatabaseManager {
 
                 insertUserWord(connection, userId, wordId);
 
-                int gameId = insertGame(connection, userId, wordId, word, guesses);
+                int gameId = insertGame(connection, userId, wordId, word, guesses, gameModes);
 
                 for (int guessPosition = 0; guessPosition < guessesMade; guessPosition++) {
                     String guess = guesses[guessPosition];
@@ -96,6 +100,8 @@ public class DatabaseManager {
                         insertWordLetter(connection, wordId, letterId);
                     }
                 }
+
+                saveKeyEvents(connection, gameId, keyEvents);
             } catch (SQLException e) {
                 System.out.println("Failed to connect to the database: " + e.getMessage());
             }
@@ -158,15 +164,45 @@ public class DatabaseManager {
      */
     private static void updateUserStats(Connection connection, int userId, int totalGuesses, boolean gameWon) {
         try {
-            String query = "UPDATE users SET total_games_played = total_games_played + 1, total_guesses_made = total_guesses_made + ?, total_wins = total_wins + ? WHERE user_id = ?";
+            int[] streakStats = getUserStreakStats(connection, userId);
+            int currentStreak = streakStats[0];
+            int bestStreak = streakStats[1];
+
+            String query = "UPDATE users SET total_games_played = total_games_played + 1, total_guesses_made = total_guesses_made + ?, total_wins = total_wins + ?, current_streak = ?, best_streak = ? WHERE user_id = ?";
             var preparedStatement = connection.prepareStatement(query);
             preparedStatement.setInt(1, totalGuesses);
             preparedStatement.setInt(2, gameWon ? 1 : 0);
-            preparedStatement.setInt(3, userId);
+            preparedStatement.setInt(3, gameWon ? currentStreak + 1 : 0);
+            preparedStatement.setInt(4, gameWon ? Math.max(currentStreak + 1, bestStreak) : bestStreak);
+            preparedStatement.setInt(5, userId);
             preparedStatement.executeUpdate();
         } catch (SQLException e) {
             System.out.println("There was an error updating the user stats: " + e.getMessage());
         }
+    }
+
+    /**
+     * Gets the user streak statistics from the database
+     *
+     * @param connection the database connection
+     * @param userId     the ID of the user
+     * @return an array containing the current streak and best streak
+     */
+    private static int[] getUserStreakStats(Connection connection, int userId) {
+        int[] streakStats = new int[2];
+        try {
+            String query = "SELECT current_streak, best_streak FROM users WHERE user_id = ?";
+            var preparedStatement = connection.prepareStatement(query);
+            preparedStatement.setInt(1, userId);
+            var resultSet = preparedStatement.executeQuery();
+            if (resultSet.next()) {
+                streakStats[0] = resultSet.getInt("current_streak");
+                streakStats[1] = resultSet.getInt("best_streak");
+            }
+        } catch (SQLException e) {
+            System.out.println("There was an error getting the user streak stats: " + e.getMessage());
+        }
+        return streakStats;
     }
 
     /**
@@ -309,17 +345,26 @@ public class DatabaseManager {
      * @param wordId     the ID of the word
      * @param word       the word to guess
      * @param guesses    the guesses made by the user
+     * @param gameModes  the game modes played
      * @return the game ID of the inserted game
      */
-    private static int insertGame(Connection connection, int userId, int wordId, String word, String[] guesses) {
+    private static int insertGame(Connection connection, int userId, int wordId, String word, String[] guesses, List<GameMode> gameModes) {
         int gameId = -1;
         try {
-            String insertQuery = "INSERT INTO games (user_id, word_id, word_length, max_guesses, guesses_made, game_won) VALUES (?, ?, ?, ?, ?, ?)";
+            String insertQuery = "INSERT INTO games (user_id, word_id, game_mode, word_length, max_guesses, guesses_made, game_won) VALUES (?, ?, ?, ?, ?, ?, ?)";
             var preparedStatement = connection.prepareStatement(insertQuery, Statement.RETURN_GENERATED_KEYS);
             preparedStatement.setInt(1, userId);
             preparedStatement.setInt(2, wordId);
-            preparedStatement.setInt(3, guesses[0].length());
-            preparedStatement.setInt(4, guesses.length);
+            StringBuilder gameModesString = new StringBuilder();
+            for (int i = 0; i < gameModes.size(); i++) {
+                gameModesString.append(gameModes.get(i).toString());
+                if (i != gameModes.size() - 1) {
+                    gameModesString.append(", ");
+                }
+            }
+            preparedStatement.setString(3, gameModesString.toString());
+            preparedStatement.setInt(4, guesses[0].length());
+            preparedStatement.setInt(5, guesses.length);
 
             int guessesMade = 0;
             for (String guess : guesses) {
@@ -327,8 +372,8 @@ public class DatabaseManager {
                     guessesMade++;
                 }
             }
-            preparedStatement.setInt(5, guessesMade);
-            preparedStatement.setBoolean(6, guesses[guessesMade - 1].equals(word));
+            preparedStatement.setInt(6, guessesMade);
+            preparedStatement.setBoolean(7, guesses[guessesMade - 1].equals(word));
             preparedStatement.executeUpdate();
 
             var resultSet = preparedStatement.getGeneratedKeys();
@@ -658,7 +703,7 @@ public class DatabaseManager {
 
                 List<GameGuessStat> guesses = getGuessesForGame(connection, gameId);
 
-                games.add(new GameStat(username, word, gameMode, wordLength, maxGuesses, gameWon, gameDate, guesses));
+                games.add(new GameStat(gameId, username, word, gameMode, wordLength, maxGuesses, gameWon, gameDate, guesses));
             }
         } catch (SQLException e) {
             System.out.println("Error retrieving recent games: " + e.getMessage());
@@ -983,7 +1028,7 @@ public class DatabaseManager {
                 Boolean gameWon = rs.getBoolean("game_won");
                 Timestamp gameDate = rs.getTimestamp("game_date");
                 List<GameGuessStat> guesses = getGuessesForGame(connection, gameId);
-                games.add(new GameStat(gameUsername, word, gameMode, wordLength, maxGuesses, gameWon, gameDate, guesses));
+                games.add(new GameStat(gameId, gameUsername, word, gameMode, wordLength, maxGuesses, gameWon, gameDate, guesses));
             }
         } catch (SQLException e) {
             System.out.println("Error getting recent games for user: " + e.getMessage());
@@ -1001,6 +1046,8 @@ public class DatabaseManager {
         int totalGuesses = 0;
         int totalGames = 0;
         int gamesWon = 0;
+        int currentStreak = 0;
+        int bestStreak = 0;
 
         try (Connection connection = connect()) {
             // Query to count total guesses
@@ -1050,6 +1097,18 @@ public class DatabaseManager {
             } catch (SQLException e) {
                 System.out.println("Error retrieving games won: " + e.getMessage());
             }
+
+            String streakQuery = "SELECT current_streak, best_streak FROM users where username = ?";
+            try (PreparedStatement ps = connection.prepareStatement(streakQuery)) {
+                ps.setString(1, username);
+                ResultSet rs = ps.executeQuery();
+                if (rs.next()) {
+                    currentStreak = rs.getInt("current_streak");
+                    bestStreak = rs.getInt("best_streak");
+                }
+            } catch (SQLException e) {
+                System.out.println("Error retrieving streaks: " + e.getMessage());
+            }
         } catch (SQLException e) {
             System.out.println("Could not connect to the server to retrieve user stats: " + e.getMessage());
         }
@@ -1057,6 +1116,70 @@ public class DatabaseManager {
         double averageGuesses = totalGames > 0 ? (double) totalGuesses / totalGames : 0;
         double percentGamesWon = totalGames > 0 ? ((double) gamesWon / totalGames) * 100 : 0;
 
-        return new BasicUserStats(totalGuesses, averageGuesses, totalGames, percentGamesWon);
+        return new BasicUserStats(totalGuesses, averageGuesses, totalGames, percentGamesWon, currentStreak, bestStreak);
+    }
+
+    /**
+     * Saves key events to the database
+     *
+     * @param connection the database connection
+     * @param gameId     the ID of the game
+     * @param keyEvents  the list of key events to save
+     */
+    private static void saveKeyEvents(Connection connection, int gameId, List<Object[]> keyEvents) {
+        String insertKeylogSQL = "INSERT INTO keylog (input_key, timestamp) VALUES (?, ?)";
+        String insertGameKeylogSQL = "INSERT INTO game_keylog (game_id, key_id) VALUES (?, ?)";
+
+        try (PreparedStatement keylogStmt = connection.prepareStatement(insertKeylogSQL, Statement.RETURN_GENERATED_KEYS);
+             PreparedStatement gameKeylogStmt = connection.prepareStatement(insertGameKeylogSQL)) {
+
+            for (Object[] entry : keyEvents) {
+                // Insert the key event into keylog table
+                keylogStmt.setString(1, (String) entry[0]);
+                keylogStmt.setTimestamp(2, (Timestamp) entry[1]);
+                keylogStmt.executeUpdate();
+
+                ResultSet generatedKeys = keylogStmt.getGeneratedKeys();
+                if (generatedKeys.next()) {
+                    int keyId = generatedKeys.getInt(1);
+                    // Insert the association in game_keylog table
+                    gameKeylogStmt.setInt(1, gameId);
+                    gameKeylogStmt.setInt(2, keyId);
+                    gameKeylogStmt.executeUpdate();
+                }
+            }
+        } catch (SQLException e) {
+            System.out.println("Error saving key events: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Retrieves key logs for a specific game from the database
+     *
+     * @param gameId the ID of the game
+     * @return a list of KeyLog objects containing the key logs for the game
+     */
+    public static List<KeyLog> getKeyLogs(int gameId) {
+        List<KeyLog> keyLogs = new ArrayList<>();
+        try (Connection connection = connect()) {
+            String query = "SELECT k.input_key, k.timestamp " +
+                    "FROM keylog k " +
+                    "JOIN game_keylog gk ON k.key_id = gk.key_id " +
+                    "WHERE gk.game_id = ? " +
+                    "ORDER BY k.timestamp";
+
+            PreparedStatement ps = connection.prepareStatement(query);
+            ps.setInt(1, gameId);
+            ResultSet rs = ps.executeQuery();
+
+            while (rs.next()) {
+                String inputKey = rs.getString("input_key");
+                Timestamp timestamp = rs.getTimestamp("timestamp");
+                keyLogs.add(new KeyLog(inputKey, timestamp));
+            }
+        } catch (SQLException e) {
+            System.out.println("Error retrieving key logs: " + e.getMessage());
+        }
+        return keyLogs;
     }
 }

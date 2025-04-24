@@ -24,9 +24,11 @@ import javafx.util.Duration;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
-import wordle.WordleGame;
+import wordle.game.WordleGame;
 import wordle.database.DatabaseManager;
 import wordle.database.WordDatabase;
+import wordle.game.mode.GameMode;
+import wordle.game.mode.StandardMode;
 import wordle.gui.ui.KeyboardTile;
 import wordle.gui.ui.WordleKeyboard;
 
@@ -36,31 +38,22 @@ public class WordleController {
 
     @FXML
     private HBox gameGridContainer;
-
     @FXML
     private GridPane gameGrid;
-
     @FXML
     private VBox keyBox;
-
     @FXML
     private Button loginButton;
-
     @FXML
     private Button statsButton;
-
     @FXML
     private Button adminButton;
-
     @FXML
     private Button settingsButton;
-
     @FXML
     private Button getHintButton;
-
     @FXML
     private Button newGameButton;
-
     @FXML
     private Button logoutButton;
 
@@ -93,6 +86,8 @@ public class WordleController {
     private WordDatabase wordDatabase;
     private String fileName;
 
+    private final List<GameMode> gameModes;
+
     private Timeline timeline;
     private long startTime;
     private boolean stopwatchStarted = false;
@@ -111,7 +106,8 @@ public class WordleController {
         games = new ArrayList<>();
         referenceWordQueue = new LinkedList<>();
         queueIsEmpty = true;
-
+        GameMode defaultMode = new StandardMode();
+        this.gameModes = new ArrayList<>(List.of(defaultMode));
     }
 
     @FXML
@@ -163,7 +159,7 @@ public class WordleController {
         String formattedTime = timeFormat(finalElapsedTime);
         return formattedTime;
     }
-    
+
     /**
      * method for formatting the time in 00:00:00
      * @param secondsElapsed
@@ -183,7 +179,17 @@ public class WordleController {
         }
 
         keyBox.getChildren().clear();
-        WordleKeyboard keyboard = new WordleKeyboard(this::onMouseClicked, games.size() + count);
+        boolean enableKeyboard = true;
+        for (int i = 0; enableKeyboard && i < gameModes.size(); i++) {
+            if (!gameModes.get(i).enableKeyboard()) {
+                enableKeyboard = false;
+            }
+        }
+        WordleKeyboard keyboard = null;
+        if (enableKeyboard) {
+            keyboard = new WordleKeyboard(this::onMouseClicked, games.size() + count);
+            keyBox.getChildren().add(keyboard);
+        }
 
         gameGrid.getChildren().clear();
         int gameCount = games.size() + count;
@@ -209,15 +215,13 @@ public class WordleController {
                 queueIsEmpty = true;
             }
 
-            WordleGame game = new WordleGame(maxGuesses, wordLength, referenceWord, wordDatabase, username, keyboard);
+            WordleGame game = new WordleGame(maxGuesses, wordLength, referenceWord, wordDatabase, gameModes, username, keyboard);
             games.add(game);
 
             int row = i / 2;
             int col = i % 2;
             gameGrid.add(game.getWordleGrid(), col, row);
         }
-
-        keyBox.getChildren().add(keyboard);
 
         Platform.runLater(() -> {
 
@@ -227,14 +231,16 @@ public class WordleController {
             }
             int totalRows = (games.size() + 1) / 2;
 
-            double width = (200 * totalCols) + 40; // TODO need to fix to dynamically get width and height
-            double height = (260 * totalRows) + 10;
+            int vGap = 24;
+            int hGap = 24;
+
+            double width = (40 * wordLength * totalCols) + vGap + 20;
+            double height = (40 * maxGuesses * totalRows) + hGap + 30;
 
             gameGridContainer.setPrefSize(width, height);
             gameGrid.setPrefSize(width, height);
         });
     }
-
 
     /**
      * the key pressed method
@@ -263,6 +269,8 @@ public class WordleController {
             } else if (code == KeyCode.BACK_SPACE) {
                 game.backspace();
             }
+
+            game.log(keyEvent);
         }
 
         // focuses the game so when you press enter it doesn't press the hint button again
@@ -428,6 +436,7 @@ public class WordleController {
             controller.setWordLength(this.wordLength);
             controller.setGuessCount(this.maxGuesses);
             controller.setGameCount(this.games.size());
+            controller.setGameModes(gameModes);
             settingsStage.setScene(new Scene(pane));
             settingsStage.setTitle("Settings");
             settingsStage.setResizable(false);
@@ -475,6 +484,7 @@ public class WordleController {
             EndScreenController controller = loader.getController();
             controller.setWordleController(this);
             controller.getWordleGames(games);
+            controller.setEndGameStage(endGameStage);
             endGameStage.setScene(new Scene(pane));
             controller.endGameScreen();
             endGameStage.setResizable(false);
@@ -561,22 +571,11 @@ public class WordleController {
         }
     }
 
-    private void resetGUI() {
-    }
-
     @FXML
-    private void newGame() {
+    public void newGame() {
         addWordleGame(0);
         getHintButton.setDisable(false);
         newGameButton.setDisable(true);
-    }
-
-    public void toggleChallenge() {
-        // TODO
-    }
-
-    public void updateStats() {
-        // TODO
     }
 
     public int getWordLength() {
@@ -589,5 +588,15 @@ public class WordleController {
 
     public List<WordleGame> getGames() {
         return games;
+    }
+
+    public void addGameMode(GameMode gameMode) {
+        gameModes.add(gameMode);
+        addWordleGame(0);
+    }
+
+    public void removeGameMode(GameMode gameMode) {
+        gameModes.remove(gameMode);
+        addWordleGame(0);
     }
 }

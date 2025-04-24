@@ -4,10 +4,13 @@ import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.TextAlignment;
-import wordle.WordleGame;
+import javafx.stage.Stage;
+import wordle.game.WordleGame;
 import wordle.gui.Dictionary;
 
 import java.util.ArrayList;
@@ -16,6 +19,7 @@ import java.util.List;
 public class EndScreenController {
     @FXML
     private GridPane gameGrid;
+    private Stage endGameStage;
     private WordleController wordleController;
     private Dictionary dictionary;
     private List<WordleGame> games;
@@ -27,6 +31,10 @@ public class EndScreenController {
 
     public void getWordleGames(List<WordleGame> games) {
         this.games = games;
+    }
+
+    public void setEndGameStage(Stage endGameStage) {
+        this.endGameStage = endGameStage;
     }
 
     public void endGameScreen() {
@@ -51,6 +59,7 @@ public class EndScreenController {
 
             // VBox to display the word and its definition
             VBox vBox = new VBox(wordLabel, definition);
+            vBox.setFocusTraversable(true);
             vBox.setAlignment(Pos.CENTER);
             vBox.setPrefSize(100, 100);
 
@@ -77,5 +86,16 @@ public class EndScreenController {
             vBox.prefHeightProperty().bind(gameGrid.heightProperty().divide(2));
         }
         referenceWords.clear();
+    }
+
+    @FXML
+    private void onKeyPressed(KeyEvent keyEvent) {
+        KeyCode keyCode = keyEvent.getCode();
+        if (keyCode == KeyCode.ENTER) {
+            wordleController.newGame(); // Start a new game
+            endGameStage.close();
+        } else {
+            endGameStage.close(); // Close the end game screen
+        }
     }
 }

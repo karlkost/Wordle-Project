@@ -185,6 +185,7 @@ public class SettingsController {
         if (hardModeBox.isSelected()) {
             removeStandardMode();
             wordleController.addGameMode(new HardMode());
+            harderModeBox.setSelected(false);
         } else {
             boolean removed = false;
             for (int i = 0 ; !removed && i < gameModes.size(); i++) {
@@ -213,6 +214,7 @@ public class SettingsController {
     private void setHarderMode() {
         if (harderModeBox.isSelected()) {
             wordleController.addGameMode(new HarderMode());
+            hardModeBox.setSelected(false);
         } else {
             boolean removed = false;
             for (int i = 0 ; !removed && i < gameModes.size(); i++) {

@@ -6,6 +6,7 @@ import javafx.scene.control.ChoiceBox;
 import javafx.scene.control.Slider;
 import wordle.game.mode.GameMode;
 import wordle.game.mode.HardMode;
+import wordle.game.mode.MultiMode;
 import wordle.game.mode.PracticeMode;
 
 import java.util.List;
@@ -111,6 +112,25 @@ public class SettingsController {
             int amount = value - gameCount;
             wordleController.addWordleGame(amount);
             gameCount += amount;
+
+            if (gameCount == 0) {
+                removeMultiMode();
+            } else {
+                removeMultiMode();
+                wordleController.addGameMode(new MultiMode(gameCount));
+            }
+        }
+    }
+
+    // todo something laggy
+    private void removeMultiMode() {
+        boolean removed = false;
+        for (int i = 0 ; !removed && i < gameModes.size(); i++) {
+            GameMode gameMode = gameModes.get(i);
+            if (gameMode instanceof MultiMode) {
+                wordleController.removeGameMode(gameMode);
+                removed = true;
+            }
         }
     }
 

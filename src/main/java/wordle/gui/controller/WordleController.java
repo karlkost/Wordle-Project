@@ -3,20 +3,24 @@
  */
 package wordle.gui.controller;
 
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Queue;
+import java.util.Random;
+
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.scene.image.ImageView;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.GridPane;
-
-import java.io.IOException;
-import java.util.*;
-
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
@@ -50,6 +54,10 @@ public class WordleController {
     private Button newGameButton;
     @FXML
     private Button logoutButton;
+    @FXML
+    ImageView trophyOne;
+
+    private AchievementController achievementController;
 
     /**
      * How many letters the word is
@@ -95,6 +103,26 @@ public class WordleController {
     private void initialize() {
         gameGrid.setFocusTraversable(true);
         addWordleGame(1);
+        preloadAchievementController();
+    }
+
+    public void setAchievementController(AchievementController controller) {
+        this.achievementController = controller;
+    }
+
+    private void preloadAchievementController() {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/gui/achievements.fxml"));
+            Parent pane = loader.load();
+    
+            achievementController = loader.getController();
+            achievementController.setUsername(username);
+            achievementController.setWordleController(this);
+    
+        } catch (IOException e) {
+            System.out.println("Failed to preload AchievementController");
+            e.printStackTrace();
+        }
     }
 
     public void addWordleGame(int count) {
@@ -171,6 +199,11 @@ public class WordleController {
                 game.enter(gameIndex);
 
                 if (game.isGameOver()) {
+                    if (achievementController != null) {
+                        achievementController.showFirstAchievement();
+                    } else {
+                        System.out.println("AchievementController is not initialized yet.");
+                    }
                     gameFinished++;
                 }
             } else if (code == KeyCode.BACK_SPACE) {
@@ -205,6 +238,11 @@ public class WordleController {
                 game.enter(gameIndex);
 
                 if (game.isGameOver()) {
+                    if (achievementController != null) {
+                        achievementController.showFirstAchievement();
+                    } else {
+                        System.out.println("AchievementController is not initialized yet.");
+                    }
                     gameFinished++;
                 }
             } else if (letter.equals("BACK")) {
@@ -366,6 +404,7 @@ public class WordleController {
             controller.setStatsButton(statsButton);
             controller.setStatsStage(statsStage);
             controller.setUsername(username);
+            controller.setWordleController(this);
             statsStage.setScene(new Scene(pane));
             statsStage.setTitle("Statistics");
             statsStage.setResizable(false);

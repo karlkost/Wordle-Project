@@ -7,6 +7,7 @@
 package wordle.database.records;
 
 public class BasicUserStats {
+    
     private final int totalGames;
     private final int totalGuesses;
     private final double averageGuesses;

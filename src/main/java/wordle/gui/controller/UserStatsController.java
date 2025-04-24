@@ -1,5 +1,7 @@
 package wordle.gui.controller;
 
+import java.io.IOException;
+
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -13,8 +15,6 @@ import javafx.scene.shape.Circle;
 import javafx.stage.Stage;
 import wordle.database.DatabaseManager;
 import wordle.database.records.BasicUserStats;
-
-import java.io.IOException;
 
 public class UserStatsController {
 
@@ -37,16 +37,23 @@ public class UserStatsController {
     @FXML
     private AnchorPane arcPane;
 
+    private WordleController wordleController;
+
 
     private Button statsButton;
     private Stage statsStage;
     private String username;
+    private AchievementController achievementController;
 
     @FXML
     private void initialize() {
         Platform.runLater(() -> {
             loadStats();
         });
+    }
+
+    public void setWordleController(WordleController wordleController) {
+        this.wordleController = wordleController;
     }
 
     private void loadStats() {
@@ -125,7 +132,18 @@ public class UserStatsController {
             Parent pane = loader.load();
 
             AchievementController controller = loader.getController();
+            this.achievementController = controller;
             controller.setAchievementStage(achievementStage);
+            controller.setUsername(username);
+
+
+            if (wordleController != null) {
+                controller.setWordleController(wordleController);
+                wordleController.setAchievementController(controller);
+            }
+            
+            controller.setWordleController(wordleController);
+            wordleController.setAchievementController(controller);
 
             achievementStage.setScene(new Scene(pane));
             achievementStage.setTitle("Achievements!");

@@ -159,8 +159,11 @@ public class WordleController {
             }
             int totalRows = (games.size() + 1) / 2;
 
-            double width = (200 * totalCols) + 40; // TODO need to fix to dynamically get width and height
-            double height = (260 * totalRows) + 10;
+            int vGap = 24;
+            int hGap = 24;
+
+            double width = (40 * wordLength * totalCols) + vGap + 20; // TODO need to fix to dynamically get width and height
+            double height = (40 * maxGuesses * totalRows) + hGap + 20;
 
             gameGridContainer.setPrefSize(width, height);
             gameGrid.setPrefSize(width, height);

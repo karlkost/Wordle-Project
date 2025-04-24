@@ -33,11 +33,8 @@ public class AchievementController {
     private WordleController wordleController;
 
     URL url = getClass().getResource("/assets/gold_trophy.png");
-    Image achievementOne = new Image(url.toExternalForm());
-    ImageView achievementOneImageView = new ImageView(new Image(url.toExternalForm()));
-
-
-
+    Image achievement = new Image(url.toExternalForm());
+    ImageView achievementImageView = new ImageView(new Image(url.toExternalForm()));
 
     public void setWordleController(WordleController wordleController) {
         this.wordleController = wordleController;
@@ -69,7 +66,7 @@ public class AchievementController {
 
         if(totalWins >= 1) {
             if (url != null) {
-                trophyOne.setImage(achievementOne);
+                trophyOne.setImage(achievement);
             } else {
                 System.out.println("Image not found");
             }
@@ -82,16 +79,37 @@ public class AchievementController {
      */
     public void showFirstAchievement() {
 
-        achievementOneImageView.setFitHeight(48);
-        achievementOneImageView.setFitWidth(48);
+        achievementImageView.setFitHeight(48);
+        achievementImageView.setFitWidth(48);
 
         Notifications.create()
             .title("Achievement 1 Unlocked")
             .text("Congratulations on your First Win!")
-            .graphic(achievementOneImageView)
+            .graphic(achievementImageView)
             .hideAfter(Duration.seconds(3))
             .position(Pos.BOTTOM_RIGHT)
             .show();
+
+    }
+
+
+    /**
+     * method to show multiple wins
+     */
+    public void showSecondAchievement() {
+
+        achievementImageView.setFitHeight(48);
+        achievementImageView.setFitWidth(48);
+
+        
+        Notifications.create()
+            .title("Achievement 2 Unlocked")
+            .text("Congratulations on your Multiple Worlde Win!")
+            .graphic(achievementImageView)
+            .hideAfter(Duration.seconds(3))
+            .position(Pos.BOTTOM_RIGHT)
+            .show();
+
     }
 
 

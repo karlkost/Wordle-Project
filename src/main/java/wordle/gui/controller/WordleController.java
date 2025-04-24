@@ -86,6 +86,7 @@ public class WordleController {
     private final List<WordleGame> games;
     private final Queue<String> referenceWordQueue;
     private boolean queueIsEmpty;
+    private boolean achievementOneFlag = false;
 
 
     public WordleController() {
@@ -199,10 +200,32 @@ public class WordleController {
                 game.enter(gameIndex);
 
                 if (game.isGameOver()) {
-                    if (achievementController != null) {
-                        achievementController.showFirstAchievement();
+                    int gamesWon = 0;
+
+                    for (WordleGame gam : games) {
+                        if(gam.isGameWon()) {
+                            gamesWon++;
+                            
+                        }
+                    }
+        
+                    if(gamesWon == 1 && !achievementOneFlag) {
+                        if (achievementController != null) {
+                            achievementController.showFirstAchievement();
+                            achievementOneFlag = true;
+                        } else {
+                            System.out.println("AchievementController is not initialized yet.");
+                        }
                     } else {
-                        System.out.println("AchievementController is not initialized yet.");
+                        
+                        if(gamesWon == games.size()) {
+                            if (achievementController != null) {
+                                achievementController.showSecondAchievement();
+                            } else {
+                                System.out.println("AchievementController is not initialized yet.");
+                            }
+                        }
+                        
                     }
                     gameFinished++;
                 }
@@ -216,6 +239,10 @@ public class WordleController {
         //focuses the game so when you press enter it doesn't press the hint button again
         gameGrid.requestFocus();
         if (gameFinished == games.size()) {
+
+            int gamesWon = 0;
+            
+
             newGameButton.setDisable(false);
             getHintButton.setDisable(true);
             openEndGameMenu();
@@ -238,12 +265,12 @@ public class WordleController {
                 game.enter(gameIndex);
 
                 if (game.isGameOver()) {
-                    if (achievementController != null) {
-                        achievementController.showFirstAchievement();
-                    } else {
-                        System.out.println("AchievementController is not initialized yet.");
-                    }
-                    gameFinished++;
+                    // if (achievementController != null) {
+                    //     achievementController.showFirstAchievement();
+                    // } else {
+                    //     System.out.println("AchievementController is not initialized yet.");
+                    // }
+                    // gameFinished++;
                 }
             } else if (letter.equals("BACK")) {
                 game.backspace();
@@ -251,6 +278,36 @@ public class WordleController {
         }
 
         if (gameFinished == games.size()) {
+
+            int gamesWon = 0;
+
+            for (WordleGame game : games) {
+                if(game.isGameWon()) {
+                    gamesWon++;
+                    
+                }
+            }
+
+            if(gamesWon == 1) {
+                if (achievementController != null) {
+                    achievementController.showFirstAchievement();
+                } else {
+                    System.out.println("AchievementController is not initialized yet.");
+                }
+            } else {
+
+                if(gamesWon == games.size()) {
+                    if (achievementController != null) {
+                        achievementController.showSecondAchievement();
+                    } else {
+                        System.out.println("AchievementController is not initialized yet.");
+                    }
+                }
+                
+            }
+
+
+
             newGameButton.setDisable(false);
             getHintButton.setDisable(true);
         }

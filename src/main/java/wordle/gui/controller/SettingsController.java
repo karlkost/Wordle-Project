@@ -6,6 +6,7 @@ import javafx.scene.control.ChoiceBox;
 import javafx.scene.control.Slider;
 import wordle.game.mode.GameMode;
 import wordle.game.mode.HardMode;
+import wordle.game.mode.HarderMode;
 import wordle.game.mode.PracticeMode;
 
 import java.util.List;
@@ -24,6 +25,8 @@ public class SettingsController {
     private CheckBox timedModeBox;
     @FXML
     private CheckBox hardModeBox;
+    @FXML
+    private CheckBox harderModeBox;
     @FXML
     private CheckBox rankedModeBox;
     @FXML
@@ -48,6 +51,8 @@ public class SettingsController {
                 practiceModeBox.setSelected(true);
             } else if (mode instanceof HardMode) {
                 hardModeBox.setSelected(true);
+            } else if (mode instanceof HarderMode) {
+                harderModeBox.setSelected(true);
             }
         }
     }
@@ -161,6 +166,22 @@ public class SettingsController {
             for (int i = 0 ; !removed && i < gameModes.size(); i++) {
                 GameMode gameMode = gameModes.get(i);
                 if (gameMode instanceof HardMode) {
+                    wordleController.removeGameMode(gameMode);
+                    removed = true;
+                }
+            }
+        }
+    }
+
+    @FXML
+    private void setHarderMode() {
+        if (harderModeBox.isSelected()) {
+            wordleController.addGameMode(new HarderMode());
+        } else {
+            boolean removed = false;
+            for (int i = 0 ; !removed && i < gameModes.size(); i++) {
+                GameMode gameMode = gameModes.get(i);
+                if (gameMode instanceof HarderMode) {
                     wordleController.removeGameMode(gameMode);
                     removed = true;
                 }

@@ -4,10 +4,7 @@ import javafx.fxml.FXML;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ChoiceBox;
 import javafx.scene.control.Slider;
-import wordle.game.mode.GameMode;
-import wordle.game.mode.HardMode;
-import wordle.game.mode.MultiMode;
-import wordle.game.mode.PracticeMode;
+import wordle.game.mode.*;
 
 import java.util.List;
 
@@ -113,7 +110,7 @@ public class SettingsController {
             wordleController.addWordleGame(amount);
             gameCount += amount;
 
-            if (gameCount == 0) {
+            if (gameCount == 1) {
                 removeMultiMode();
             } else {
                 removeMultiMode();
@@ -122,7 +119,6 @@ public class SettingsController {
         }
     }
 
-    // todo something laggy
     private void removeMultiMode() {
         boolean removed = false;
         for (int i = 0 ; !removed && i < gameModes.size(); i++) {
@@ -159,6 +155,7 @@ public class SettingsController {
     @FXML
     private void setPracticeMode() {
         if (practiceModeBox.isSelected()) {
+            removeStandardMode();
             wordleController.addGameMode(new PracticeMode());
         } else {
             boolean removed = false;
@@ -169,12 +166,14 @@ public class SettingsController {
                     removed = true;
                 }
             }
+            wordleController.addGameMode(new StandardMode());
         }
     }
 
     @FXML
     private void setHardMode() {
         if (hardModeBox.isSelected()) {
+            removeStandardMode();
             wordleController.addGameMode(new HardMode());
         } else {
             boolean removed = false;
@@ -184,6 +183,18 @@ public class SettingsController {
                     wordleController.removeGameMode(gameMode);
                     removed = true;
                 }
+            }
+            wordleController.addGameMode(new StandardMode());
+        }
+    }
+
+    private void removeStandardMode() {
+        boolean removed = false;
+        for (int i = 0 ; !removed && i < gameModes.size(); i++) {
+            GameMode gameMode = gameModes.get(i);
+            if (gameMode instanceof StandardMode) {
+                wordleController.removeGameMode(gameMode);
+                removed = true;
             }
         }
     }

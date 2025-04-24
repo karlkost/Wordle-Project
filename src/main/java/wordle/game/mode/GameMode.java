@@ -4,6 +4,9 @@ import wordle.game.WordleGame;
 
 public interface GameMode {
 
+    /**
+     * Called when the game mode is activated.
+     */
     //void onActivate();
 
     /**

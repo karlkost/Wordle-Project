@@ -29,6 +29,7 @@ import wordle.database.DatabaseManager;
 import wordle.database.WordDatabase;
 import wordle.game.mode.GameMode;
 import wordle.game.mode.StandardMode;
+import wordle.game.mode.TimedMode;
 import wordle.gui.ui.KeyboardTile;
 import wordle.gui.ui.WordleKeyboard;
 
@@ -56,12 +57,8 @@ public class WordleController {
     private Button newGameButton;
     @FXML
     private Button logoutButton;
-
     @FXML
     private Label stopWatch;
-
-
-
 
     /**
      * How many letters the word is
@@ -91,6 +88,7 @@ public class WordleController {
     private Timeline timeline;
     private long startTime;
     private boolean stopwatchStarted = false;
+    private boolean timedMode = false;
 
 
     private final List<WordleGame> games;
@@ -114,14 +112,9 @@ public class WordleController {
     private void initialize() {
         gameGrid.setFocusTraversable(true);
         addWordleGame(1);
-        stopWatch.setText("00:00:00");
     }
 
-    /**
-     * method for starting the timer
-     */
     private void startTimer() {
-
         stopwatchStarted = true;
 
         startTime = System.currentTimeMillis();
@@ -133,7 +126,6 @@ public class WordleController {
 
         timeline.setCycleCount(Timeline.INDEFINITE);
         timeline.play();
-
     }
 
 
@@ -141,13 +133,11 @@ public class WordleController {
      * method for stopping the timer
      */
     private void stopTimer() {
-
         if(timeline != null) {
 
             timeline.stop();
         }
         stopwatchStarted = false;
-
     }
 
     /**
@@ -248,8 +238,7 @@ public class WordleController {
      */
     @FXML
     private void onKeyPressed(KeyEvent keyEvent) {
-
-        if(!stopwatchStarted) {
+        if(!stopwatchStarted && timedMode) {
             stopwatchStarted = true;
             startTimer();
         }
@@ -289,6 +278,11 @@ public class WordleController {
      */
     @FXML
     private void onMouseClicked(MouseEvent mouseEvent) {
+        if(!stopwatchStarted && timedMode) {
+            stopwatchStarted = true;
+            startTimer();
+        }
+
         String letter = ((KeyboardTile) mouseEvent.getSource()).getLetter();
         int gameFinished = 0;
         for (int gameIndex = 0; gameIndex < games.size(); gameIndex++) {
@@ -593,10 +587,22 @@ public class WordleController {
     public void addGameMode(GameMode gameMode) {
         gameModes.add(gameMode);
         addWordleGame(0);
+        if (gameMode instanceof TimedMode) {
+            enableTimedMode();
+        }
     }
 
     public void removeGameMode(GameMode gameMode) {
         gameModes.remove(gameMode);
         addWordleGame(0);
+        if (gameMode instanceof TimedMode) {
+            timedMode = false;
+            stopTimer();
+        }
+    }
+
+    private void enableTimedMode() {
+        stopWatch.setText("00:00:00");
+        timedMode = true;
     }
 }

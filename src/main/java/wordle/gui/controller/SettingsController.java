@@ -46,6 +46,8 @@ public class SettingsController {
                 practiceModeBox.setSelected(true);
             } else if (mode instanceof HardMode) {
                 hardModeBox.setSelected(true);
+            } else if (mode instanceof TimedMode) {
+                timedModeBox.setSelected(true);
             }
         }
     }
@@ -182,6 +184,24 @@ public class SettingsController {
             for (int i = 0 ; !removed && i < gameModes.size(); i++) {
                 GameMode gameMode = gameModes.get(i);
                 if (gameMode instanceof HardMode) {
+                    wordleController.removeGameMode(gameMode);
+                    removed = true;
+                }
+            }
+            wordleController.addGameMode(new StandardMode());
+        }
+    }
+
+    @FXML
+    private void setTimedMode() {
+        if (timedModeBox.isSelected()) {
+            removeStandardMode();
+            wordleController.addGameMode(new TimedMode());
+        } else {
+            boolean removed = false;
+            for (int i = 0 ; !removed && i < gameModes.size(); i++) {
+                GameMode gameMode = gameModes.get(i);
+                if (gameMode instanceof TimedMode) {
                     wordleController.removeGameMode(gameMode);
                     removed = true;
                 }

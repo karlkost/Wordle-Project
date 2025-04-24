@@ -60,7 +60,8 @@ public class Dictionary {
             }
             
         } catch (IOException | InterruptedException exception) {
-            exception.printStackTrace();
+            String notAvailable = "No Definition Available!";
+            return notAvailable;
         }
 
         // returning the definition

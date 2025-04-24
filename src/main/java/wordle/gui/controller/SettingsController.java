@@ -112,8 +112,10 @@ public class SettingsController {
 
             if (gameCount == 1) {
                 removeMultiMode();
+                wordleController.addGameMode(new StandardMode());
             } else {
                 removeMultiMode();
+                removeStandardMode();
                 wordleController.addGameMode(new MultiMode(gameCount));
             }
         }

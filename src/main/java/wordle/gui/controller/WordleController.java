@@ -114,43 +114,6 @@ public class WordleController {
         addWordleGame(1);
     }
 
-    private void startTimer() {
-        stopwatchStarted = true;
-
-        startTime = System.currentTimeMillis();
-
-        timeline = new Timeline(new KeyFrame(Duration.millis(50), e -> {
-            long elapsed = System.currentTimeMillis() - startTime;
-            stopWatch.setText(timeFormat(elapsed));
-        }));
-
-        timeline.setCycleCount(Timeline.INDEFINITE);
-        timeline.play();
-    }
-
-    /**
-     * method for stopping the timer
-     */
-    private void stopTimer() {
-        if(timeline != null) {
-
-            timeline.stop();
-        }
-        stopwatchStarted = false;
-    }
-
-    /**
-     * method for formatting the time in 00:00:00
-     * @param miliSecondsElapsed the time elapsed in milliseconds
-     * @return formatted time in 00:00:00
-     */
-    private String timeFormat(long miliSecondsElapsed) {
-        int minutes = (int) (miliSecondsElapsed / 60000);
-        int seconds = (int) ((miliSecondsElapsed % 60000) / 1000);
-        int miliseconds = (int) (miliSecondsElapsed % 1000);
-        return String.format("%02d:%02d:%02d", minutes, seconds, miliseconds);
-    }
-
     public void addWordleGame(int count) {
         if (games.size() + count < 1) {
             throw new IllegalArgumentException();
@@ -551,6 +514,7 @@ public class WordleController {
         if (gameMode instanceof TimedMode) {
             timedMode = false;
             stopTimer();
+            stopWatch.setText("");
         }
     }
 
@@ -558,4 +522,43 @@ public class WordleController {
         stopWatch.setText("00:00:00");
         timedMode = true;
     }
+
+    private void startTimer() {
+        stopwatchStarted = true;
+
+        startTime = System.currentTimeMillis();
+
+        timeline = new Timeline(new KeyFrame(Duration.millis(50), e -> {
+            long elapsed = System.currentTimeMillis() - startTime;
+            stopWatch.setText(timeFormat(elapsed));
+        }));
+
+        timeline.setCycleCount(Timeline.INDEFINITE);
+        timeline.play();
+    }
+
+    /**
+     * method for stopping the timer
+     */
+    private void stopTimer() {
+        if(timeline != null) {
+
+            timeline.stop();
+        }
+        stopwatchStarted = false;
+    }
+
+    /**
+     * method for formatting the time in 00:00:00
+     * @param miliSecondsElapsed the time elapsed in milliseconds
+     * @return formatted time in 00:00:00
+     */
+    private String timeFormat(long miliSecondsElapsed) {
+        int minutes = (int) (miliSecondsElapsed / 60000);
+        int seconds = (int) ((miliSecondsElapsed % 60000) / 1000);
+        int miliseconds = (int) (miliSecondsElapsed % 1000);
+        return String.format("%02d:%02d:%02d", minutes, seconds, miliseconds);
+    }
+
+    // todo pass in elapsped time when enter is clicked before the win and pass that into save stats
 }

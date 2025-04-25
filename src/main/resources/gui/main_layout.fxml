@@ -7,6 +7,7 @@
 <?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
 <?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
@@ -15,24 +16,20 @@
    <children>
       <VBox>
          <children>
-            <HBox prefHeight="25.0" prefWidth="500.0">
+            <Pane>
                <children>
-                  <Button fx:id="loginButton" focusTraversable="false" mnemonicParsing="false" onMouseClicked="#openLoginMenu" text="Login" />
-                  <Button fx:id="statsButton" disable="true" focusTraversable="false" mnemonicParsing="false" onAction="#openStatsMenu" text="Stats" />
-                  <Button fx:id="settingsButton" focusTraversable="false" mnemonicParsing="false" onAction="#openSettingsMenu" text="Settings" />
-                  <Button fx:id="logoutButton" mnemonicParsing="false" onAction="#onLogoutClick" text="Logout" visible="false" />
-                  <Button fx:id="adminButton" focusTraversable="false" mnemonicParsing="false" onMouseClicked="#openAdminMenu" text="Admin" visible="false" />
-                  <HBox alignment="TOP_RIGHT" prefHeight="25.0" prefWidth="485.0">
+                  <HBox prefHeight="25.0" prefWidth="615.0">
                      <children>
-                        <Label fx:id="stopWatch" prefHeight="25.0" prefWidth="58.0">
-                           <HBox.margin>
-                              <Insets />
-                           </HBox.margin>
-                        </Label>
+                        <Button fx:id="loginButton" focusTraversable="false" mnemonicParsing="false" onMouseClicked="#openLoginMenu" text="Login" />
+                        <Button fx:id="statsButton" disable="true" focusTraversable="false" mnemonicParsing="false" onAction="#openStatsMenu" text="Stats" />
+                        <Button fx:id="settingsButton" focusTraversable="false" mnemonicParsing="false" onAction="#openSettingsMenu" text="Settings" />
+                        <Button fx:id="logoutButton" mnemonicParsing="false" onAction="#onLogoutClick" text="Logout" visible="false" />
+                        <Button fx:id="adminButton" focusTraversable="false" mnemonicParsing="false" onMouseClicked="#openAdminMenu" text="Admin" visible="false" />
                      </children>
                   </HBox>
+                  <Label fx:id="stopWatch" layoutX="623.0" prefHeight="25.0" prefWidth="58.0" />
                </children>
-            </HBox>
+            </Pane>
             <HBox alignment="TOP_CENTER" prefHeight="45.0" prefWidth="500.0">
                <children>
                   <Label alignment="CENTER" text="Wordle">

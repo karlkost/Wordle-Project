@@ -1,12 +1,17 @@
 package wordle.gui.controller;
 
+import javafx.beans.property.BooleanProperty;
+import javafx.beans.property.SimpleBooleanProperty;
 import javafx.fxml.FXML;
-import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.Labeled;
+import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseEvent;
+import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
 import javafx.stage.Stage;
 import wordle.database.DatabaseManager;
 
@@ -18,16 +23,18 @@ public class LoginController {
     @FXML
     private TextField usernameField;
     @FXML
-    private TextField passwordField;
+    private PasswordField passwordField;
+    private Stage loginStage;
     @FXML
     private Label errorField;
-    @FXML
-    private Button loginButton;
-
-    private Stage loginStage;
     private WordleController wordleController;
-
     private String mode = "Login";
+    @FXML
+    private VBox requirementsBox;
+    @FXML
+    private Label lengthReq, letterReq, specialCharReq, numberReq, noSpaceReq;
+    private final BooleanProperty signUpMode = new SimpleBooleanProperty(false);
+
 
     public void setWordleController(WordleController wordleController) {
         this.wordleController = wordleController;
@@ -37,25 +44,56 @@ public class LoginController {
         this.loginStage = loginStage;
     }
 
+    @FXML
+    private void initialize() {
+        Label[] allRequirements = {lengthReq, letterReq, specialCharReq, numberReq, noSpaceReq};
+        for (Label requirement : allRequirements) {
+            requirement.setUserData(requirement.getText());
+        }
+
+        // show/hide the box when password is/is not clicked on
+        requirementsBox.visibleProperty().bind(passwordField.focusedProperty().and(signUpMode));
+        requirementsBox.managedProperty().bind(passwordField.focusedProperty().and(signUpMode));
+
+        // live–validate on each text change
+        passwordField.textProperty().addListener((obs, oldPw, newPw) -> {
+            setValidRequirement(lengthReq, verifyPasswordLength(newPw));
+            setValidRequirement(letterReq, verifyCharacterPresence(newPw));
+            setValidRequirement(specialCharReq, verifyCharacterPassword(newPw));
+            setValidRequirement(numberReq, verifyNumericalPassword(newPw));
+            setValidRequirement(noSpaceReq, noSemiColonSpaceCheck(newPw));
+        });
+    }
+
     /**
-     * method for responding to mouse events
-     *
+     * set the label to show a checkmark or cross
+     * @param requirement label for the corresponding requirement
+     * @param valid true if the requirement has been fulfilled
+     */
+    private void setValidRequirement(Label requirement, boolean valid) {
+        String base = (String)requirement.getUserData();
+        requirement.setText((valid ? "\u2713 " : "\u2717 ") + base);
+        requirement.setTextFill(valid ? Color.GREEN : Color.RED);
+    }
+
+    /**
+     * switches between login/signup
      * @param mouseEvent the mouse event
      */
     @FXML
     private void switchMode(MouseEvent mouseEvent) {
-        String mode = ((Label) mouseEvent.getSource()).getText();
-        if (!mode.equals(this.mode)) {
-            this.mode = mode;
-            loginButton.setText(mode);
-            loginStage.setTitle(mode);
+        String clicked = ((Labeled) mouseEvent.getSource()).getText();
+        if (!clicked.equals(this.mode)) {
+            this.mode = clicked;
         }
+        // makes the password requirements show up after the first sign-up click
+        signUpMode.set("Sign Up".equals(this.mode));
+        onLoginClicked();
     }
 
     /**
-     * method for entering the password and username
-     *
-     * @param keyEvent
+     * close the login window
+     * @param keyEvent the mouse event
      */
     @FXML
     private void onEnter(KeyEvent keyEvent) {
@@ -68,31 +106,18 @@ public class LoginController {
         }
     }
 
-    /**
-     * checking if the login details are valid
-     */
+    /** button click or Enter from password */
     @FXML
     private void onLoginClicked() {
         validateLogin();
     }
 
     /**
-     * method for validating the log in
+     * validates the login/signup
      */
     private void validateLogin() {
-
-        // TODO PASSWORD FIELD IN LOGIN MENU
-        // retrieving the password and the username
         String username = usernameField.getText();
         String password = passwordField.getText();
-
-        // checking if the password meets the requirements
-        boolean confirmLength = verifyPasswordLength(password);
-        boolean confirmCharacter = verifyCharacterPassword(password);
-        boolean confirmNumerical = verifyNumericalPassword(password);
-        boolean confirmUsername = verifyUsernameLength(username);
-        boolean confirmNoSpaceSemiColon = noSemiColonSpaceCheck(password);
-        boolean confirmCharacterPresence = verifyCharacterPresence(password);
 
         if (mode.equals("Login")) {
             if (DatabaseManager.validateLogin(username, password)) {
@@ -101,182 +126,51 @@ public class LoginController {
             } else {
                 errorField.setText("Invalid username or password");
             }
-        } else if (mode.equals("Sign Up")) {
-
-            // checks if there are atleast more than 2 characters
-            if(!confirmCharacterPresence) {
-                errorField.setText("Password needs to atleast 2 characters");
-                return;
-            }
-
-            // checks if the password is the correct length
-            if (!confirmLength) {
-                errorField.setText("Password has to be 8 to 255 characters");
-                return;
-            }
-
-            // checks if the password has the right characters
-            if (!confirmCharacter) {
-                errorField.setText("Password needs to have special characters");
-                return;
-            }
-
-            // checks if password has the right number of numbers
-            if (!confirmNumerical) {
-                errorField.setText("Password needs to have 1 to 3 numbers");
-                return;
-            }
-
-            // checks if username has the right amount of characters
-            if (!confirmUsername) {
-                errorField.setText("Username needs to have 1 to 255 characters");
-                return;
-            }
-
-            // checks if password has no semicolon or spaces
-            if (!confirmNoSpaceSemiColon) {
-                errorField.setText("Password can't have any ; or spaces");
-                return;
-            }
-
-            if (DatabaseManager.insertUser(username, password)) {
-                loginStage.close();
-                wordleController.login(username);
+        } else if (mode.equals("Sign Up")){
+            if (!verifyUsernameLength(username)) {
+                errorField.setText("Your username must be 3-50 letters long.");
+            } else if (!verifyPasswordLength(password) || !verifyCharacterPassword(password) || !verifyNumericalPassword(password)
+                    || !noSemiColonSpaceCheck(password) || !verifyCharacterPresence(password)) {
+                errorField.setText("Your password does not meet the requirements");
             } else {
-                errorField.setText("Account with that username already exists");
+                if (DatabaseManager.insertUser(username, password)) {
+                    loginStage.close();
+                    wordleController.login(username);
+                } else {
+                    errorField.setText("Account with that username already exists");
+                }
             }
         }
     }
 
-    /**
-     * method for checking length of password
-     *
-     * @param password the user's password
-     * @return a boolean value
-     */
     public static boolean verifyPasswordLength(String password) {
-
-        // checking if password is between 8 to 255 characters
-        boolean isValid = false;
-        if (password.length() >= 8 && password.length() <= 255) {
-            isValid = true;
-        }
-
-        // return the boolean decision
-        return isValid;
+        return password.length() >= 8 && password.length() <= 255;
     }
-
-
-    /**
-     * method for checking if the username is correct
-     *
-     * @param username the user's username
-     * @return a boolean value
-     */
     public static boolean verifyUsernameLength(String username) {
-
-        // checking if username is upto 255 characters
-        boolean isValid = false;
-        if (username.length() >= 3 && username.length() <= 50) {
-            isValid = true;
-        }
-
-        // reutrning the boolean decision
-        return isValid;
-
+        return username.length() >= 3 && username.length() <= 50;
     }
-
-
-    /**
-     * method for checking for any ; and any spaces
-     *
-     * @param password the password entered by the user
-     * @return the boolean decision
-     */
     private static boolean noSemiColonSpaceCheck(String password) {
-
-        // checking if password had no ; or space
-        boolean isValid = false;
-        if (!password.contains(";") && !password.contains(" ")) {
-            isValid = true;
-        }
-
-        // return the boolean decision
-        return isValid;
+        return !password.contains(";") && !password.contains(" ");
     }
-
-    /**
-     * method for checking special characters in a password
-     *
-     * @param password the user's password
-     * @return a boolean value
-     */
     public static boolean verifyCharacterPassword(String password) {
-
-        // checking if password contains any special characters
-        boolean isValid = false;
-        if (password.matches(".*[^a-zA-Z0-9].*")) {
-            isValid = true;
-        }
-
-        // return the boolean decision
-        return isValid;
-
+        return password.matches(".*[^a-zA-Z0-9].*");
     }
-
-    /**
-     * method for verifying if the numerical requirements are met
-     *
-     * @param password the password from the user
-     * @return a boolean value
-     */
     public static boolean verifyNumericalPassword(String password) {
-
-        // checking number of numerical characters
-        boolean isValid = false;
-        int numCount = 0;
-
-        // using a for loop to count for number of numerical characters
-        for (int i = 0; i < password.length(); i++) {
-            if (Character.isDigit(password.charAt(i))) {
-                numCount++;
+        int count = 0;
+        for (char c : password.toCharArray()) {
+            if (Character.isDigit(c)) {
+                count++;
             }
         }
-
-        // checking if number of numerical characters is between 1 to 3
-        if (numCount >= 3) {
-            isValid = true;
-        }
-
-        // return the boolean decision
-        return isValid;
+        return count >= 3;
     }
-
-
-    /**
-     * method for verifying if there are two or more characters in 
-     * 
-     * @param password the password being entered
-     * @return the boolean decision
-     */
     public static boolean verifyCharacterPresence(String password) {
-
-        boolean isValid = false;
-        int numCount = 0;
-
-        for(int i =0; i < password.length(); i++) {
-            if(Character.isLetter(password.charAt(i))) {
-                numCount++;
+        int count = 0;
+        for (char c : password.toCharArray()) {
+            if (Character.isLetter(c)) {
+                count++;
             }
         }
-
-        if(numCount >= 2) {
-            isValid = true;
-        }
-
-        // return the boolean
-        return isValid;
-
+        return count >= 2;
     }
-
 }

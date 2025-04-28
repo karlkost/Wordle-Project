@@ -239,10 +239,6 @@ public class WordleController {
         //focuses the game so when you press enter it doesn't press the hint button again
         gameGrid.requestFocus();
         if (gameFinished == games.size()) {
-
-            int gamesWon = 0;
-            
-
             newGameButton.setDisable(false);
             getHintButton.setDisable(true);
             openEndGameMenu();

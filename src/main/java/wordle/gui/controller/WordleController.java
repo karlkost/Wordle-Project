@@ -58,6 +58,8 @@ public class WordleController {
     ImageView trophyOne;
 
     private AchievementController achievementController;
+    private boolean secondAchievementBoolean = false;
+
 
     /**
      * How many letters the word is
@@ -112,11 +114,23 @@ public class WordleController {
     }
 
     private void preloadAchievementController() {
+
+        if (achievementController != null) {
+            return;
+        }
+
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/gui/achievements.fxml"));
             Parent pane = loader.load();
-    
             achievementController = loader.getController();
+            System.out.println("in preload()");
+            System.out.println("WordleController got controller → " + achievementController);
+
+
+            Stage achievementStage = new Stage();
+            achievementStage.setScene(new Scene(pane));
+            achievementController.setAchievementStage(achievementStage);
+
             achievementController.setUsername(username);
             achievementController.setWordleController(this);
     
@@ -219,7 +233,9 @@ public class WordleController {
                     } else {
                         
                         if(gamesWon == games.size()) {
-                            if (achievementController != null) {
+                            if (achievementController != null && !secondAchievementBoolean) {
+                                secondAchievementBoolean = true;
+                                System.out.println("Notification Pops!");
                                 achievementController.showSecondAchievement();
                             } else {
                                 System.out.println("AchievementController is not initialized yet.");
@@ -320,6 +336,11 @@ public class WordleController {
         loginButton.setDisable(false);
         statsButton.setDisable(false);
         logoutButton.setVisible(true);
+
+        if (achievementController != null) {
+            achievementController.setUsername(username);
+            achievementController.loadAchievements();
+        }
 
         if (DatabaseManager.isAdmin(username)) {
             adminButton.setVisible(true);
@@ -598,5 +619,10 @@ public class WordleController {
 
     public List<WordleGame> getGames() {
         return games;
+    }
+
+    public boolean secondAchievement() {
+        return secondAchievementBoolean;
+        
     }
 }

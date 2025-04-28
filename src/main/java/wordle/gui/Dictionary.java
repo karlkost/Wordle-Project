@@ -41,7 +41,6 @@ public class Dictionary {
 
             // retrieving the JSON string from the response
             String jsonResponse = response.body();
-            System.out.println(jsonResponse);
 
             // creating a object mapper instance
             ObjectMapper objectMapper = new ObjectMapper();

@@ -27,8 +27,8 @@ public class Launcher extends Application {
             stage.setTitle("Wordle");
             stage.setResizable(false);
             stage.setOnCloseRequest(e -> {
-                DatabaseManager.shutdown(); // Close the database connection
-                Platform.exit(); // Exit all windows and application
+                DatabaseManager.shutdown(); 
+                Platform.exit(); 
             });
             stage.show();
         } catch (IOException e) {

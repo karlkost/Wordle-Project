@@ -27,14 +27,16 @@ public class AchievementController {
     ImageView trophyThree;
 
     private String username;
-
-    
     private Stage achievementStage;
     private WordleController wordleController;
 
     URL url = getClass().getResource("/assets/gold_trophy.png");
     Image achievement = new Image(url.toExternalForm());
     ImageView achievementImageView = new ImageView(new Image(url.toExternalForm()));
+
+    URL urlTwo = getClass().getResource("/assets/gold_trophy_copy.png");
+    Image achievementTwo = new Image(urlTwo.toExternalForm());
+    ImageView achievementImageViewTwo = new ImageView(new Image(urlTwo.toExternalForm()));
 
     public void setWordleController(WordleController wordleController) {
         this.wordleController = wordleController;
@@ -72,6 +74,19 @@ public class AchievementController {
             }
         
         }
+
+        System.out.println("Passed the First One!");
+
+        if (wordleController.secondAchievement()) {
+            if (urlTwo != null) {
+                System.out.println("Reached Here!");
+                trophyTwo.setImage(achievementTwo);
+                System.out.println("Updated Trophy Two Image");
+            } else {
+                System.out.println("Image not found");
+            }
+        }
+        
     }
 
     /**
@@ -98,17 +113,20 @@ public class AchievementController {
      */
     public void showSecondAchievement() {
 
-        achievementImageView.setFitHeight(48);
-        achievementImageView.setFitWidth(48);
+
+        achievementImageViewTwo.setFitHeight(48);
+        achievementImageViewTwo.setFitWidth(48);
 
         
         Notifications.create()
             .title("Achievement 2 Unlocked")
             .text("Congratulations on your Multiple Worlde Win!")
-            .graphic(achievementImageView)
+            .graphic(achievementImageViewTwo)
             .hideAfter(Duration.seconds(3))
             .position(Pos.BOTTOM_RIGHT)
             .show();
+
+        loadAchievements();
 
     }
 

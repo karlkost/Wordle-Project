@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.ChoiceBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Slider?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="331.0" prefWidth="200.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="wordle.gui.controller.SettingsController">
+   <children>
+      <Label alignment="CENTER" prefHeight="17.0" prefWidth="200.0" text="Settings">
+         <font>
+            <Font size="18.0" />
+         </font>
+      </Label>
+      <HBox prefHeight="26.0" prefWidth="200.0">
+         <children>
+            <Label prefHeight="25.0" prefWidth="86.0" text="Word File">
+               <font>
+                  <Font size="16.0" />
+               </font>
+            </Label>
+            <ChoiceBox fx:id="fileChoices" onAction="#updateFile" prefWidth="150.0" />
+         </children>
+      </HBox>
+      <HBox prefHeight="40.0" prefWidth="200.0">
+         <children>
+            <Label prefHeight="25.0" prefWidth="94.0" text="Word Length">
+               <font>
+                  <Font size="16.0" />
+               </font>
+            </Label>
+            <Slider fx:id="wordLengthSlider" blockIncrement="1.0" majorTickUnit="1.0" max="8.0" min="1.0" minorTickCount="0" onMouseReleased="#onWordLengthSet" prefHeight="37.0" prefWidth="109.0" showTickLabels="true" showTickMarks="true" snapToTicks="true" value="5.0" />
+         </children>
+      </HBox>
+      <HBox prefHeight="40.0" prefWidth="200.0">
+         <children>
+            <Label prefHeight="25.0" prefWidth="94.0" text="Guess Count">
+               <font>
+                  <Font size="16.0" />
+               </font>
+            </Label>
+            <Slider fx:id="guessCountSlider" blockIncrement="1.0" majorTickUnit="1.0" max="8.0" min="1.0" minorTickCount="0" onMouseReleased="#onGuessCountSet" prefHeight="37.0" prefWidth="109.0" showTickLabels="true" showTickMarks="true" snapToTicks="true" value="6.0" />
+         </children>
+      </HBox>
+      <HBox prefHeight="40.0" prefWidth="200.0">
+         <children>
+            <Label prefHeight="25.0" prefWidth="94.0" text="Game Count">
+               <font>
+                  <Font size="16.0" />
+               </font>
+            </Label>
+            <Slider fx:id="gameCountSlider" blockIncrement="1.0" majorTickUnit="1.0" max="4.0" min="1.0" minorTickCount="0" onMouseReleased="#onGameCountSet" prefHeight="37.0" prefWidth="109.0" showTickLabels="true" showTickMarks="true" snapToTicks="true" value="1.0" />
+         </children>
+      </HBox>
+      <HBox prefHeight="25.0" prefWidth="200.0">
+         <children>
+            <CheckBox fx:id="darkMode" mnemonicParsing="false" text="Dark Mode">
+               <font>
+                  <Font size="16.0" />
+               </font>
+            </CheckBox>
+         </children>
+      </HBox>
+      <HBox prefHeight="25.0" prefWidth="200.0">
+         <children>
+            <CheckBox mnemonicParsing="false" text="Timed Mode">
+               <font>
+                  <Font size="16.0" />
+               </font>
+            </CheckBox>
+         </children>
+      </HBox>
+      <HBox prefHeight="25.0" prefWidth="200.0">
+         <children>
+            <CheckBox mnemonicParsing="false" text="Ranked Mode">
+               <font>
+                  <Font size="16.0" />
+               </font>
+            </CheckBox>
+         </children>
+      </HBox>
+      <HBox prefHeight="25.0" prefWidth="200.0">
+         <children>
+            <CheckBox mnemonicParsing="false" text="Evil Wordle">
+               <font>
+                  <Font size="16.0" />
+               </font>
+            </CheckBox>
+         </children>
+      </HBox>
+      <HBox prefHeight="25.0" prefWidth="200.0">
+         <children>
+            <CheckBox mnemonicParsing="false" text="Math Mode">
+               <font>
+                  <Font size="16.0" />
+               </font>
+            </CheckBox>
+         </children>
+      </HBox>
+      <HBox prefHeight="25.0" prefWidth="200.0">
+         <children>
+            <CheckBox mnemonicParsing="false" text="Hard Mode">
+               <font>
+                  <Font size="16.0" />
+               </font>
+            </CheckBox>
+         </children>
+      </HBox>
+   </children>
+</VBox>

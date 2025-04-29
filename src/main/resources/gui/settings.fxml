@@ -8,7 +8,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="331.0" prefWidth="200.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="wordle.gui.controller.SettingsController">
+<VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="341.0" prefWidth="200.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="wordle.gui.controller.SettingsController">
    <children>
       <Label alignment="CENTER" prefHeight="17.0" prefWidth="200.0" text="Settings">
          <font>
@@ -76,6 +76,15 @@
       <HBox prefHeight="25.0" prefWidth="200.0">
          <children>
             <CheckBox fx:id="hardModeBox" mnemonicParsing="false" onAction="#setHardMode" text="Hard Mode">
+               <font>
+                  <Font size="16.0" />
+               </font>
+            </CheckBox>
+         </children>
+      </HBox>
+      <HBox prefHeight="100.0" prefWidth="200.0">
+         <children>
+            <CheckBox fx:id="harderModeBox" mnemonicParsing="false" onAction="#setHarderMode" text="Harder Mode">
                <font>
                   <Font size="16.0" />
                </font>

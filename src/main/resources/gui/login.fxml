@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
+
+<VBox alignment="CENTER" prefHeight="521.0" prefWidth="329.0" spacing="20" style="-fx-background-color: #f0f4f8; -fx-padding: 30; -fx-border-radius: 5; -fx-background-radius: 10; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.2), 10,0,0,4);" xmlns="http://javafx.com/javafx/11.0.14-internal" xmlns:fx="http://javafx.com/fxml/1" fx:controller="wordle.gui.controller.LoginController">
+   <Label style="-fx-font-size: 24px; -fx-text-fill: #333;" text="Welcome to Wordle!" />
+   <Label fx:id="errorField" alignment="CENTER" contentDisplay="CENTER" focusTraversable="false" prefHeight="50.0" prefWidth="272.0" style="-fx-text-fill: red;" wrapText="true">
+      <font>
+         <Font size="12.5" />
+      </font>
+   </Label>
+   <VBox alignment="CENTER" spacing="10">
+      <Label style="-fx-font-size: 16px; -fx-text-fill: #555;" text="Username" />
+      <TextField fx:id="usernameField" onKeyPressed="#onEnter" promptText="Username" style="-fx-background-radius: 8; -fx-border-radius: 8; -fx-padding: 8;" />
+      <Label style="-fx-font-size: 16px; -fx-text-fill: #555;" text="Password" />
+      <PasswordField fx:id="passwordField" onKeyPressed="#onEnter" promptText="Password" style="-fx-background-radius: 8; -fx-border-radius: 8; -fx-padding: 8;" />
+      <VBox fx:id="requirementsBox" managed="false" spacing="5" style="-fx-background-color: white; -fx-border-color: #ccc; -fx-border-radius: 5; -fx-background-radius: 5; -fx-padding: 10;" visible="false">
+         <Label fx:id="lengthReq" text="At least 8 characters" />
+         <Label fx:id="letterReq" text="At least 2 letters" />
+         <Label fx:id="specialCharReq" text="At least one special character" />
+         <Label fx:id="numberReq" text="At least 3 numbers" />
+         <Label fx:id="noSpaceReq" text="No spaces or semicolons" />
+      </VBox>
+   </VBox>
+   <HBox alignment="CENTER" spacing="10">
+      <Button fx:id="loginButton" onAction="#onLoginClicked" style="-fx-background-color: #0077cc; -fx-text-fill: white; -fx-font-size: 14px; -fx-background-radius: 8;-fx-cursor: hand;" text="Login" />
+      <Button onMouseClicked="#switchMode" style="-fx-background-color: lightgray; -fx-text-fill:#333;-fx-font-size:14px; -fx-background-radius:8; -fx-cursor:hand" text="Sign Up" />
+   </HBox>
+</VBox>

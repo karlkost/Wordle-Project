@@ -6,7 +6,6 @@
  */
 package wordle.database;
 
-import javafx.scene.input.KeyEvent;
 import wordle.database.records.*;
 import wordle.game.mode.GameMode;
 
@@ -65,7 +64,7 @@ public class DatabaseManager {
      * @param gameModes the game modes played
      * @param keyEvents the key events that occurred during the game
      */
-    public static void saveStats(String username, String word, String[] guesses, List<GameMode> gameModes, List<Object[]> keyEvents) {
+    public static void saveStats(String username, String word, String[] guesses, List<GameMode> gameModes, List<Object[]> keyEvents, long elapsedTime) {
         EXECUTOR.submit(() -> { // todo could update to async in between saves
             try (Connection connection = connect()) {
                 int userId = getUserId(connection, username);
@@ -102,6 +101,10 @@ public class DatabaseManager {
                 }
 
                 saveKeyEvents(connection, gameId, keyEvents);
+
+                if (elapsedTime > 0) {
+                    saveElapsedTime(connection, gameId, elapsedTime);
+                }
             } catch (SQLException e) {
                 System.out.println("Failed to connect to the database: " + e.getMessage());
             }
@@ -682,7 +685,7 @@ public class DatabaseManager {
      */
     private static List<GameStat> getRecentGames(Connection connection, int limit) {
         List<GameStat> games = new ArrayList<>();
-        String sql = "SELECT g.game_id, u.username, w.word, g.game_mode, g.word_length, g.max_guesses, g.game_won, g.game_date " +
+        String sql = "SELECT g.game_id, u.username, w.word, g.game_mode, g.word_length, g.max_guesses, g.guesses_made, g.game_won, g.elapsed_time, g.game_date " +
                 "FROM games g " +
                 "JOIN users u ON g.user_id = u.user_id " +
                 "JOIN words w ON g.word_id = w.word_id " +
@@ -698,12 +701,14 @@ public class DatabaseManager {
                 String gameMode = rs.getString("game_mode");
                 int wordLength = rs.getInt("word_length");
                 int maxGuesses = rs.getInt("max_guesses");
-                Boolean gameWon = (Boolean) rs.getObject("game_won");
+                int guessesMade = rs.getInt("guesses_made");
+                boolean gameWon = rs.getBoolean("game_won");
+                double elapsedTime = rs.getDouble("elapsed_time");
                 Timestamp gameDate = rs.getTimestamp("game_date");
 
                 List<GameGuessStat> guesses = getGuessesForGame(connection, gameId);
 
-                games.add(new GameStat(gameId, username, word, gameMode, wordLength, maxGuesses, gameWon, gameDate, guesses));
+                games.add(new GameStat(gameId, username, word, gameMode, wordLength, maxGuesses, guessesMade, gameWon, elapsedTime, gameDate, guesses));
             }
         } catch (SQLException e) {
             System.out.println("Error retrieving recent games: " + e.getMessage());
@@ -1007,7 +1012,7 @@ public class DatabaseManager {
      */
     private static List<GameStat> getRecentGames(Connection connection, String username, int limit) {
         List<GameStat> games = new ArrayList<>();
-        String query = "SELECT g.game_id, u.username, w.word, g.game_mode, g.word_length, g.max_guesses, g.game_won, g.game_date " +
+        String query = "SELECT g.game_id, u.username, w.word, g.game_mode, g.word_length, g.max_guesses, g.guesses_made, g.game_won, g.elapsed_time, g.game_date " +
                 "FROM games g " +
                 "JOIN users u ON g.user_id = u.user_id " +
                 "JOIN words w ON g.word_id = w.word_id " +
@@ -1025,10 +1030,12 @@ public class DatabaseManager {
                 String gameMode = rs.getString("game_mode");
                 int wordLength = rs.getInt("word_length");
                 int maxGuesses = rs.getInt("max_guesses");
-                Boolean gameWon = rs.getBoolean("game_won");
+                int guessesMade = rs.getInt("guesses_made");
+                boolean gameWon = rs.getBoolean("game_won");
+                double elapsedTime = rs.getDouble("elapsed_time");
                 Timestamp gameDate = rs.getTimestamp("game_date");
                 List<GameGuessStat> guesses = getGuessesForGame(connection, gameId);
-                games.add(new GameStat(gameId, gameUsername, word, gameMode, wordLength, maxGuesses, gameWon, gameDate, guesses));
+                games.add(new GameStat(gameId, gameUsername, word, gameMode, wordLength, maxGuesses, guessesMade, gameWon, elapsedTime, gameDate, guesses));
             }
         } catch (SQLException e) {
             System.out.println("Error getting recent games for user: " + e.getMessage());
@@ -1181,5 +1188,16 @@ public class DatabaseManager {
             System.out.println("Error retrieving key logs: " + e.getMessage());
         }
         return keyLogs;
+    }
+
+    private static void saveElapsedTime(Connection connection, int gameId, long elapsedTime) {
+        String insertElapsedTimeSQL = "UPDATE games SET elapsed_time = ? WHERE game_id = ?";
+        try (PreparedStatement stmt = connection.prepareStatement(insertElapsedTimeSQL)) {
+            stmt.setDouble(1, elapsedTime / 1000.0); // Convert milliseconds to seconds
+            stmt.setInt(2, gameId);
+            stmt.executeUpdate();
+        } catch (SQLException e) {
+            System.out.println("Error saving elapsed time: " + e.getMessage());
+        }
     }
 }

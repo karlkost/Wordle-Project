@@ -39,7 +39,7 @@ CREATE TABLE games (
     max_guesses INT NOT NULL,
     guesses_made INT DEFAULT 0,
     game_won BOOLEAN DEFAULT NULL,
-    elapsed_time INT DEFAULT NULL,
+    elapsed_time DOUBLE DEFAULT NULL,
     game_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 

@@ -61,6 +61,8 @@ public class WordleGame {
 
     private boolean gameWon = false;
 
+    private long elapsedTime;
+
     //TURN ON IF YOU WANT TO PRINT THE WORD
     private final boolean DEBUG = true;
 
@@ -83,6 +85,7 @@ public class WordleGame {
         this.wordDatabase = wordDatabase;
         this.keyEvents = new ArrayList<>();
         this.gameModes = gameModes;
+        this.elapsedTime = 0;
 
         wordValidator = new WordValidator();
         referenceWordHints = new HashMap<>();
@@ -187,7 +190,7 @@ public class WordleGame {
                     }
                 }
                 if (saveStats) {
-                    DatabaseManager.saveStats(username, wordValidator.getReferenceWord(), wordleGrid.getGuesses(), gameModes, keyEvents);
+                    DatabaseManager.saveStats(username, wordValidator.getReferenceWord(), wordleGrid.getGuesses(), gameModes, keyEvents, elapsedTime);
                 }
             }
         }
@@ -332,5 +335,9 @@ public class WordleGame {
         wordValidator.setReferenceWord(referenceWord);
         referenceWordHints.clear();
         createHints(referenceWord);
+    }
+
+    public void setElapsedTime(long elapsedTime) {
+        this.elapsedTime = elapsedTime;
     }
 }

@@ -89,6 +89,7 @@ public class WordleController {
     private long startTime;
     private boolean stopwatchStarted = false;
     private boolean timedMode = false;
+    boolean gameOver = false;
 
 
     private final List<WordleGame> games;
@@ -118,6 +119,8 @@ public class WordleController {
         if (games.size() + count < 1) {
             throw new IllegalArgumentException();
         }
+
+        gameOver = false;
 
         keyBox.getChildren().clear();
         boolean enableKeyboard = true;
@@ -189,7 +192,7 @@ public class WordleController {
      */
     @FXML
     private void onKeyPressed(KeyEvent keyEvent) {
-        if(!stopwatchStarted && timedMode) {
+        if(!stopwatchStarted && timedMode && !gameOver) {
             stopwatchStarted = true;
             startTimer();
         }
@@ -201,6 +204,9 @@ public class WordleController {
             if (code.isLetterKey()) {
                 game.addLetter(code.toString());
             } else if (code == KeyCode.ENTER) {
+                if (timedMode) {
+                    game.setElapsedTime(System.currentTimeMillis() - startTime);
+                }
                 game.enter(gameIndex);
 
                 if (game.isGameOver()) {
@@ -216,6 +222,7 @@ public class WordleController {
         // focuses the game so when you press enter it doesn't press the hint button again
         gameGrid.requestFocus();
         if (gameFinished == games.size()) {
+            gameOver = true;
             stopTimer();
             newGameButton.setDisable(false);
             getHintButton.setDisable(true);
@@ -241,6 +248,9 @@ public class WordleController {
             if (letter.length() == 1 && Character.isLetter(letter.charAt(0))) {
                 game.addLetter(letter);
             } else if (letter.equals("ENTER")) {
+                if (timedMode) {
+                    game.setElapsedTime(System.currentTimeMillis() - startTime);
+                }
                 game.enter(gameIndex);
 
                 if (game.isGameOver()) {
@@ -251,9 +261,13 @@ public class WordleController {
             }
         }
 
+        gameGrid.requestFocus();
         if (gameFinished == games.size()) {
+            gameOver = true;
+            stopTimer();
             newGameButton.setDisable(false);
             getHintButton.setDisable(true);
+            openEndGameMenu();
         }
     }
 
@@ -486,6 +500,9 @@ public class WordleController {
         addWordleGame(0);
         getHintButton.setDisable(false);
         newGameButton.setDisable(true);
+        if (timedMode) {
+            stopWatch.setText("00:00:00");
+        }
     }
 
     public int getWordLength() {

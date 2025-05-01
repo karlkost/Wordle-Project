@@ -21,6 +21,8 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import wordle.WordleGame;
+import wordle.ai.AISolution;
+import wordle.ai.BetterAI;
 import wordle.database.DatabaseManager;
 import wordle.database.WordDatabase;
 import wordle.gui.ui.KeyboardTile;
@@ -329,6 +331,8 @@ public class WordleController {
 
     @FXML
     private void openSettingsMenu() {
+        AISolution ai = new BetterAI(this, games);
+        ai.run(100);
         Stage settingsStage = new Stage();
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/gui/settings.fxml"));

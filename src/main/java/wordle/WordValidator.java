@@ -10,6 +10,7 @@ package wordle;
 import wordle.gui.ui.TileState;
 
 import java.util.HashMap;
+import java.util.Map;
 
 /**
  * Course SWE2710-141
@@ -46,12 +47,13 @@ public class WordValidator {
     /**
      * Removes coloring of duplicate letters if only one occurrence is found in the reference word
      *
+     *
      * @param userWord - word user guessed
      * @param originalStates - Array of states for each letter in the word
      * @return corrected states for each letter in the word
      */
     private TileState[] checkDuplicates(String userWord, TileState[] originalStates) {
-        HashMap<Character, Integer> letterCounts = new HashMap<>();
+        Map<Character, Integer> letterCounts = new HashMap<>();
         for (char c : referenceWord.toCharArray()) {
             if (letterCounts.containsKey(c)) {
                 letterCounts.put(c, letterCounts.get(c) + 1);

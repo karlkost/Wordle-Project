@@ -586,6 +586,4 @@ public class WordleController {
         int miliseconds = (int) (miliSecondsElapsed % 1000);
         return String.format("%02d:%02d:%02d", minutes, seconds, miliseconds);
     }
-
-    // todo pass in elapsped time when enter is clicked before the win and pass that into save stats
 }

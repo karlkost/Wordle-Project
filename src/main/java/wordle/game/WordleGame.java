@@ -340,4 +340,8 @@ public class WordleGame {
     public void setElapsedTime(long elapsedTime) {
         this.elapsedTime = elapsedTime;
     }
+
+    public int getNumHints() {
+        return numHints;
+    }
 }

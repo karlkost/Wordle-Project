@@ -464,7 +464,6 @@ public class WordleController {
     }
 
     public void getHint() {
-        // TODO hint button should be disabled once they are out of hints
         int randomGame = new Random().nextInt(games.size());
         WordleGame game = games.get(randomGame);
 
@@ -492,6 +491,17 @@ public class WordleController {
                     game.addLetterAtPosition(letter, position);
                 }
             }
+        }
+
+        boolean outOfHints = true;
+        for (WordleGame game1 : games) {
+            if (game1.getNumHints() > 0) {
+                outOfHints = false;
+            }
+        }
+
+        if (outOfHints) {
+            getHintButton.setDisable(true);
         }
     }
 

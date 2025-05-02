@@ -501,6 +501,7 @@ public class WordleController {
         for (WordleGame game1 : games) {
             if (game1.getNumHints() > 0) {
                 outOfHints = false;
+                break;
             }
         }
 

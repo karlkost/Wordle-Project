@@ -59,6 +59,8 @@ public class WordleController {
     private Button logoutButton;
     @FXML
     private Label stopWatch;
+    @FXML
+    private Stage endGameStage;
 
     /**
      * How many letters the word is
@@ -405,7 +407,7 @@ public class WordleController {
      * Displays the end game menu
      */
     private void openEndGameMenu() {
-        Stage endGameStage = new Stage();
+        endGameStage = new Stage();
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/gui/endscreen.fxml"));
             Parent pane = loader.load();
@@ -512,6 +514,9 @@ public class WordleController {
         newGameButton.setDisable(true);
         if (timedMode) {
             stopWatch.setText("00:00:00");
+        }
+        if (endGameStage != null) {
+            endGameStage.close();
         }
     }
 

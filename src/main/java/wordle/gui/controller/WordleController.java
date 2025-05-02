@@ -19,6 +19,7 @@ import javafx.animation.Timeline;
 
 import java.io.IOException;
 import java.util.*;
+
 import javafx.util.Duration;
 
 import javafx.scene.layout.HBox;
@@ -412,9 +413,9 @@ public class WordleController {
             EndScreenController controller = loader.getController();
             controller.setWordleController(this);
             controller.getWordleGames(games);
+            controller.setGameCount(games.size());
             controller.setEndGameStage(endGameStage);
             endGameStage.setScene(new Scene(pane));
-            controller.endGameScreen();
             endGameStage.setResizable(false);
             endGameStage.setAlwaysOnTop(true);
             endGameStage.show();

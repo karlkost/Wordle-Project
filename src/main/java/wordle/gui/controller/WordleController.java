@@ -35,7 +35,6 @@ import wordle.gui.ui.KeyboardTile;
 import wordle.gui.ui.WordleKeyboard;
 
 
-
 public class WordleController {
 
     @FXML
@@ -422,18 +421,6 @@ public class WordleController {
         } catch (IOException e) {
             System.out.println("There was an error with the End Game FXML file.");
         }
-    }
-
-    private List<String> getReferenceWords() {
-        List<String> referenceWords = new ArrayList<>();
-        for (WordleGame game : games) {
-            referenceWords.add(game.getReferenceWord());
-        }
-        return referenceWords;
-    }
-
-    public List<String> getWordsForGame() {
-        return getReferenceWords();
     }
 
     public void addReferenceWordQueue(List<String> words) {

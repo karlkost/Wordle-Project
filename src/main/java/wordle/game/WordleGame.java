@@ -310,6 +310,10 @@ public class WordleGame {
         if (correctTiles == wordLength) {
             gameWon = true;
         }
+
+        if (referenceWordHints.isEmpty()) {
+            numHints = 0;
+        }
     }
 
     public String getReferenceWord() {

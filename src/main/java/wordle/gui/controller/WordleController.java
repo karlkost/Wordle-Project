@@ -208,7 +208,7 @@ public class WordleController {
                     game.setElapsedTime(System.currentTimeMillis() - startTime);
                 }
                 game.enter(gameIndex);
-
+                checkHintsRemaining();
                 if (game.isGameOver()) {
                     gameFinished++;
                 }
@@ -252,7 +252,7 @@ public class WordleController {
                     game.setElapsedTime(System.currentTimeMillis() - startTime);
                 }
                 game.enter(gameIndex);
-
+                checkHintsRemaining();
                 if (game.isGameOver()) {
                     gameFinished++;
                 }
@@ -493,6 +493,10 @@ public class WordleController {
             }
         }
 
+        checkHintsRemaining();
+    }
+
+    private void checkHintsRemaining() {
         boolean outOfHints = true;
         for (WordleGame game1 : games) {
             if (game1.getNumHints() > 0) {

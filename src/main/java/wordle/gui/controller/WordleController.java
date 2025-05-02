@@ -19,6 +19,7 @@ import javafx.animation.Timeline;
 
 import java.io.IOException;
 import java.util.*;
+
 import javafx.util.Duration;
 
 import javafx.scene.layout.HBox;
@@ -32,7 +33,6 @@ import wordle.game.mode.StandardMode;
 import wordle.game.mode.TimedMode;
 import wordle.gui.ui.KeyboardTile;
 import wordle.gui.ui.WordleKeyboard;
-
 
 
 public class WordleController {
@@ -210,7 +210,7 @@ public class WordleController {
                     game.setElapsedTime(System.currentTimeMillis() - startTime);
                 }
                 game.enter(gameIndex);
-
+                checkHintsRemaining();
                 if (game.isGameOver()) {
                     gameFinished++;
                 }
@@ -254,7 +254,7 @@ public class WordleController {
                     game.setElapsedTime(System.currentTimeMillis() - startTime);
                 }
                 game.enter(gameIndex);
-
+                checkHintsRemaining();
                 if (game.isGameOver()) {
                     gameFinished++;
                 }
@@ -414,27 +414,15 @@ public class WordleController {
             EndScreenController controller = loader.getController();
             controller.setWordleController(this);
             controller.getWordleGames(games);
+            controller.setGameCount(games.size());
             controller.setEndGameStage(endGameStage);
             endGameStage.setScene(new Scene(pane));
-            controller.endGameScreen();
             endGameStage.setResizable(false);
             endGameStage.setAlwaysOnTop(true);
             endGameStage.show();
         } catch (IOException e) {
             System.out.println("There was an error with the End Game FXML file.");
         }
-    }
-
-    private List<String> getReferenceWords() {
-        List<String> referenceWords = new ArrayList<>();
-        for (WordleGame game : games) {
-            referenceWords.add(game.getReferenceWord());
-        }
-        return referenceWords;
-    }
-
-    public List<String> getWordsForGame() {
-        return getReferenceWords();
     }
 
     public void addReferenceWordQueue(List<String> words) {
@@ -495,10 +483,15 @@ public class WordleController {
             }
         }
 
+        checkHintsRemaining();
+    }
+
+    private void checkHintsRemaining() {
         boolean outOfHints = true;
         for (WordleGame game1 : games) {
             if (game1.getNumHints() > 0) {
                 outOfHints = false;
+                break;
             }
         }
 

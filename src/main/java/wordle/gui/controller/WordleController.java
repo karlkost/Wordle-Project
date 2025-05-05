@@ -85,7 +85,7 @@ public class WordleController {
     private WordDatabase wordDatabase;
     private String fileName;
 
-    private final List<GameMode> gameModes;
+    private List<GameMode> gameModes;
 
     private Timeline timeline;
     private long startTime;
@@ -525,22 +525,18 @@ public class WordleController {
         return games;
     }
 
-    public void addGameMode(GameMode gameMode) {
-        gameModes.add(gameMode);
-        addWordleGame(0);
-        if (gameMode instanceof TimedMode) {
+    public void setGameModes(List<GameMode> gameModes) {
+        this.gameModes = gameModes;
+        boolean hasTimedMode = gameModes.stream()
+                .anyMatch(mode -> mode instanceof TimedMode);
+        if (hasTimedMode) {
             enableTimedMode();
-        }
-    }
-
-    public void removeGameMode(GameMode gameMode) {
-        gameModes.remove(gameMode);
-        addWordleGame(0);
-        if (gameMode instanceof TimedMode) {
+        } else {
             timedMode = false;
             stopTimer();
             stopWatch.setText("");
         }
+        addWordleGame(0);
     }
 
     private void enableTimedMode() {

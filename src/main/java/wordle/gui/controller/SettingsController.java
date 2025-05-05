@@ -117,24 +117,16 @@ public class SettingsController {
             gameCount += amount;
 
             if (gameCount == 1) {
-                removeMultiMode();
-                wordleController.addGameMode(new StandardMode());
+                gameModes.removeIf(gameMode -> gameMode instanceof MultiMode);
+                if (gameModes.isEmpty()) {
+                    gameModes.add(new StandardMode());
+                }
             } else {
-                removeMultiMode();
-                removeStandardMode();
-                wordleController.addGameMode(new MultiMode(gameCount));
+                gameModes.removeIf(gameMode -> gameMode instanceof MultiMode);
+                gameModes.removeIf(gameMode -> gameMode instanceof StandardMode);
+                gameModes.add(new MultiMode(gameCount));
             }
-        }
-    }
-
-    private void removeMultiMode() {
-        boolean removed = false;
-        for (int i = 0 ; !removed && i < gameModes.size(); i++) {
-            GameMode gameMode = gameModes.get(i);
-            if (gameMode instanceof MultiMode) {
-                wordleController.removeGameMode(gameMode);
-                removed = true;
-            }
+            wordleController.setGameModes(gameModes);
         }
     }
 
@@ -163,95 +155,60 @@ public class SettingsController {
     @FXML
     private void setPracticeMode() {
         if (practiceModeBox.isSelected()) {
-            removeStandardMode();
-            wordleController.addGameMode(new PracticeMode());
+            gameModes.removeIf(gameMode -> gameMode instanceof StandardMode);
+            gameModes.add(new PracticeMode());
         } else {
-            boolean removed = false;
-            for (int i = 0 ; !removed && i < gameModes.size(); i++) {
-                GameMode gameMode = gameModes.get(i);
-                if (gameMode instanceof PracticeMode) {
-                    wordleController.removeGameMode(gameMode);
-                    removed = true;
-                }
+            gameModes.removeIf(gameMode -> gameMode instanceof PracticeMode);
+            if (gameModes.isEmpty()) {
+                gameModes.add(new StandardMode());
             }
-            wordleController.addGameMode(new StandardMode());
         }
+        wordleController.setGameModes(gameModes);
     }
 
     @FXML
     private void setHardMode() {
         if (hardModeBox.isSelected()) {
-            removeStandardMode();
-            wordleController.addGameMode(new HardMode());
+            gameModes.removeIf(gameMode -> gameMode instanceof StandardMode);
+            gameModes.removeIf(gameMode -> gameMode instanceof HarderMode);
             harderModeBox.setSelected(false);
-            removeHarderMode();
+            gameModes.add(new HardMode());
         } else {
-            removeHardMode();
-            wordleController.addGameMode(new StandardMode());
-        }
-    }
-
-    private void removeStandardMode() {
-        boolean removed = false;
-        for (int i = 0 ; !removed && i < gameModes.size(); i++) {
-            GameMode gameMode = gameModes.get(i);
-            if (gameMode instanceof StandardMode) {
-                wordleController.removeGameMode(gameMode);
-                removed = true;
+            gameModes.removeIf(gameMode -> gameMode instanceof HardMode);
+            if (gameModes.isEmpty()) {
+                gameModes.add(new StandardMode());
             }
         }
-    }
-
-    private void removeHardMode() {
-        boolean removed = false;
-        for (int i = 0 ; !removed && i < gameModes.size(); i++) {
-            GameMode gameMode = gameModes.get(i);
-            if (gameMode instanceof HardMode) {
-                wordleController.removeGameMode(gameMode);
-                removed = true;
-            }
-        }
-    }
-
-    @FXML
-    private void setTimedMode() {
-        if (timedModeBox.isSelected()) {
-            removeStandardMode();
-            wordleController.addGameMode(new TimedMode());
-        } else {
-            boolean removed = false;
-            for (int i = 0 ; !removed && i < gameModes.size(); i++) {
-                GameMode gameMode = gameModes.get(i);
-                if (gameMode instanceof TimedMode) {
-                    wordleController.removeGameMode(gameMode);
-                    removed = true;
-                }
-            }
-            wordleController.addGameMode(new StandardMode());
-        }
-    }
-
-    private void removeHarderMode() {
-        boolean removed = false;
-        for (int i = 0 ; !removed && i < gameModes.size(); i++) {
-            GameMode gameMode = gameModes.get(i);
-            if (gameMode instanceof HarderMode) {
-                wordleController.removeGameMode(gameMode);
-                removed = true;
-            }
-        }
+        wordleController.setGameModes(gameModes);
     }
 
     @FXML
     private void setHarderMode() {
         if (harderModeBox.isSelected()) {
-            removeStandardMode();
-            wordleController.addGameMode(new HarderMode());
+            gameModes.removeIf(gameMode -> gameMode instanceof StandardMode);
+            gameModes.removeIf(gameMode -> gameMode instanceof HardMode);
             hardModeBox.setSelected(false);
-            removeHardMode();
+            gameModes.add(new HarderMode());
         } else {
-            removeHarderMode();
-            wordleController.addGameMode(new StandardMode());
+            gameModes.removeIf(gameMode -> gameMode instanceof HarderMode);
+            if (gameModes.isEmpty()) {
+                gameModes.add(new StandardMode());
+            }
         }
+        wordleController.setGameModes(gameModes);
+    }
+
+    @FXML
+    private void setTimedMode() {
+        if (timedModeBox.isSelected()) {
+            gameModes.removeIf(gameMode -> gameMode instanceof StandardMode);
+            gameModes.add(new TimedMode());
+        } else {
+            gameModes.removeIf(gameMode -> gameMode instanceof TimedMode);
+            if (gameModes.isEmpty()) {
+                gameModes.add(new StandardMode());
+            }
+        }
+        wordleController.setGameModes(gameModes);
     }
 }

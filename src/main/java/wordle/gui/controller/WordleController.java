@@ -10,38 +10,26 @@ import java.util.List;
 import java.util.Queue;
 import java.util.Random;
 
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
-<<<<<<< HEAD
-import javafx.scene.image.ImageView;
-=======
 import javafx.scene.control.Label;
->>>>>>> dev
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.GridPane;
-<<<<<<< HEAD
-=======
-import javafx.animation.KeyFrame;
-import javafx.animation.Timeline;
-
-import java.io.IOException;
-import java.util.*;
-
-import javafx.util.Duration;
-
->>>>>>> dev
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
-import wordle.game.WordleGame;
+import javafx.util.Duration;
 import wordle.database.DatabaseManager;
 import wordle.database.WordDatabase;
+import wordle.game.WordleGame;
 import wordle.game.mode.GameMode;
 import wordle.game.mode.StandardMode;
 import wordle.game.mode.TimedMode;
@@ -73,15 +61,7 @@ public class WordleController {
     @FXML
     private Button logoutButton;
     @FXML
-<<<<<<< HEAD
-    ImageView trophyOne;
-
-    private AchievementController achievementController;
-    private boolean secondAchievementBoolean = false;
-
-=======
     private Label stopWatch;
->>>>>>> dev
 
     /**
      * How many letters the word is
@@ -119,6 +99,10 @@ public class WordleController {
     private final Queue<String> referenceWordQueue;
     private boolean queueIsEmpty;
     private boolean achievementOneFlag = false;
+    private AchievementController achievementController;
+    private boolean secondAchievementBoolean = false;
+
+
 
 
     public WordleController() {
@@ -293,7 +277,6 @@ public class WordleController {
                                 System.out.println("AchievementController is not initialized yet.");
                             }
                         }
-                        
                     }
                     gameFinished++;
                 }
@@ -353,41 +336,8 @@ public class WordleController {
 
         gameGrid.requestFocus();
         if (gameFinished == games.size()) {
-<<<<<<< HEAD
-
-            int gamesWon = 0;
-
-            for (WordleGame game : games) {
-                if(game.isGameWon()) {
-                    gamesWon++;
-                    
-                }
-            }
-
-            if(gamesWon == 1) {
-                if (achievementController != null) {
-                    achievementController.showFirstAchievement();
-                } else {
-                    System.out.println("AchievementController is not initialized yet.");
-                }
-            } else {
-
-                if(gamesWon == games.size()) {
-                    if (achievementController != null) {
-                        achievementController.showSecondAchievement();
-                    } else {
-                        System.out.println("AchievementController is not initialized yet.");
-                    }
-                }
-                
-            }
-
-
-
-=======
             gameOver = true;
             stopTimer();
->>>>>>> dev
             newGameButton.setDisable(false);
             getHintButton.setDisable(true);
             openEndGameMenu();
@@ -651,11 +601,6 @@ public class WordleController {
         return games;
     }
 
-<<<<<<< HEAD
-    public boolean secondAchievement() {
-        return secondAchievementBoolean;
-        
-=======
     public void addGameMode(GameMode gameMode) {
         gameModes.add(gameMode);
         addWordleGame(0);
@@ -714,6 +659,9 @@ public class WordleController {
         int seconds = (int) ((miliSecondsElapsed % 60000) / 1000);
         int miliseconds = (int) (miliSecondsElapsed % 1000);
         return String.format("%02d:%02d:%02d", minutes, seconds, miliseconds);
->>>>>>> dev
+    }
+
+    public boolean secondAchievement() {
+        return secondAchievementBoolean;
     }
 }

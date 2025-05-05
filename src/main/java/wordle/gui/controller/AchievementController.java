@@ -23,8 +23,6 @@ public class AchievementController {
     @FXML
     ImageView trophyTwo;
 
-    @FXML
-    ImageView trophyThree;
 
     private String username;
     private Stage achievementStage;
@@ -77,6 +75,7 @@ public class AchievementController {
 
         System.out.println("Passed the First One!");
 
+
         if (wordleController.secondAchievement()) {
             if (urlTwo != null) {
                 System.out.println("Reached Here!");
@@ -86,6 +85,7 @@ public class AchievementController {
                 System.out.println("Image not found");
             }
         }
+
         
     }
 

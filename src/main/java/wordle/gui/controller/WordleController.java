@@ -525,6 +525,20 @@ public class WordleController {
         return games;
     }
 
+    public void addMultiModes(List<GameMode> gameModes, int gameCount) {
+        this.gameModes = gameModes;
+        boolean hasTimedMode = gameModes.stream()
+                .anyMatch(mode -> mode instanceof TimedMode);
+        if (hasTimedMode) {
+            enableTimedMode();
+        } else {
+            timedMode = false;
+            stopTimer();
+            stopWatch.setText("");
+        }
+        addWordleGame(gameCount);
+    }
+
     public void setGameModes(List<GameMode> gameModes) {
         this.gameModes = gameModes;
         boolean hasTimedMode = gameModes.stream()

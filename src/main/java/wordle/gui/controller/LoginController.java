@@ -69,7 +69,7 @@ public class LoginController {
      */
     private void setValidRequirement(Label requirement, boolean valid) {
         String base = (String)requirement.getUserData();
-        requirement.setText((valid ? "\u2713 " : "\u2717 ") + base);
+        requirement.setText((valid ? "✓ " : "✗ ") + base);
         requirement.setTextFill(valid ? Color.GREEN : Color.RED);
     }
 

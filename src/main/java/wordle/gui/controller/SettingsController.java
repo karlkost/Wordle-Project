@@ -113,7 +113,6 @@ public class SettingsController {
         int value = (int) gameCountSlider.getValue();
         if (gameCount != value) {
             int amount = value - gameCount;
-            wordleController.addWordleGame(amount);
             gameCount += amount;
 
             if (gameCount == 1) {
@@ -126,7 +125,7 @@ public class SettingsController {
                 gameModes.removeIf(gameMode -> gameMode instanceof StandardMode);
                 gameModes.add(new MultiMode(gameCount));
             }
-            wordleController.setGameModes(gameModes);
+            wordleController.addMultiModes(gameModes, amount);
         }
     }
 

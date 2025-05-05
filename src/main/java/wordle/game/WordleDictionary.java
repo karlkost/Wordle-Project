@@ -78,7 +78,6 @@ public class WordleDictionary {
                 }
 
             } catch (IOException | InterruptedException exception) {
-                System.out.println(exception.getMessage());
                 def = "No Definition Available!";
             }
             return def;

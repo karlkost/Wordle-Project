@@ -8,7 +8,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="331.0" prefWidth="200.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="wordle.gui.controller.SettingsController">
+<VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="341.0" prefWidth="200.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="wordle.gui.controller.SettingsController">
    <children>
       <Label alignment="CENTER" prefHeight="17.0" prefWidth="200.0" text="Settings">
          <font>
@@ -66,7 +66,7 @@
       </HBox>
       <HBox prefHeight="25.0" prefWidth="200.0">
          <children>
-            <CheckBox mnemonicParsing="false" text="Timed Mode">
+            <CheckBox fx:id="timedModeBox" mnemonicParsing="false" onAction="#setTimedMode" text="Timed Mode">
                <font>
                   <Font size="16.0" />
                </font>
@@ -75,7 +75,16 @@
       </HBox>
       <HBox prefHeight="25.0" prefWidth="200.0">
          <children>
-            <CheckBox mnemonicParsing="false" text="Ranked Mode">
+            <CheckBox fx:id="hardModeBox" mnemonicParsing="false" onAction="#setHardMode" text="Hard Mode">
+               <font>
+                  <Font size="16.0" />
+               </font>
+            </CheckBox>
+         </children>
+      </HBox>
+      <HBox prefHeight="100.0" prefWidth="200.0">
+         <children>
+            <CheckBox fx:id="harderModeBox" mnemonicParsing="false" onAction="#setHarderMode" text="Harder Mode">
                <font>
                   <Font size="16.0" />
                </font>
@@ -84,7 +93,7 @@
       </HBox>
       <HBox prefHeight="25.0" prefWidth="200.0">
          <children>
-            <CheckBox mnemonicParsing="false" text="Evil Wordle">
+            <CheckBox fx:id="rankedModeBox" mnemonicParsing="false" text="Ranked Mode">
                <font>
                   <Font size="16.0" />
                </font>
@@ -93,7 +102,7 @@
       </HBox>
       <HBox prefHeight="25.0" prefWidth="200.0">
          <children>
-            <CheckBox mnemonicParsing="false" text="Math Mode">
+            <CheckBox fx:id="evilWordleBox" mnemonicParsing="false" text="Evil Wordle">
                <font>
                   <Font size="16.0" />
                </font>
@@ -102,7 +111,7 @@
       </HBox>
       <HBox prefHeight="25.0" prefWidth="200.0">
          <children>
-            <CheckBox mnemonicParsing="false" text="Hard Mode">
+            <CheckBox fx:id="practiceModeBox" mnemonicParsing="false" onAction="#setPracticeMode" text="Practice Mode">
                <font>
                   <Font size="16.0" />
                </font>

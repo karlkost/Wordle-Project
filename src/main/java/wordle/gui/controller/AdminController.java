@@ -22,7 +22,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
-import wordle.WordleGame;
+import wordle.game.WordleGame;
 import wordle.database.*;
 import wordle.database.records.*;
 
@@ -218,7 +218,7 @@ public class AdminController {
                     txtField.requestFocus();
 
                     //makes sure that the word is a valid word that the user can guess
-                } else if (!wordDatabase.isValid(currentWord)) {
+                } else if (!wordDatabase.isValid(currentWord) && !currentWord.isEmpty()) {
                     properWords = false;
                     errorLabel.setText("Invalid Word for Game " + (i + 1));
                     txtField.requestFocus();

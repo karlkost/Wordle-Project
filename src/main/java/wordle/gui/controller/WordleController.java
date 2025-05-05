@@ -16,17 +16,35 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
+<<<<<<< HEAD
 import javafx.scene.image.ImageView;
+=======
+import javafx.scene.control.Label;
+>>>>>>> dev
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.GridPane;
+<<<<<<< HEAD
+=======
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
+
+import java.io.IOException;
+import java.util.*;
+
+import javafx.util.Duration;
+
+>>>>>>> dev
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
-import wordle.WordleGame;
+import wordle.game.WordleGame;
 import wordle.database.DatabaseManager;
 import wordle.database.WordDatabase;
+import wordle.game.mode.GameMode;
+import wordle.game.mode.StandardMode;
+import wordle.game.mode.TimedMode;
 import wordle.gui.ui.KeyboardTile;
 import wordle.gui.ui.WordleKeyboard;
 
@@ -55,11 +73,15 @@ public class WordleController {
     @FXML
     private Button logoutButton;
     @FXML
+<<<<<<< HEAD
     ImageView trophyOne;
 
     private AchievementController achievementController;
     private boolean secondAchievementBoolean = false;
 
+=======
+    private Label stopWatch;
+>>>>>>> dev
 
     /**
      * How many letters the word is
@@ -84,6 +106,14 @@ public class WordleController {
     private WordDatabase wordDatabase;
     private String fileName;
 
+    private final List<GameMode> gameModes;
+
+    private Timeline timeline;
+    private long startTime;
+    private boolean stopwatchStarted = false;
+    private boolean timedMode = false;
+    boolean gameOver = false;
+
 
     private final List<WordleGame> games;
     private final Queue<String> referenceWordQueue;
@@ -99,7 +129,8 @@ public class WordleController {
         games = new ArrayList<>();
         referenceWordQueue = new LinkedList<>();
         queueIsEmpty = true;
-
+        GameMode defaultMode = new StandardMode();
+        this.gameModes = new ArrayList<>(List.of(defaultMode));
     }
 
     @FXML
@@ -145,8 +176,20 @@ public class WordleController {
             throw new IllegalArgumentException();
         }
 
+        gameOver = false;
+
         keyBox.getChildren().clear();
-        WordleKeyboard keyboard = new WordleKeyboard(this::onMouseClicked, games.size() + count);
+        boolean enableKeyboard = true;
+        for (int i = 0; enableKeyboard && i < gameModes.size(); i++) {
+            if (!gameModes.get(i).enableKeyboard()) {
+                enableKeyboard = false;
+            }
+        }
+        WordleKeyboard keyboard = null;
+        if (enableKeyboard) {
+            keyboard = new WordleKeyboard(this::onMouseClicked, games.size() + count);
+            keyBox.getChildren().add(keyboard);
+        }
 
         gameGrid.getChildren().clear();
         int gameCount = games.size() + count;
@@ -172,15 +215,13 @@ public class WordleController {
                 queueIsEmpty = true;
             }
 
-            WordleGame game = new WordleGame(maxGuesses, wordLength, referenceWord, wordDatabase, username, keyboard);
+            WordleGame game = new WordleGame(maxGuesses, wordLength, referenceWord, wordDatabase, gameModes, username, keyboard);
             games.add(game);
 
             int row = i / 2;
             int col = i % 2;
             gameGrid.add(game.getWordleGrid(), col, row);
         }
-
-        keyBox.getChildren().add(keyboard);
 
         Platform.runLater(() -> {
 
@@ -190,8 +231,11 @@ public class WordleController {
             }
             int totalRows = (games.size() + 1) / 2;
 
-            double width = (200 * totalCols) + 40; // TODO need to fix to dynamically get width and height
-            double height = (260 * totalRows) + 10;
+            int vGap = 24;
+            int hGap = 24;
+
+            double width = (40 * wordLength * totalCols) + vGap + 20;
+            double height = (40 * maxGuesses * totalRows) + hGap + 30;
 
             gameGridContainer.setPrefSize(width, height);
             gameGrid.setPrefSize(width, height);
@@ -204,6 +248,11 @@ public class WordleController {
      */
     @FXML
     private void onKeyPressed(KeyEvent keyEvent) {
+        if(!stopwatchStarted && timedMode && !gameOver) {
+            stopwatchStarted = true;
+            startTimer();
+        }
+
         KeyCode code = keyEvent.getCode();
         int gameFinished = 0;
         for (int gameIndex = 0; gameIndex < games.size(); gameIndex++) {
@@ -211,8 +260,11 @@ public class WordleController {
             if (code.isLetterKey()) {
                 game.addLetter(code.toString());
             } else if (code == KeyCode.ENTER) {
+                if (timedMode) {
+                    game.setElapsedTime(System.currentTimeMillis() - startTime);
+                }
                 game.enter(gameIndex);
-
+                checkHintsRemaining();
                 if (game.isGameOver()) {
                     int gamesWon = 0;
 
@@ -252,9 +304,11 @@ public class WordleController {
             game.log(keyEvent);
         }
 
-        //focuses the game so when you press enter it doesn't press the hint button again
+        // focuses the game so when you press enter it doesn't press the hint button again
         gameGrid.requestFocus();
         if (gameFinished == games.size()) {
+            gameOver = true;
+            stopTimer();
             newGameButton.setDisable(false);
             getHintButton.setDisable(true);
             openEndGameMenu();
@@ -267,6 +321,11 @@ public class WordleController {
      */
     @FXML
     private void onMouseClicked(MouseEvent mouseEvent) {
+        if(!stopwatchStarted && timedMode) {
+            stopwatchStarted = true;
+            startTimer();
+        }
+
         String letter = ((KeyboardTile) mouseEvent.getSource()).getLetter();
         int gameFinished = 0;
         for (int gameIndex = 0; gameIndex < games.size(); gameIndex++) {
@@ -274,8 +333,11 @@ public class WordleController {
             if (letter.length() == 1 && Character.isLetter(letter.charAt(0))) {
                 game.addLetter(letter);
             } else if (letter.equals("ENTER")) {
+                if (timedMode) {
+                    game.setElapsedTime(System.currentTimeMillis() - startTime);
+                }
                 game.enter(gameIndex);
-
+                checkHintsRemaining();
                 if (game.isGameOver()) {
                     // if (achievementController != null) {
                     //     achievementController.showFirstAchievement();
@@ -289,7 +351,9 @@ public class WordleController {
             }
         }
 
+        gameGrid.requestFocus();
         if (gameFinished == games.size()) {
+<<<<<<< HEAD
 
             int gamesWon = 0;
 
@@ -320,8 +384,13 @@ public class WordleController {
 
 
 
+=======
+            gameOver = true;
+            stopTimer();
+>>>>>>> dev
             newGameButton.setDisable(false);
             getHintButton.setDisable(true);
+            openEndGameMenu();
         }
     }
 
@@ -355,36 +424,19 @@ public class WordleController {
     @FXML
     private void openLoginMenu() {
         if (!loggedIn) {
-
-            // disabling the login button
             loginButton.setDisable(true);
-
-            // creating a login stage
             Stage loginStage = new Stage();
             try {
                 FXMLLoader loader = new FXMLLoader(getClass().getResource("/gui/login.fxml"));
                 Parent pane = loader.load();
-
-                // retrieving the controller class for login controller
                 LoginController controller = loader.getController();
-
-                // passes the WordleController to LoginController
                 controller.setWordleController(this);
-
-                // setting the login stage
                 controller.setLoginStage(loginStage);
-
-                // setting the scene
                 loginStage.setScene(new Scene(pane));
-
-                // setting the title of the window
                 loginStage.setTitle("Login");
-
-                // resizing, setting on top and displaying the window
                 loginStage.setResizable(true);
                 loginStage.setAlwaysOnTop(true);
                 loginStage.show();
-
                 loginStage.setOnCloseRequest(e -> loginButton.setDisable(false));
             } catch (IOException e) {
                 System.out.println("There was an error reading the Login FXML file, please try again");
@@ -409,33 +461,19 @@ public class WordleController {
      */
     @FXML
     private void openAdminMenu() {
-        // creating a new stage object
         Stage adminStage = new Stage();
         adminButton.setDisable(true);
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/gui/admin.fxml"));
-
-            // loading up the .fxml file
             Parent parent = loader.load();
-
-            // creating an admin controller class
             AdminController controller = loader.getController();
-
             controller.setWordleController(this);
             controller.setWordDatabase(wordDatabase);
             controller.setGames(games);
-
-            // setting the stage with the .fxml file
             adminStage.setScene(new Scene(parent));
-
             adminStage.setResizable(false);
-
-            // setting the title of the window
             adminStage.setTitle("Administrator View");
-
-            // displaying the administrator window
             adminStage.show();
-
             adminStage.setOnCloseRequest(e -> adminButton.setDisable(false));
         } catch(IOException exception) {
             System.out.println("Error Opening the admin menu");
@@ -455,6 +493,7 @@ public class WordleController {
             controller.setWordLength(this.wordLength);
             controller.setGuessCount(this.maxGuesses);
             controller.setGameCount(this.games.size());
+            controller.setGameModes(gameModes);
             settingsStage.setScene(new Scene(pane));
             settingsStage.setTitle("Settings");
             settingsStage.setResizable(false);
@@ -504,31 +543,15 @@ public class WordleController {
             EndScreenController controller = loader.getController();
             controller.setWordleController(this);
             controller.getWordleGames(games);
+            controller.setGameCount(games.size());
             controller.setEndGameStage(endGameStage);
             endGameStage.setScene(new Scene(pane));
-            controller.endGameScreen();
             endGameStage.setResizable(false);
             endGameStage.setAlwaysOnTop(true);
             endGameStage.show();
         } catch (IOException e) {
             System.out.println("There was an error with the End Game FXML file.");
         }
-    }
-
-    public void addReferenceWordQueue(String word) {
-        referenceWordQueue.offer(word);
-    }
-
-    private List<String> getReferenceWords() {
-        List<String> referenceWords = new ArrayList<>();
-        for (WordleGame game : games) {
-            referenceWords.add(game.getReferenceWord());
-        }
-        return referenceWords;
-    }
-
-    public List<String> getWordsForGame() {
-        return getReferenceWords();
     }
 
     public void addReferenceWordQueue(List<String> words) {
@@ -560,7 +583,6 @@ public class WordleController {
     }
 
     public void getHint() {
-        // TODO hint button should be disabled once they are out of hints
         int randomGame = new Random().nextInt(games.size());
         WordleGame game = games.get(randomGame);
 
@@ -589,9 +611,22 @@ public class WordleController {
                 }
             }
         }
+
+        checkHintsRemaining();
     }
 
-    private void resetGUI() {
+    private void checkHintsRemaining() {
+        boolean outOfHints = true;
+        for (WordleGame game1 : games) {
+            if (game1.getNumHints() > 0) {
+                outOfHints = false;
+                break;
+            }
+        }
+
+        if (outOfHints) {
+            getHintButton.setDisable(true);
+        }
     }
 
     @FXML
@@ -599,14 +634,9 @@ public class WordleController {
         addWordleGame(0);
         getHintButton.setDisable(false);
         newGameButton.setDisable(true);
-    }
-
-    public void toggleChallenge() {
-        // TODO
-    }
-
-    public void updateStats() {
-        // TODO
+        if (timedMode) {
+            stopWatch.setText("00:00:00");
+        }
     }
 
     public int getWordLength() {
@@ -621,8 +651,69 @@ public class WordleController {
         return games;
     }
 
+<<<<<<< HEAD
     public boolean secondAchievement() {
         return secondAchievementBoolean;
         
+=======
+    public void addGameMode(GameMode gameMode) {
+        gameModes.add(gameMode);
+        addWordleGame(0);
+        if (gameMode instanceof TimedMode) {
+            enableTimedMode();
+        }
+    }
+
+    public void removeGameMode(GameMode gameMode) {
+        gameModes.remove(gameMode);
+        addWordleGame(0);
+        if (gameMode instanceof TimedMode) {
+            timedMode = false;
+            stopTimer();
+            stopWatch.setText("");
+        }
+    }
+
+    private void enableTimedMode() {
+        stopWatch.setText("00:00:00");
+        timedMode = true;
+    }
+
+    private void startTimer() {
+        stopwatchStarted = true;
+
+        startTime = System.currentTimeMillis();
+
+        timeline = new Timeline(new KeyFrame(Duration.millis(50), e -> {
+            long elapsed = System.currentTimeMillis() - startTime;
+            stopWatch.setText(timeFormat(elapsed));
+        }));
+
+        timeline.setCycleCount(Timeline.INDEFINITE);
+        timeline.play();
+    }
+
+    /**
+     * method for stopping the timer
+     */
+    private void stopTimer() {
+        if(timeline != null) {
+
+            timeline.stop();
+        }
+        stopwatchStarted = false;
+    }
+
+    /**
+     * method for formatting the time in 00:00:00
+     * @param miliSecondsElapsed the time elapsed in milliseconds
+     * @return formatted time in 00:00:00
+     */
+    private String timeFormat(long miliSecondsElapsed) {
+        int minutes = (int) (miliSecondsElapsed / 60000);
+        int seconds = (int) ((miliSecondsElapsed % 60000) / 1000);
+        int miliseconds = (int) (miliSecondsElapsed % 1000);
+        return String.format("%02d:%02d:%02d", minutes, seconds, miliseconds);
+>>>>>>> dev
     }
 }

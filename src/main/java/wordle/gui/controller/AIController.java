@@ -2,7 +2,8 @@ package wordle.gui.controller;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.Slider;
-import wordle.WordleGame;
+import wordle.ai.MichaelAI;
+import wordle.game.WordleGame;
 import wordle.ai.AISolution;
 
 import java.util.List;
@@ -15,6 +16,7 @@ public class AIController {
     private Slider gamesSlider;
 
     private WordleController wordleController;
+    
     private List<WordleGame> games;
 
     private int delay = 0;
@@ -40,7 +42,7 @@ public class AIController {
 
     @FXML
     private void onGamesSet() {
-        int newGames = (int) gamesSlider.getValue();
+        var newGames = (int) gamesSlider.getValue();
         if (numGames != newGames) {
             numGames = newGames;
         }
@@ -48,7 +50,7 @@ public class AIController {
 
     @FXML
     private void runMichaelAI() {
-        //runAI(new MichaelAI(wordleController, games, debug));
+        runAI(new MichaelAI(wordleController, games, debug));
     }
 
     @FXML

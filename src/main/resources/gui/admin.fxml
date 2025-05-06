@@ -39,7 +39,6 @@
                   <VBox prefHeight="200.0" prefWidth="150.0">
                      <children>
                         <Button mnemonicParsing="false" onAction="#getNewReferenceWords" text="Queue Reference Words" />
-                        <Button mnemonicParsing="false" text="Switch to User View" />
                         <Button mnemonicParsing="false" onAction="#viewKeylogging" text="View Keylogging" />
                         <Button mnemonicParsing="false" onAction="#openAISolutionMenu" text="Test AI Solution" />
                      </children>

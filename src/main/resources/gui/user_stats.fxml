@@ -54,11 +54,6 @@
                <Font size="15.0" />
             </font>
          </Button>
-         <Button focusTraversable="false" mnemonicParsing="false" onAction="#resetStats" prefHeight="35.0" prefWidth="125.0" text="Reset Stats">
-            <font>
-               <Font size="15.0" />
-            </font>
-         </Button>
       </children>
    </HBox>
 </VBox>

@@ -20,6 +20,7 @@ import javafx.animation.Timeline;
 import java.io.IOException;
 import java.util.*;
 
+import javafx.stage.Modality;
 import javafx.util.Duration;
 
 import javafx.scene.layout.HBox;
@@ -411,6 +412,7 @@ public class WordleController {
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/gui/endscreen.fxml"));
             Parent pane = loader.load();
+            endGameStage.initModality(Modality.APPLICATION_MODAL);
             EndScreenController controller = loader.getController();
             controller.setWordleController(this);
             controller.getWordleGames(games);
@@ -419,7 +421,7 @@ public class WordleController {
             endGameStage.setScene(new Scene(pane));
             endGameStage.setResizable(false);
             endGameStage.setAlwaysOnTop(true);
-            endGameStage.show();
+            endGameStage.showAndWait();
         } catch (IOException e) {
             System.out.println("There was an error with the End Game FXML file.");
         }

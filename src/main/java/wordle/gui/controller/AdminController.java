@@ -9,8 +9,10 @@ package wordle.gui.controller;
 import javafx.application.Platform;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.input.KeyCode;
@@ -20,6 +22,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
+import wordle.game.WordleGame;
 import wordle.database.*;
 import wordle.database.records.*;
 
@@ -37,6 +40,8 @@ public class AdminController {
     @FXML
     private ListView<String> excludedWordListView;
     @FXML
+    private Slider statsLimitSlider;
+    @FXML
     private ListView<WordStat> wordsView;
     @FXML
     private ListView<LetterStat> lettersView;
@@ -49,6 +54,9 @@ public class AdminController {
 
     private WordleController wordleController;
     private WordDatabase wordDatabase;
+    private List<WordleGame> games;
+
+    private int limit = 30;
 
     @FXML
     private void initialize() {
@@ -61,8 +69,15 @@ public class AdminController {
         });
     }
 
+    @FXML
+    private void setStatsLimit() {
+        if (statsLimitSlider.getValue() != limit) {
+            limit = (int) statsLimitSlider.getValue();
+            loadStats();
+        }
+    }
+
     private void loadStats() {
-        final int limit = 30;
         AdminStats stats = DatabaseManager.getAdminStats(limit);
         if (stats != null) {
             fillLists(stats);
@@ -80,9 +95,8 @@ public class AdminController {
         wordsView.getItems().setAll(stats.getWords());
         lettersView.getItems().setAll(stats.getLetters());
         guessesView.getItems().setAll(stats.getGuesses());
-        usersView.getItems().setAll(stats.getUsers()); // TODO feature to click on user in list to open their individual stats
-        // todo when you click the user it opens new stage
-        // save that stage to list so that when admin menu gets closed you can loop through that list of stages and close them all
+        usersView.getItems().setAll(stats.getUsers());
+        // todo save that stage to list so that when admin menu gets closed you can loop through that list of stages and close them all
     }
 
     private void loadGameStats(AdminStats stats) {
@@ -111,6 +125,10 @@ public class AdminController {
 
     public void setWordDatabase(WordDatabase wordDatabase) {
         this.wordDatabase = wordDatabase;
+    }
+
+    public void setGames(List<WordleGame> games) {
+        this.games = games;
     }
 
     @FXML
@@ -200,7 +218,7 @@ public class AdminController {
                     txtField.requestFocus();
 
                     //makes sure that the word is a valid word that the user can guess
-                } else if (!wordDatabase.isValid(currentWord)) {
+                } else if (!wordDatabase.isValid(currentWord) && !currentWord.isEmpty()) {
                     properWords = false;
                     errorLabel.setText("Invalid Word for Game " + (i + 1));
                     txtField.requestFocus();
@@ -290,6 +308,76 @@ public class AdminController {
             }
             wordleController.addWordleGame(0);
             wordDatabase.refresh();
+        }
+    }
+
+    @FXML
+    private void openAISolutionMenu() {
+        Stage AIStage = new Stage();
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/gui/ai.fxml"));
+            Parent pane = loader.load();
+            AIController controller = loader.getController();
+            controller.setWordleController(wordleController);
+            controller.setGames(games);
+            AIStage.setScene(new Scene(pane));
+            AIStage.setTitle("AI Solution");
+            AIStage.setResizable(false);
+            AIStage.setAlwaysOnTop(true);
+            AIStage.show();
+        } catch (IOException e) {
+            System.out.println("There was an error reading the AI FXML file, please try again");
+        }
+    }
+
+    @FXML
+    private void onUserKeyPressed(KeyEvent event) {
+        if (event.getCode() == KeyCode.ENTER) {
+            UserStat selectedUser = usersView.getSelectionModel().getSelectedItem();
+            Stage statsStage = new Stage();
+            try {
+                FXMLLoader loader = new FXMLLoader(getClass().getResource("/gui/user_stats.fxml"));
+                Parent pane = loader.load();
+                UserStatsController controller = loader.getController();
+                controller.setStatsStage(statsStage);
+                controller.setUsername(selectedUser.getUsername());
+                statsStage.setScene(new Scene(pane));
+                statsStage.setTitle("Statistics");
+                statsStage.setResizable(false);
+                statsStage.setAlwaysOnTop(true);
+                statsStage.show();
+            } catch (IOException e) {
+                System.out.println("There was an error with the User Stats FXML file");
+            }
+        }
+    }
+
+    @FXML
+    private void viewKeylogging() {
+        TreeItem<Object> selectedItem = gameTreeView.getSelectionModel().getSelectedItem();
+        if (selectedItem == null || !(selectedItem.getValue() instanceof GameStat)) {
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Please Select a Game");
+            alert.setContentText("Please Select a Game from the list of games below");
+            alert.show();
+        } else {
+            GameStat selectedGame = (GameStat) selectedItem.getValue();
+            int gameId = selectedGame.getGameId();
+
+            Stage keyLogStage = new Stage();
+            try {
+                FXMLLoader loader = new FXMLLoader(getClass().getResource("/gui/keylog.fxml"));
+                Parent pane = loader.load();
+                KeyLogController controller = loader.getController();
+                controller.setGameId(gameId);
+                keyLogStage.setScene(new Scene(pane));
+                keyLogStage.setTitle("KeyLog GameId: " + gameId);
+                keyLogStage.setResizable(false);
+                keyLogStage.setAlwaysOnTop(true);
+                keyLogStage.show();
+            } catch (IOException e) {
+                System.out.println("There was an error reading the KeyLog FXML file, please try again");
+            }
         }
     }
 }

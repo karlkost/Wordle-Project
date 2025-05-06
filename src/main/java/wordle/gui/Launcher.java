@@ -1,9 +1,3 @@
-/**
- * Launcher.java
- *
- * @author Michael Wood
- * Created: 2/18/2025
- */
 package wordle.gui;
 
 import java.io.IOException;
@@ -15,6 +9,7 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 import wordle.database.DatabaseManager;
+import wordle.game.WordleDictionary;
 
 
 public class Launcher extends Application {
@@ -27,6 +22,7 @@ public class Launcher extends Application {
             stage.setTitle("Wordle");
             stage.setResizable(false);
             stage.setOnCloseRequest(e -> {
+                WordleDictionary.shutdown();
                 DatabaseManager.shutdown(); // Close the database connection
                 Platform.exit(); // Exit all windows and application
             });

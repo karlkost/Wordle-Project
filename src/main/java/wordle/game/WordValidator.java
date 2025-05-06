@@ -5,12 +5,12 @@
  * Name: kosterkiewiczk
  * Created 2/13/2025
  */
-package wordle;
-
-import wordle.gui.ui.TileState;
+package wordle.game;
 
 import java.util.HashMap;
 import java.util.Map;
+
+import wordle.gui.ui.TileState;
 
 /**
  * Course SWE2710-141

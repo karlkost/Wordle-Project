@@ -6,7 +6,9 @@
  */
 package wordle.ai;
 
-import wordle.WordleGame;
+import javafx.animation.PauseTransition;
+import javafx.util.Duration;
+import wordle.game.WordleGame;
 import wordle.gui.controller.WordleController;
 import wordle.gui.ui.TileState;
 
@@ -27,31 +29,49 @@ public abstract class AISolution {
     /**
      * Starts the AI solution for the specified number of games.
      * The AI will run until all games are over.
-     *
      * @param numGames the number of games to run
+     * @param delay pause duration in milliseconds between guesses
      */
-    public final void run(int numGames) {
-        for (int gameNumber = 0; gameNumber < numGames; gameNumber++) {
-            while (runningGames > 0) {
-                for (int gameIndex = 0; gameIndex < wordleGames.size(); gameIndex++) {
-                    WordleGame game = wordleGames.get(gameIndex);
-                    if (!game.isGameOver()) {
-                        String guess = generateGuess(gameIndex); // TODO might need to add some delay here to actually see the guesses
-                        submitGuess(guess, gameIndex);
-                        TileState[] feedback = game.getLastFeedback();
-                        processFeedback(gameIndex, feedback);
-                    } else {
-                        runningGames--;
-                    }
+    public final void run(int numGames, int delay) {
+        runGames(0, numGames, delay);
+    }
+
+    private void runGames(int currentGame, int totalGames, int delay) {
+        if (currentGame < totalGames) {
+            // Reset runningGames for the current set of games.
+            runningGames = wordleGames.size();
+            processGuesses(delay, () -> {
+                if (currentGame != totalGames - 1) {
+                    // Adding new game(s) and reinitializing
+                    wordleController.addWordleGame(0);
+                    wordleGames = wordleController.getGames();
+                    runningGames = wordleGames.size();
+                    resetGameState(wordleGames);
+                }
+                runGames(currentGame + 1, totalGames, delay);
+            });
+        }
+    }
+
+    private void processGuesses(int delay, Runnable onComplete) {
+        if (runningGames <= 0) {
+            // All games are over for this round: move to next game.
+            onComplete.run();
+        } else {
+            String guess = generateGuess();
+            for (int gameIndex = 0; gameIndex < wordleGames.size(); gameIndex++) {
+                WordleGame game = wordleGames.get(gameIndex);
+                if (!game.isGameOver()) {
+                    submitGuess(guess, gameIndex);
+                    TileState[] feedback = game.getLastFeedback();
+                    processFeedback(gameIndex, feedback);
+                } else {
+                    runningGames--;
                 }
             }
-            // Reset internal AI state before new games
-            resetGameState();
-
-            // Adding new game(s) and reinitializing
-            wordleController.addWordleGame(0);
-            wordleGames = wordleController.getGames();
-            runningGames = wordleGames.size();
+            PauseTransition pause = new PauseTransition(Duration.millis(delay));
+            pause.setOnFinished(e -> processGuesses(delay, onComplete));
+            pause.play();
         }
     }
 
@@ -67,7 +87,7 @@ public abstract class AISolution {
      * Must be implemented by competitors to generate their next guess.
      * @return the next guessed word
      */
-    protected abstract String generateGuess(int gameIndex);
+    protected abstract String generateGuess();
 
     /**
      * Process the feedback from the submitted guess.
@@ -79,5 +99,5 @@ public abstract class AISolution {
     /**
      * Reset any internal state that should be restarted for new games.
      */
-    protected abstract void resetGameState();
+    protected abstract void resetGameState(List<WordleGame> wordleGames);
 }

@@ -48,20 +48,23 @@ public class LoginController {
             requirement.setUserData(requirement.getText());
         }
 
-        // show/hide the box when password is/is not clicked on
-        requirementsBox.visibleProperty().bind(passwordField.focusedProperty().and(signUpMode));
-        requirementsBox.managedProperty().bind(passwordField.focusedProperty().and(signUpMode));
+        // shows the box when sign up is clicked
+        requirementsBox.visibleProperty().bind(signUpMode);
+        requirementsBox.managedProperty().bind(signUpMode);
 
         // live–validate on each text change
         passwordField.textProperty().addListener((obs, oldPw, newPw) -> {
-            setValidRequirement(lengthReq, verifyPasswordLength(newPw));
-            setValidRequirement(letterReq, verifyCharacterPresence(newPw));
-            setValidRequirement(specialCharReq, verifyCharacterPassword(newPw));
-            setValidRequirement(numberReq, verifyNumericalPassword(newPw));
-            setValidRequirement(noSpaceReq, noSemiColonSpaceCheck(newPw));
+            updateRequirements(newPw);
         });
     }
 
+    private void updateRequirements(String password) {
+        setValidRequirement(lengthReq, verifyPasswordLength(password));
+        setValidRequirement(letterReq, verifyCharacterPresence(password));
+        setValidRequirement(specialCharReq, verifyCharacterPassword(password));
+        setValidRequirement(numberReq, verifyNumericalPassword(password));
+        setValidRequirement(noSpaceReq, noSemiColonSpaceCheck(password));
+    }
     /**
      * set the label to show a checkmark or cross
      * @param requirement label for the corresponding requirement
@@ -110,6 +113,11 @@ public class LoginController {
 
         String username = usernameField.getText();
         String password = passwordField.getText();
+
+        // colors the requirements box if sign up is pressed with nothing in the password field
+        if (password.isEmpty()) {
+            updateRequirements(password);
+        }
 
         if (!verifyUsernameLength(username)) {
             errorField.setText("Your username must be 3-50 letters long.");

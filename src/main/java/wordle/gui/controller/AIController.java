@@ -56,7 +56,7 @@ public class AIController {
 
     @FXML
     private void runKarlAI() {
-        //runAI(new BadAI(wordleController, games));
+        runAI(new BadAI(wordleController, games));
     }
 
     private void runAI(AISolution solution) {

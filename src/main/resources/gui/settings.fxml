@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.CheckBox?>
 <?import javafx.scene.control.ChoiceBox?>
 <?import javafx.scene.control.Label?>
@@ -8,7 +9,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="341.0" prefWidth="200.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="wordle.gui.controller.SettingsController">
+<VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="291.0" prefWidth="200.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="wordle.gui.controller.SettingsController">
    <children>
       <Label alignment="CENTER" prefHeight="17.0" prefWidth="200.0" text="Settings">
          <font>
@@ -21,9 +22,18 @@
                <font>
                   <Font size="16.0" />
                </font>
+               <HBox.margin>
+                  <Insets />
+               </HBox.margin>
             </Label>
-            <ChoiceBox fx:id="fileChoices" onAction="#updateFile" prefWidth="150.0" />
+            <ChoiceBox fx:id="fileChoices" onAction="#updateFile" prefWidth="150.0">
+               <HBox.margin>
+                  <Insets />
+               </HBox.margin></ChoiceBox>
          </children>
+         <padding>
+            <Insets bottom="5.0" top="5.0" />
+         </padding>
       </HBox>
       <HBox prefHeight="40.0" prefWidth="200.0">
          <children>
@@ -57,15 +67,6 @@
       </HBox>
       <HBox prefHeight="25.0" prefWidth="200.0">
          <children>
-            <CheckBox fx:id="darkMode" mnemonicParsing="false" text="Dark Mode">
-               <font>
-                  <Font size="16.0" />
-               </font>
-            </CheckBox>
-         </children>
-      </HBox>
-      <HBox prefHeight="25.0" prefWidth="200.0">
-         <children>
             <CheckBox fx:id="timedModeBox" mnemonicParsing="false" onAction="#setTimedMode" text="Timed Mode">
                <font>
                   <Font size="16.0" />
@@ -82,27 +83,9 @@
             </CheckBox>
          </children>
       </HBox>
-      <HBox prefHeight="100.0" prefWidth="200.0">
+      <HBox prefHeight="25.0" prefWidth="200.0">
          <children>
             <CheckBox fx:id="harderModeBox" mnemonicParsing="false" onAction="#setHarderMode" text="Harder Mode">
-               <font>
-                  <Font size="16.0" />
-               </font>
-            </CheckBox>
-         </children>
-      </HBox>
-      <HBox prefHeight="25.0" prefWidth="200.0">
-         <children>
-            <CheckBox fx:id="rankedModeBox" mnemonicParsing="false" text="Ranked Mode">
-               <font>
-                  <Font size="16.0" />
-               </font>
-            </CheckBox>
-         </children>
-      </HBox>
-      <HBox prefHeight="25.0" prefWidth="200.0">
-         <children>
-            <CheckBox fx:id="evilWordleBox" mnemonicParsing="false" text="Evil Wordle">
                <font>
                   <Font size="16.0" />
                </font>
@@ -117,6 +100,9 @@
                </font>
             </CheckBox>
          </children>
+         <VBox.margin>
+            <Insets bottom="5.0" />
+         </VBox.margin>
       </HBox>
    </children>
 </VBox>

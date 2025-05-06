@@ -25,10 +25,6 @@ public class SettingsController {
     @FXML
     private CheckBox harderModeBox;
     @FXML
-    private CheckBox rankedModeBox;
-    @FXML
-    private CheckBox evilWordleBox;
-    @FXML
     private CheckBox practiceModeBox;
 
     private WordleController wordleController;

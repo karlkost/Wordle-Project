@@ -65,7 +65,6 @@ public class BadAI extends AISolution {
             guessedWord = getNextWord();
         }
         numberOfGuesses++;
-        System.out.println("Guess: " + guessedWord);
         return guessedWord;
     }
 
@@ -127,7 +126,7 @@ public class BadAI extends AISolution {
                 charDuplicates.add(ch);
             }
 
-            wordScore += (charDuplicates.size() - word.length()) * 3000;
+            wordScore += (charDuplicates.size() - word.length()) * 3000; //random weight to devalue multiple letters in a word
 
             if (wordScore > highestScore) {
                 highestScore = wordScore;
@@ -235,7 +234,6 @@ public class BadAI extends AISolution {
         duplicateLetters.clear();
 
         createAlgorithm();
-        System.out.println("\n\n\n");
     }
 
     private void createAlgorithm() {

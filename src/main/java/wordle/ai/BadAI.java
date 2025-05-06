@@ -7,7 +7,7 @@
  */
 package wordle.ai;
 
-import wordle.WordleGame;
+import wordle.game.WordleGame;
 import wordle.gui.controller.WordleController;
 import wordle.gui.ui.TileState;
 
@@ -49,7 +49,7 @@ public class BadAI extends AISolution {
             characterPositionFrequency[i] = new HashMap<>();
         }
 
-        resetGameState();
+        resetGameState(null);
     }
 
     /**
@@ -58,7 +58,7 @@ public class BadAI extends AISolution {
      * @return the next guessed word
      */
     @Override
-    protected String generateGuess(int gameIndex) {
+    protected String generateGuess() {
         if (numberOfGuesses == 0) {
             guessedWord = getFirstWord();
         } else {
@@ -226,7 +226,7 @@ public class BadAI extends AISolution {
      * Reset any internal state that should be restarted for new games.
      */
     @Override
-    protected void resetGameState() {
+    protected void resetGameState(List<WordleGame> games) {
         numberOfGuesses = 0;
         greenLetters = new HashMap<>();
         yellowLetters = new HashMap<>();

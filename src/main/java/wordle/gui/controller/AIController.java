@@ -2,6 +2,7 @@ package wordle.gui.controller;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.Slider;
+import wordle.ai.BadAI;
 import wordle.ai.MichaelAI;
 import wordle.game.WordleGame;
 import wordle.ai.AISolution;
@@ -55,7 +56,7 @@ public class AIController {
 
     @FXML
     private void runKarlAI() {
-        // TODO runAI(...);
+        //runAI(new BadAI(wordleController, games));
     }
 
     private void runAI(AISolution solution) {

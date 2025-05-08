@@ -218,7 +218,7 @@ public class AdminController {
                     txtField.requestFocus();
 
                     //makes sure that the word is a valid word that the user can guess
-                } else if (!wordDatabase.isValid(currentWord)) {
+                } else if (!wordDatabase.isValid(currentWord) && !currentWord.isEmpty()) {
                     properWords = false;
                     errorLabel.setText("Invalid Word for Game " + (i + 1));
                     txtField.requestFocus();

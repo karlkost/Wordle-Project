@@ -17,6 +17,7 @@ import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * The main game logic class for Wordle, handling user interactions, validation,
@@ -63,6 +64,8 @@ public class WordleGame {
 
     private long elapsedTime;
 
+    private final CompletableFuture<String> definition;
+
     //TURN ON IF YOU WANT TO PRINT THE WORD
     private final boolean DEBUG = true;
 
@@ -94,6 +97,8 @@ public class WordleGame {
             referenceWord = wordDatabase.getNewWord();
         }
         setReferenceWord(referenceWord);
+
+        definition = WordleDictionary.fetchDefinition(referenceWord);
 
         if (DEBUG) {
             System.out.println(referenceWord);
@@ -310,6 +315,10 @@ public class WordleGame {
         if (correctTiles == wordLength) {
             gameWon = true;
         }
+
+        if (referenceWordHints.isEmpty()) {
+            numHints = 0;
+        }
     }
 
     public String getReferenceWord() {
@@ -339,5 +348,13 @@ public class WordleGame {
 
     public void setElapsedTime(long elapsedTime) {
         this.elapsedTime = elapsedTime;
+    }
+
+    public int getNumHints() {
+        return numHints;
+    }
+
+    public String getDefinition() {
+        return definition.join();
     }
 }

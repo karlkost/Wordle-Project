@@ -6,8 +6,7 @@
  */
 package wordle.database;
 
-import java.io.File;
-import java.io.IOException;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -26,20 +25,23 @@ public class WordDatabase {
     public WordDatabase(String fileName) {
         allowedWords = new ArrayList<>();
 
-        try (Scanner reader = new Scanner(new File(DATA_FOLDER + fileName))) {
-            if (reader.hasNextLine()) {
-                String word = reader.nextLine().trim().toLowerCase();
-                wordLength = word.length();
-                allowedWords.add(word);
-            }
-            while (reader.hasNextLine()) {
-                String word = reader.nextLine().trim().toLowerCase();
-                if (word.length() == wordLength) {
+        InputStream in = getClass().getClassLoader().getResourceAsStream(DATA_FOLDER + fileName);
+        if (in == null) {
+            System.out.println("Could not find resource: " + DATA_FOLDER + fileName);
+        } else {
+            try (Scanner reader = new Scanner(in)) {
+                if (reader.hasNextLine()) {
+                    String word = reader.nextLine().trim().toLowerCase();
+                    wordLength = word.length();
                     allowedWords.add(word);
                 }
+                while (reader.hasNextLine()) {
+                    String word = reader.nextLine().trim().toLowerCase();
+                    if (word.length() == wordLength) {
+                        allowedWords.add(word);
+                    }
+                }
             }
-        } catch (IOException e) {
-            System.out.println("Could not read the word file");
         }
 
         List<String>[] adminWords = DatabaseManager.getAdminWords(wordLength);

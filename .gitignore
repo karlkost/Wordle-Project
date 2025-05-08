@@ -179,9 +179,7 @@ local.properties
 launch.json
 .vscode/
 /.idea/
-/data/users/
 /dependency-reduced-pom.xml
 /Wordle.iml
-/data/words/
 src/main/java/module-info.java
 
